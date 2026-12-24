@@ -1,0 +1,7 @@
+permissions:
+  '@funstack/router':
+    skills: true
+  '@funstack/static':
+    skills: true
+  '@funstack/ui':
+    skills: true
