@@ -78,4 +78,5 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            .vitest/attachments/
           retention-days: 14

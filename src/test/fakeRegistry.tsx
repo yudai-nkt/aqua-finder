@@ -40,3 +40,12 @@ export function fakeRegistry(overrides: Partial<Registry> = {}): Registry {
     ...overrides,
   };
 }
+
+// Fails typecheck when RegistryProvider gains a runtime export the fake lacks, so a component
+// using it can't silently hit `undefined` through the module mock.
+type RealExports = typeof import("../registry/RegistryProvider.tsx");
+type FakeExports = typeof import("./fakeRegistry.tsx");
+type AssertNone<T extends never> = T;
+export type ExportsMissingFromFake = AssertNone<
+  Exclude<keyof RealExports, keyof FakeExports | "RegistryProvider">
+>;
