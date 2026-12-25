@@ -129,10 +129,7 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
           </span>
         </a>
       </div>
-      <div className={styles.newest}>
-        <Commands commands={pkg.latestCommands} />
-        <Verification methods={pkg.verification} />
-      </div>
+      <Verification methods={pkg.verification} />
       <SupportMatrix envs={pkg.supportedEnvs} />
       {/* A future GitHub-derived section goes here, in its own Suspense boundary (spec §7.4). */}
       <section className={styles.section}>
@@ -168,22 +165,6 @@ function NewestTitle({ children }: { children: string }) {
     <h2 className={styles.sectionTitle}>
       {children} <span className={styles.qualifier}>newest version</span>
     </h2>
-  );
-}
-
-/** The commands the newest version installs. */
-export function Commands({ commands }: { commands: string[] }) {
-  return (
-    <section className={styles.section}>
-      <NewestTitle>Commands</NewestTitle>
-      <ul className={styles.chips}>
-        {commands.map((command) => (
-          <li key={command} className={styles.command}>
-            <code>{command}</code>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
@@ -273,20 +254,23 @@ export function SupportMatrix({ envs }: { envs: string[] | null }) {
   );
 }
 
-function RegistryFacts({ pkg }: { pkg: Package }) {
+export function RegistryFacts({ pkg }: { pkg: Package }) {
   const install = installTypeInfo(pkg.type);
   return (
     <div className={styles.tableBox}>
-      <table className={styles.table}>
+      <table className={`${styles.table} ${styles.factsTable}`}>
         <thead>
           <tr>
             <th scope="col">Repository</th>
             <th scope="col">Install type</th>
+            <th scope="col">
+              Commands <span className={styles.qualifier}>newest version</span>
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>
+            <td data-label="Repository">
               <div className={styles.cellStack}>
                 {pkg.repo ? (
                   <span className={styles.cellRow}>
@@ -301,11 +285,20 @@ function RegistryFacts({ pkg }: { pkg: Package }) {
                 {pkg.link && <a href={pkg.link}>{linkText(pkg.link)}</a>}
               </div>
             </td>
-            <td>
+            <td data-label="Install type">
               <span className={styles.pill}>
                 <Icon name={install.icon} size={16} />
                 {install.label}
               </span>
+            </td>
+            <td data-label="Commands · newest version">
+              <ul className={styles.chips}>
+                {pkg.latestCommands.map((command) => (
+                  <li key={command} className={styles.command}>
+                    <code>{command}</code>
+                  </li>
+                ))}
+              </ul>
             </td>
           </tr>
         </tbody>

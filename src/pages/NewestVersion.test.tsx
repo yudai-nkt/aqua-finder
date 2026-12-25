@@ -1,15 +1,55 @@
 import { expect, test } from "vitest";
 import { render } from "vitest-browser-react";
-import { Aliases, Commands, Verification } from "./PackagePage.tsx";
+import { page } from "vitest/browser";
+import { testPackage } from "../packages/testPackage.ts";
+import { Aliases, RegistryFacts, Verification } from "./PackagePage.tsx";
 
-test("Commands lists each command as code, under a heading that says it is the newest version", async () => {
-  const screen = await render(<Commands commands={["rg", "rg-helper"]} />);
-  await expect
-    .element(screen.getByRole("heading", { name: "Commands newest version" }))
-    .toBeVisible();
-  const items = screen.getByRole("listitem").elements();
+const facts = (commands: string[]) => (
+  <RegistryFacts
+    pkg={testPackage("BurntSushi/ripgrep", {
+      repo: { owner: "BurntSushi", name: "ripgrep" },
+      latestCommands: commands,
+    })}
+  />
+);
+
+test("the facts table has a Commands column with the newest version's commands as code", async () => {
+  await page.viewport(1024, 800);
+  const screen = await render(facts(["rg", "rg-helper"]));
+  const headers = screen.getByRole("columnheader").elements();
+  expect(headers.map((th) => th.textContent)).toEqual([
+    "Repository",
+    "Install type",
+    "Commands newest version",
+  ]);
+  const items = screen.getByRole("cell").nth(2).getByRole("listitem").elements();
   expect(items.map((li) => li.textContent)).toEqual(["rg", "rg-helper"]);
   expect(items.every((li) => li.querySelector("code"))).toBe(true);
+  // One row of three cells, side by side.
+  const tops = screen
+    .getByRole("cell")
+    .elements()
+    .map((td) => td.getBoundingClientRect().top);
+  expect(new Set(tops).size).toBe(1);
+});
+
+test("at 375px the facts stack, keep their labels and never scroll sideways", async () => {
+  await page.viewport(375, 800);
+  const screen = await render(
+    <div style={{ padding: "0 16px" }}>
+      {facts(["kubectl", "kubeadm", "kubelet", "kube-proxy"])}
+    </div>,
+  );
+  const cells = screen.getByRole("cell").elements();
+  expect(cells).toHaveLength(3);
+  const lefts = cells.map((td) => Math.round(td.getBoundingClientRect().left));
+  expect(new Set(lefts).size).toBe(1);
+  const table = screen.getByRole("table").element();
+  const box = table.parentElement!;
+  expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
+  // The column headers stay in the accessibility tree.
+  expect(screen.getByRole("columnheader").elements()).toHaveLength(3);
 });
 
 test("Aliases reads 'Also known as' with each alias, and renders nothing without any", async () => {
@@ -55,6 +95,31 @@ test("Verification links each method to aqua's docs, in a fixed order", async ()
     ],
     ["Minisign", "https://aquaproj.github.io/docs/reference/security/minisign/"],
   ]);
+});
+
+test("Verification badges share one row when they fit and wrap when they don't", async () => {
+  await page.viewport(1024, 800);
+  const wide = await render(
+    <Verification methods={["checksum", "github_artifact_attestations"]} />,
+  );
+  const wideTops = wide
+    .getByRole("link")
+    .elements()
+    .map((a) => Math.round(a.getBoundingClientRect().top));
+  expect(new Set(wideTops).size).toBe(1);
+  wide.unmount();
+
+  await page.viewport(375, 800);
+  const narrow = await render(
+    <Verification
+      methods={["checksum", "cosign", "slsa_provenance", "github_artifact_attestations"]}
+    />,
+  );
+  const links = narrow.getByRole("link").elements();
+  const narrowTops = links.map((a) => Math.round(a.getBoundingClientRect().top));
+  expect(new Set(narrowTops).size).toBeGreaterThan(1);
+  expect(new Set(narrowTops).size).toBeLessThan(links.length);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
 });
 
 test("Verification without any method says so plainly, with no links", async () => {

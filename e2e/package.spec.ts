@@ -223,7 +223,16 @@ test.describe("the newest version's settings", () => {
   test("commands and verification for BurntSushi/ripgrep", async ({ page }) => {
     await page.goto("/packages/BurntSushi/ripgrep");
     await expect(title(page)).toHaveText("BurntSushi/ripgrep");
-    await expect(section(page, "Commands").getByRole("listitem")).toHaveText(["rg"]);
+    const facts = page
+      .getByRole("table")
+      .filter({ has: page.getByRole("columnheader", { name: "Repository" }) });
+    await expect(facts.getByRole("columnheader")).toHaveText([
+      "Repository",
+      "Install type",
+      "Commands newest version",
+    ]);
+    await expect(facts.getByRole("cell").nth(2).getByRole("listitem")).toHaveText(["rg"]);
+    await expect(page.getByRole("heading", { name: /^Commands/ })).toHaveCount(0);
     const links = section(page, "Verification").getByRole("link");
     await expect(links).toHaveText(["Checksum", "GitHub Artifact Attestations"]);
     await expect(links.nth(0)).toHaveAttribute(
