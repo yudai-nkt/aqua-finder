@@ -1,15 +1,18 @@
 "use client";
 
 import { Suspense, use, useEffect, useState } from "react";
+import { RegistryGate } from "../components/RegistryGate.tsx";
 import { navigateFromRandom } from "../random/navigateFromRandom.ts";
 import { pickRandom } from "../random/pickRandom.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 
 export function RandomPage() {
   return (
-    <Suspense fallback={<p>Picking a random package…</p>}>
-      <PickAndGo />
-    </Suspense>
+    <RegistryGate>
+      <Suspense fallback={<p>Picking a random package…</p>}>
+        <PickAndGo />
+      </Suspense>
+    </RegistryGate>
   );
 }
 

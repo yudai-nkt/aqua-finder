@@ -4,6 +4,7 @@ import type { RouteComponentProps } from "@funstack/router";
 import { Suspense, use } from "react";
 import { GenerateCommand } from "../components/GenerateCommand.tsx";
 import { Icon } from "../components/Icon.tsx";
+import { RegistryGate } from "../components/RegistryGate.tsx";
 import { installTypeInfo } from "../packages/installType.ts";
 import { decodePackageName } from "../packages/packageName.ts";
 import { ALL_ARCHES, ALL_OSES, isSupported, type Os } from "../packages/platforms.ts";
@@ -32,9 +33,11 @@ export function PackagePage({
 }: RouteComponentProps<{ name: string }, PackageRouteState>) {
   const name = decodePackageName(params.name);
   return (
-    <Suspense fallback={<p>Loading…</p>}>
-      <PackageResolver name={name} fromRandom={state?.arrivedVia === "random"} />
-    </Suspense>
+    <RegistryGate>
+      <Suspense fallback={<p>Loading…</p>}>
+        <PackageResolver name={name} fromRandom={state?.arrivedVia === "random"} />
+      </Suspense>
+    </RegistryGate>
   );
 }
 
