@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, type RouteComponentProps } from "@funstack/router";
-import { memo, useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { CopyButton } from "../components/CopyButton.tsx";
 import { aquaGenerateCommand, packageUrl } from "../packages/commands.ts";
 import { emptyResultMessage } from "../packages/emptyResultMessage.ts";
@@ -14,7 +14,7 @@ import styles from "./HomePage.module.css";
 
 const numberFormat = new Intl.NumberFormat("en-US");
 
-const ResultRow = memo(function ResultRow({ pkg, command }: { pkg: Package; command: string }) {
+function ResultRow({ pkg, command }: { pkg: Package; command: string }) {
   return (
     <li className={styles.row}>
       <div className={styles.rowText}>
@@ -28,7 +28,7 @@ const ResultRow = memo(function ResultRow({ pkg, command }: { pkg: Package; comm
       </CopyButton>
     </li>
   );
-});
+}
 
 /** The query lives in this history entry's state, so Back restores it. */
 export type HomeState = { q: string };
@@ -44,8 +44,7 @@ export function HomePage({
   const [query, setQuery] = useState(() => state?.q ?? searchParams.get("q") ?? "");
   const deferredQuery = useDeferredValue(query);
   const [flags] = useGenerateFlags();
-  // Memoized so the urgent render for each keystroke (new query, old deferredQuery) skips the search.
-  const results = useMemo(() => searchPackages(packages, deferredQuery), [packages, deferredQuery]);
+  const results = searchPackages(packages, deferredQuery);
   const done = status === "done";
 
   return (

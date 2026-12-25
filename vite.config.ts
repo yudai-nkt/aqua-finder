@@ -8,7 +8,7 @@ export default defineConfig({
       root: "./src/Root.tsx",
       app: "./src/App.tsx",
     }),
-    react(),
+    react({ compiler: true }),
   ],
   // Required under FUNSTACK Static so that dev does not load two copies of @funstack/ui.
   optimizeDeps: { exclude: ["@funstack/ui"] },

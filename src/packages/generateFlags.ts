@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { DEFAULT_GENERATE_FLAGS, type GenerateFlags } from "./commands.ts";
 
 export const GENERATE_FLAGS_KEY = "aqua-finder:generate-flags";
@@ -56,7 +56,7 @@ function subscribe(onChange: () => void): () => void {
 /** The `aqua generate` flag toggles, persisted in localStorage and shared by every copy button. */
 export function useGenerateFlags(): [GenerateFlags, (next: GenerateFlags) => void] {
   const flags = useSyncExternalStore(subscribe, getSnapshot, () => DEFAULT_GENERATE_FLAGS);
-  const setFlags = useCallback((next: GenerateFlags) => {
+  const setFlags = (next: GenerateFlags) => {
     memoryRaw = JSON.stringify(next);
     try {
       localStorage.setItem(GENERATE_FLAGS_KEY, memoryRaw);
@@ -64,6 +64,6 @@ export function useGenerateFlags(): [GenerateFlags, (next: GenerateFlags) => voi
       // Falls back to memoryRaw.
     }
     listeners.forEach((l) => l());
-  }, []);
+  };
   return [flags, setFlags];
 }
