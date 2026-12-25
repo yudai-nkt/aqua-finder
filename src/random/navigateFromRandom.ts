@@ -1,7 +1,7 @@
 import { packageUrl } from "../packages/commands.ts";
 import type { PackageRouteState } from "../pages/PackagePage.tsx";
 
-/** Match index of the detail route: the pathless layout is 0, the detail page is 1 (see AppRouter). */
+/** Match index of the detail route: the pathless layout is 0, the detail page is 1 (see the routes in App.tsx). */
 const DETAIL_ROUTE_INDEX = 1;
 
 /**
