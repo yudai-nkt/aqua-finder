@@ -40,7 +40,9 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.x
+          # Reads `devEngines.runtime` (the Node.js major). pnpm scripts then run
+          # on the exact Node.js version that pnpm-lock.yaml pins for that range.
+          node-version-file: package.json
           # The pnpm store is cached by pnpm/action-setup below.
           package-manager-cache: false
 
