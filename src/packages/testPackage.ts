@@ -9,8 +9,10 @@ export function testPackage(name: string, extra: Partial<Package> = {}): Package
     type: "github_release",
     aliases: [],
     commands: [name.split("/").at(-1)!],
+    latestCommands: [name.split("/").at(-1)!],
     searchWords: [],
     supportedEnvs: null,
+    verification: [],
     link: null,
     ...extra,
   };

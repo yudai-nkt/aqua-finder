@@ -8,10 +8,31 @@ export type Package = {
   type: string | null;
   /** `aliases[].name` */
   aliases: string[];
-  /** Command names: `files[].name`, else `[repo_name]`, else the last segment of `name`. */
+  /**
+   * Command names across all versions, for search: `files[].name`, else `[repo_name]`, else the
+   * last segment of `name`.
+   */
   commands: string[];
+  /**
+   * Commands the newest version installs: its `files[].name` (on any OS), else aqua's default
+   * command (the last segment of `name`, or `repo_name`).
+   */
+  latestCommands: string[];
   searchWords: string[];
-  /** Top-level `supported_envs`; null means all environments. */
+  /** The newest version's `supported_envs`; null means all environments. */
   supportedEnvs: string[] | null;
+  /** How aqua verifies the newest version's download, in `VERIFICATION_METHODS` order. */
+  verification: VerificationMethod[];
   link: string | null;
 };
+
+/** Verification aqua can apply to a download, in display order. */
+export const VERIFICATION_METHODS = [
+  "checksum",
+  "cosign",
+  "slsa_provenance",
+  "github_artifact_attestations",
+  "minisign",
+] as const;
+
+export type VerificationMethod = (typeof VERIFICATION_METHODS)[number];
