@@ -1,4 +1,4 @@
-import type { RouteComponentProps } from "@funstack/router";
+import { route, RouteDisplay, type RouteComponentProps } from "@funstack/router";
 import { expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { testPackage } from "../packages/testPackage.ts";
@@ -9,7 +9,7 @@ vi.mock("../registry/RegistryProvider.tsx", () => import("../test/fakeRegistry.t
 
 type Props = RouteComponentProps<{ name: string }, PackageRouteState>;
 
-/** Renders cli/cli from a loaded registry, with the route props the router would pass. */
+/** Renders cli/cli from a loaded registry, with the given route props. */
 async function renderPage({ state, info }: Pick<Props, "state" | "info">) {
   const setStateSync = vi.fn<Props["setStateSync"]>();
   const props: Props = {
@@ -23,11 +23,14 @@ async function renderPage({ state, info }: Pick<Props, "state" | "info">) {
     info,
     isPending: false,
   };
+  // A router supplies the location (useLocation's entryId is this page's current entry); the
+  // route props are the test's own, so each case controls state and info directly.
+  const routes = [route({ path: "/*", component: () => <PackagePage {...props} /> })];
   const screen = await render(
     <FakeRegistryProvider
       value={fakeRegistry({ status: "done", packages: [testPackage("cli/cli")] })}
     >
-      <PackagePage {...props} />
+      <RouteDisplay routes={routes} />
     </FakeRegistryProvider>,
   );
   await expect.element(screen.getByRole("heading", { level: 1 })).toHaveTextContent("cli/cli");

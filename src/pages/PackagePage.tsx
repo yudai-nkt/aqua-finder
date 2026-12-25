@@ -1,6 +1,6 @@
 "use client";
 
-import type { RouteComponentProps } from "@funstack/router";
+import { useLocation, type RouteComponentProps } from "@funstack/router";
 import { Suspense, use, useEffect } from "react";
 import { GenerateCommand } from "../components/GenerateCommand.tsx";
 import { Icon } from "../components/Icon.tsx";
@@ -37,16 +37,26 @@ export function PackagePage({
   info,
 }: RouteComponentProps<{ name: string }, PackageRouteState>) {
   const name = decodePackageName(params.name);
+  const { entryId } = useLocation();
   const persisted = state?.arrivedVia === "random";
   const viaRandom = isFromRandom(info);
   // Random marks its navigation with ephemeral `info`, which is gone when this history entry is
   // revisited (Back/Forward, reload). Sync the mark into the entry's own state, the external
   // system here, so it outlives the navigation. Rendering already reads `info`, so this commit
-  // shows "Pull again" without waiting for the write. Idempotent: a re-run (StrictMode) rewrites
-  // the same mark, and once the state holds it the effect does nothing.
+  // shows "Pull again" without waiting for the write.
+  // - setStateSync writes to whatever entry is current. A navigation that starts between this
+  //   commit and the effect would get the mark (and lose its own state), so write only while the
+  //   entry rendered here is still current; otherwise this entry simply goes unmarked.
+  // - Without the `persisted` check the write re-renders with new state and loops forever. A
+  //   re-run (StrictMode) rewrites the same mark.
+  // - The router's docs say `info` lasts "only during the navigation", but the router keeps it
+  //   until the next navigate event, through this write and any suspension. This relies on that;
+  //   e2e/random.spec.ts guards it.
   useEffect(() => {
-    if (viaRandom && !persisted) setStateSync({ arrivedVia: "random" });
-  }, [viaRandom, persisted, setStateSync]);
+    if (viaRandom && !persisted && navigation.currentEntry?.id === entryId) {
+      setStateSync({ arrivedVia: "random" });
+    }
+  }, [viaRandom, persisted, entryId, setStateSync]);
   const fromRandom = persisted || viaRandom;
   return (
     <RegistryGate>

@@ -109,3 +109,42 @@ test("Random opened before the registry has loaded waits for it, then offers Pul
   // /random replaced itself: the pick is the only entry.
   expect(await historyPaths(page)).toEqual([new URL(page.url()).pathname]);
 });
+
+/**
+ * Runs `go` in the page as soon as the Random pick's heading is in the DOM: in the same task as
+ * React's commit, so before the page's passive effects run.
+ */
+async function onPickHeading(page: Page, go: "to cli/cli" | "back") {
+  await page.evaluate((go) => {
+    const observer = new MutationObserver(() => {
+      if (!location.pathname.startsWith("/packages/")) return;
+      if (!document.querySelector("main h1")) return;
+      observer.disconnect();
+      if (go === "back") void navigation.back();
+      else void navigation.navigate("/packages/cli/cli");
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }, go);
+}
+
+test("leaving a Random pick before it settles does not mark the next page", async ({ page }) => {
+  await page.goto("/");
+  await waitForRegistry(page);
+  await onPickHeading(page, "to cli/cli");
+  await page.getByRole("banner").getByRole("link", { name: "Random" }).click();
+
+  await expect(page).toHaveURL(/\/packages\/cli\/cli$/);
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText("cli/cli");
+  await expect(page.getByRole("link", { name: "Pull again" })).toHaveCount(0);
+});
+
+test("going Back from a Random pick before it settles keeps Home's query", async ({ page }) => {
+  await page.goto("/");
+  await waitForRegistry(page);
+  await searchBox(page).fill("ripgrep");
+  await onPickHeading(page, "back");
+  await page.getByRole("banner").getByRole("link", { name: "Random" }).click();
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(searchBox(page)).toHaveValue("ripgrep");
+});
