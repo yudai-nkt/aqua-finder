@@ -58,6 +58,16 @@ test.describe("match highlighting", () => {
     await expect(first.locator("mark")).toHaveText(["ripgrep", "ripgrep"]);
   });
 
+  test("a negated term does not stop the positive term from being marked", async ({ page }) => {
+    await page.goto("/");
+    await waitForRegistry(page);
+    await searchBox(page).fill("ripgrep -foo");
+    const link = page
+      .getByRole("main")
+      .getByRole("link", { name: "BurntSushi/ripgrep", exact: true });
+    await expect(link.locator("mark")).toHaveText(["ripgrep"]);
+  });
+
   test("a result matched only by its command gets no mark in its name", async ({ page }) => {
     await page.goto("/");
     await waitForRegistry(page);

@@ -11,7 +11,7 @@ import { useGenerateFlags } from "../packages/generateFlags.ts";
 import { REGISTRY_CONTRIBUTING_URL } from "../registry/config.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import type { Package } from "../registry/types.ts";
-import { highlightRanges, type Range } from "../search/highlight.ts";
+import { highlightNameRanges, highlightRanges, type Range } from "../search/highlight.ts";
 import { searchPackages } from "../search/search.ts";
 import styles from "./HomePage.module.css";
 
@@ -112,7 +112,7 @@ function SearchResults({ query }: { query: string }) {
             key={pkg.name}
             pkg={pkg}
             command={aquaGenerateCommand(pkg.name, flags)}
-            nameRanges={highlightRanges(pkg.name, query)}
+            nameRanges={highlightNameRanges(pkg.name, query)}
             descriptionRanges={highlightRanges(pkg.description ?? "", query)}
           />
         ))}

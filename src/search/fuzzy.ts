@@ -1,8 +1,8 @@
 import uFuzzy from "@leeoniya/ufuzzy";
 
 /**
- * The one fuzzy matcher: searching and highlighting share it, so a highlight shows the same
- * match the ranking used. Single-error typo tolerance within each term.
+ * The one fuzzy matcher, shared by searching and highlighting so both apply the same options and
+ * query semantics. Single-error typo tolerance within each term.
  */
 export const uf = new uFuzzy({ intraMode: 1, intraIns: 1 });
 

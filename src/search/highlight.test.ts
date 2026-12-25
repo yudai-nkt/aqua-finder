@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { highlightRanges } from "./highlight.ts";
+import { highlightNameRanges, highlightRanges, normalizeRanges } from "./highlight.ts";
 
 /** The highlighted substrings, in order. */
 const marked = (text: string, query: string) =>
@@ -64,10 +64,54 @@ describe("highlightRanges", () => {
     expect(highlightRanges("hashicorp/terraform", "terra form")).toEqual([[10, 19]]);
   });
 
-  test("highlights the name's last segment when it equals the query (the exact tier)", () => {
+  test("a negated term is excluded, as the search excludes it", () => {
+    // The positive term still marks; uFuzzy's filter/info alone would treat "-foo" as a term.
+    expect(marked("BurntSushi/ripgrep", "ripgrep -foo")).toEqual(["ripgrep"]);
+    // The search drops a text containing the negated term, so nothing in it is marked.
+    expect(
+      highlightRanges(
+        "ripgrep recursively searches directories for a regex pattern",
+        "ripgrep -regex",
+      ),
+    ).toEqual([]);
+    expect(highlightRanges("ripgrep", "rip -grep")).toEqual([]);
+    expect(highlightRanges("ripgrep", "-foo")).toEqual([]);
+  });
+
+  test("plain text gets no exact-tier treatment of its last slash segment", () => {
+    // Only names have the exact tier: prose marks where uFuzzy matches, the first "bar".
+    expect(highlightRanges("bar tool, see x/bar", "bar")).toEqual([[0, 3]]);
+  });
+});
+
+describe("highlightNameRanges", () => {
+  test("matches like highlightRanges", () => {
+    expect(highlightNameRanges("BurntSushi/ripgrep", "ripgrp")).toEqual(
+      highlightRanges("BurntSushi/ripgrep", "ripgrp"),
+    );
+    expect(highlightNameRanges("BurntSushi/ripgrep", "ripgrep -foo")).toEqual([[11, 18]]);
+    expect(highlightNameRanges("cli/cli", "gh")).toEqual([]);
+    expect(highlightNameRanges("cli/cli", " ")).toEqual([]);
+  });
+
+  test("highlights the last segment when it equals the query (the exact tier)", () => {
     // uFuzzy alone would highlight the owner "cli" at [0, 3]; the exact tier matched the last one.
-    expect(highlightRanges("cli/cli", "cli")).toEqual([[4, 7]]);
-    expect(highlightRanges("cli/cli", " CLI ")).toEqual([[4, 7]]);
-    expect(highlightRanges("kubernetes/kubernetes/kubectl", "kubectl")).toEqual([[22, 29]]);
+    expect(highlightNameRanges("cli/cli", "cli")).toEqual([[4, 7]]);
+    expect(highlightNameRanges("cli/cli", " CLI ")).toEqual([[4, 7]]);
+    expect(highlightNameRanges("kubernetes/kubernetes/kubectl", "kubectl")).toEqual([[22, 29]]);
+  });
+});
+
+describe("normalizeRanges", () => {
+  test("pairs up, clamps, sorts and merges overlapping or touching ranges", () => {
+    expect(normalizeRanges([12, 15, 0, 3, 2, 5, 5, 7, 9, 9, 18, 30], 20)).toEqual([
+      [0, 7],
+      [12, 15],
+      [18, 20],
+    ]);
+  });
+
+  test("drops a trailing unpaired offset", () => {
+    expect(normalizeRanges([1, 2, 4], 10)).toEqual([[1, 2]]);
   });
 });

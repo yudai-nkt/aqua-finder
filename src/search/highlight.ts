@@ -3,29 +3,39 @@ import { lastSegment, uf } from "./fuzzy.ts";
 export type Range = [start: number, end: number];
 
 /**
- * Where `query` matches `text`, as sorted, non-overlapping, non-empty [start, end) ranges; [] when
- * it does not match. Matches as searchPackages does (the same uFuzzy instance, the whole query at
- * once), so a highlight never claims a match the search would not make.
+ * Where `query` matches `text` (a description or other shown text), as sorted, non-overlapping,
+ * non-empty [start, end) ranges; [] when it does not match. Runs uFuzzy's search exactly as
+ * searchPackages does (same instance, same query semantics, `-term` exclusions included), but on
+ * this text alone, so it marks only what the query matches in what the row shows.
  */
 export function highlightRanges(text: string, query: string): Range[] {
   const needle = query.trim();
   if (!needle || !text) return [];
-
-  // The exact tier: a name whose last segment is the query ranks first for that segment, which
-  // uFuzzy may not pick (it highlights the owner in "cli/cli" for "cli").
-  if (lastSegment(text) === needle.toLowerCase()) {
-    return [[text.lastIndexOf("/") + 1, text.length]];
-  }
-
-  const haystack = [text];
-  const idxs = uf.filter(haystack, needle);
-  if (!idxs?.length) return [];
-  const flat = uf.info(idxs, haystack, needle).ranges[0] ?? [];
-  return normalize(flat, text.length);
+  // search(), not filter() + info(): only search() applies `-term` exclusions.
+  const [idxs, info, order] = uf.search([text], needle, 0, Infinity);
+  if (!idxs?.length || !info || !order?.length) return [];
+  return normalizeRanges(info.ranges[order[0]!] ?? [], text.length);
 }
 
-/** uFuzzy's flat [start, end, start, end, …], clamped, sorted and with touching runs merged. */
-function normalize(flat: readonly number[], length: number): Range[] {
+/**
+ * highlightRanges for a package name, plus the exact tier: a name whose last segment equals the
+ * query ranks first for that segment, which uFuzzy may not pick (it marks the owner in "cli/cli"
+ * for "cli"), so that segment is what gets marked.
+ */
+export function highlightNameRanges(name: string, query: string): Range[] {
+  const needle = query.trim();
+  if (needle && lastSegment(name) === needle.toLowerCase()) {
+    return [[name.lastIndexOf("/") + 1, name.length]];
+  }
+  return highlightRanges(name, query);
+}
+
+/**
+ * Flat [start, end, start, end, …] offsets (uFuzzy's form) as clamped, sorted ranges with
+ * overlapping or touching runs merged. uFuzzy already returns them so today; this keeps the
+ * contract if it ever does not.
+ */
+export function normalizeRanges(flat: readonly number[], length: number): Range[] {
   const ranges: Range[] = [];
   for (let i = 0; i + 1 < flat.length; i += 2) {
     const start = Math.max(0, flat[i]!);
