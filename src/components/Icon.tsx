@@ -8,6 +8,7 @@ import {
   IconFileCode,
   IconHammer,
   IconPackage,
+  IconShieldLock,
   IconTag,
   IconTerminal,
   IconX,
@@ -28,6 +29,7 @@ const ICONS = {
   terminal: IconTerminal,
   hammer: IconHammer,
   box: IconPackage,
+  shieldLock: IconShieldLock,
 } satisfies Record<string, TablerIcon>;
 
 export type IconName = keyof typeof ICONS;

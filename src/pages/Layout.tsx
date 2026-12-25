@@ -52,6 +52,7 @@ export function Layout() {
           <LoadStatus />
           <nav aria-label="Site" className={styles.footerNav}>
             <a href="/privacy" className={styles.footerLink}>
+              <Icon name="shieldLock" size={15} />
               Privacy
             </a>
             <a href={SOURCE_REPO_URL} className={styles.footerLink}>
