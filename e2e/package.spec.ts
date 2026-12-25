@@ -198,9 +198,7 @@ test.describe("the newest version's settings", () => {
     return { amd64: row("amd64").getByRole("cell"), arm64: row("arm64").getByRole("cell") };
   };
   const section = (page: import("@playwright/test").Page, title: string) =>
-    page
-      .locator("section")
-      .filter({ has: page.getByRole("heading", { name: `${title} newest version` }) });
+    page.locator("section").filter({ has: page.getByRole("heading", { name: title }) });
 
   // NetApp/trident/tridentctl: no top-level supported_envs; its "true" override has
   // [darwin, linux/amd64].
@@ -229,7 +227,7 @@ test.describe("the newest version's settings", () => {
     await expect(facts.getByRole("columnheader")).toHaveText([
       "Repository",
       "Install type",
-      "Commands newest version",
+      "Commands",
     ]);
     await expect(facts.getByRole("cell").nth(2).getByRole("listitem")).toHaveText(["rg"]);
     await expect(page.getByRole("heading", { name: /^Commands/ })).toHaveCount(0);

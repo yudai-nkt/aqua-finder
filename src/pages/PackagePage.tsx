@@ -156,18 +156,6 @@ export function Aliases({ aliases }: { aliases: string[] }) {
   );
 }
 
-/**
- * A section title for settings that come from the newest version's definition (version_overrides
- * can change them between versions).
- */
-function NewestTitle({ children }: { children: string }) {
-  return (
-    <h2 className={styles.sectionTitle}>
-      {children} <span className={styles.qualifier}>newest version</span>
-    </h2>
-  );
-}
-
 const SECURITY_DOCS = "https://aquaproj.github.io/docs/reference/security";
 
 const VERIFICATION: Record<VerificationMethod, { label: string; href: string }> = {
@@ -188,7 +176,7 @@ const VERIFICATION: Record<VerificationMethod, { label: string; href: string }> 
 export function Verification({ methods }: { methods: VerificationMethod[] }) {
   return (
     <section className={styles.section}>
-      <NewestTitle>Verification</NewestTitle>
+      <h2 className={styles.sectionTitle}>Verification</h2>
       {methods.length > 0 ? (
         <ul className={styles.chips}>
           {methods.map((method) => (
@@ -211,7 +199,7 @@ export function Verification({ methods }: { methods: VerificationMethod[] }) {
 export function SupportMatrix({ envs }: { envs: string[] | null }) {
   return (
     <section className={styles.section}>
-      <NewestTitle>Supported environments</NewestTitle>
+      <h2 className={styles.sectionTitle}>Supported environments</h2>
       <div className={styles.tableBox}>
         <table className={`${styles.table} ${styles.matrix}`}>
           <thead>
@@ -263,9 +251,7 @@ export function RegistryFacts({ pkg }: { pkg: Package }) {
           <tr>
             <th scope="col">Repository</th>
             <th scope="col">Install type</th>
-            <th scope="col">
-              Commands <span className={styles.qualifier}>newest version</span>
-            </th>
+            <th scope="col">Commands</th>
           </tr>
         </thead>
         <tbody>
@@ -291,7 +277,9 @@ export function RegistryFacts({ pkg }: { pkg: Package }) {
                 {install.label}
               </span>
             </td>
-            <td data-label="Commands · newest version">
+            {/* The newest version's commands (version_overrides can change them); search uses the
+                union across versions. */}
+            <td data-label="Commands">
               <ul className={styles.chips}>
                 {pkg.latestCommands.map((command) => (
                   <li key={command} className={styles.command}>

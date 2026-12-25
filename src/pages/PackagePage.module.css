@@ -120,12 +120,6 @@
   font-size: 15px;
   font-weight: 600;
 }
-.qualifier {
-  margin-left: 4px;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--color-muted);
-}
 /* A wrapping row of chips or pills. */
 .chips {
   display: flex;

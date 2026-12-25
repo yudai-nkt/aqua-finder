@@ -50,7 +50,7 @@ test.each([
 test("each cell shows a check or a cross, with the words only for screen readers", async () => {
   const screen = await render(<SupportMatrix envs={["darwin"]} />);
   await expect
-    .element(screen.getByRole("heading", { name: "Supported environments newest version" }))
+    .element(screen.getByRole("heading", { name: "Supported environments" }))
     .toBeVisible();
   const [supported] = screen.getByText(Y, { exact: true }).elements();
   const [unsupported] = screen.getByText(N, { exact: true }).elements();

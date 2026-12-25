@@ -17,11 +17,7 @@ test("the facts table has a Commands column with the newest version's commands a
   await page.viewport(1024, 800);
   const screen = await render(facts(["rg", "rg-helper"]));
   const headers = screen.getByRole("columnheader").elements();
-  expect(headers.map((th) => th.textContent)).toEqual([
-    "Repository",
-    "Install type",
-    "Commands newest version",
-  ]);
+  expect(headers.map((th) => th.textContent)).toEqual(["Repository", "Install type", "Commands"]);
   const items = screen.getByRole("cell").nth(2).getByRole("listitem").elements();
   expect(items.map((li) => li.textContent)).toEqual(["rg", "rg-helper"]);
   expect(items.every((li) => li.querySelector("code"))).toBe(true);
@@ -75,9 +71,7 @@ test("Verification links each method to aqua's docs, in a fixed order", async ()
       ]}
     />,
   );
-  await expect
-    .element(screen.getByRole("heading", { name: "Verification newest version" }))
-    .toBeVisible();
+  await expect.element(screen.getByRole("heading", { name: "Verification" })).toBeVisible();
   const links = screen.getByRole("link").elements() as HTMLAnchorElement[];
   expect(links.map((a) => [a.textContent, a.href])).toEqual([
     ["Checksum", "https://aquaproj.github.io/docs/reference/security/checksum/"],
