@@ -1,0 +1,8 @@
+---
+id: 01MAP73XZZPR4373882JPKG1FW
+anchor: function matchesNewestVersion
+created: 2026-12-25T09:04:39Z
+norm: '1'
+---
+
+Unknown (tag-text tests: startsWith/contains/matches) must stay null and be skipped, never treated as a match: in aqua-registry they single out nightly/preview/lib- tags. Treating them as true picks the wrong override for foundry, zig, watchexec, herdr, qpdf (survey of 2,445 entries, 2026-12-25). Known miss: linkerd/linkerd2 (newest is 'startsWith edge-'), which falls back to the top level.

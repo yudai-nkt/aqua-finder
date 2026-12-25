@@ -36,6 +36,16 @@
   color: var(--color-ink-strong);
   white-space: pre-line;
 }
+.aliases {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+.aliases code {
+  color: var(--color-ink-strong);
+}
 .pullAgain {
   grid-column: 2;
   grid-row: 1 / span 2;
@@ -109,6 +119,48 @@
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+}
+.qualifier {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+/* Commands and Verification side by side where there is room, stacked on phones. */
+.newest {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 28px;
+}
+/* A wrapping row of chips or pills. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.command {
+  padding: 3px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pillLink {
+  text-decoration: none;
+}
+.pillLink:hover {
+  background: var(--color-highlight);
+  color: var(--color-accent-hover);
+}
+.none {
+  margin: 0;
+  color: var(--color-muted);
 }
 .facts {
   display: grid;

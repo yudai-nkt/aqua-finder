@@ -13,7 +13,7 @@ import { isFromRandom } from "../random/navigateFromRandom.ts";
 import { registryFileUrl } from "../registry/config.ts";
 import { packageFiles } from "../registry/packageFile.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
-import type { Package } from "../registry/types.ts";
+import type { Package, VerificationMethod } from "../registry/types.ts";
 import notFoundStyles from "./NotFound.module.css";
 import styles from "./PackagePage.module.css";
 
@@ -112,6 +112,7 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
         {fromRandom && <span className={styles.eyebrow}>Random pick</span>}
         <h1 className={styles.title}>{pkg.name}</h1>
         {pkg.description && <p className={styles.description}>{pkg.description}</p>}
+        <Aliases aliases={pkg.aliases} />
         {fromRandom && (
           <a href="/random" className={styles.pullAgain}>
             <Icon name="dice" />
@@ -128,6 +129,10 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
           </span>
         </a>
       </div>
+      <div className={styles.newest}>
+        <Commands commands={pkg.latestCommands} />
+        <Verification methods={pkg.verification} />
+      </div>
       <SupportMatrix envs={pkg.supportedEnvs} />
       {/* A future GitHub-derived section goes here, in its own Suspense boundary (spec §7.4). */}
       <section className={styles.section}>
@@ -138,11 +143,94 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
   );
 }
 
+/** Other names the package answers to in aqua.yaml. Renders nothing when there are none. */
+export function Aliases({ aliases }: { aliases: string[] }) {
+  if (aliases.length === 0) return null;
+  return (
+    <p className={styles.aliases}>
+      Also known as{" "}
+      {aliases.map((alias, i) => (
+        <span key={alias}>
+          {i > 0 && ", "}
+          <code>{alias}</code>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/**
+ * A section title for settings that come from the newest version's definition (version_overrides
+ * can change them between versions).
+ */
+function NewestTitle({ children }: { children: string }) {
+  return (
+    <h2 className={styles.sectionTitle}>
+      {children} <span className={styles.qualifier}>newest version</span>
+    </h2>
+  );
+}
+
+/** The commands the newest version installs. */
+export function Commands({ commands }: { commands: string[] }) {
+  return (
+    <section className={styles.section}>
+      <NewestTitle>Commands</NewestTitle>
+      <ul className={styles.chips}>
+        {commands.map((command) => (
+          <li key={command} className={styles.command}>
+            <code>{command}</code>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const SECURITY_DOCS = "https://aquaproj.github.io/docs/reference/security";
+
+const VERIFICATION: Record<VerificationMethod, { label: string; href: string }> = {
+  checksum: { label: "Checksum", href: `${SECURITY_DOCS}/checksum/` },
+  cosign: { label: "Cosign", href: `${SECURITY_DOCS}/cosign-slsa/#verify-packages-with-cosign` },
+  slsa_provenance: {
+    label: "SLSA provenance",
+    href: `${SECURITY_DOCS}/cosign-slsa/#verify-packages-with-slsa-verifier`,
+  },
+  github_artifact_attestations: {
+    label: "GitHub Artifact Attestations",
+    href: `${SECURITY_DOCS}/github-artifact-attestations/`,
+  },
+  minisign: { label: "Minisign", href: `${SECURITY_DOCS}/minisign/` },
+};
+
+/** How aqua verifies the newest version's download, each linked to aqua's docs on it. */
+export function Verification({ methods }: { methods: VerificationMethod[] }) {
+  return (
+    <section className={styles.section}>
+      <NewestTitle>Verification</NewestTitle>
+      {methods.length > 0 ? (
+        <ul className={styles.chips}>
+          {methods.map((method) => (
+            <li key={method}>
+              <a href={VERIFICATION[method].href} className={`${styles.pill} ${styles.pillLink}`}>
+                <Icon name="shieldCheck" size={16} />
+                {VERIFICATION[method].label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.none}>No checksum or signature verification is configured.</p>
+      )}
+    </section>
+  );
+}
+
 /** Supported OS/arch combinations as a matrix; every cell says supported or not in text too. */
 export function SupportMatrix({ envs }: { envs: string[] | null }) {
   return (
     <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Supported environments</h2>
+      <NewestTitle>Supported environments</NewestTitle>
       <div className={styles.tableBox}>
         <table className={`${styles.table} ${styles.matrix}`}>
           <thead>

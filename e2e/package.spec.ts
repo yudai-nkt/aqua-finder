@@ -187,3 +187,79 @@ test.describe("the package's own file", () => {
     await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
   });
 });
+
+test.describe("the newest version's settings", () => {
+  const matrixRows = async (page: import("@playwright/test").Page) => {
+    const matrix = page
+      .getByRole("table")
+      .filter({ has: page.getByRole("columnheader", { name: "Windows" }) });
+    const row = (arch: string) =>
+      matrix.getByRole("row").filter({ has: page.getByRole("rowheader", { name: arch }) });
+    return { amd64: row("amd64").getByRole("cell"), arm64: row("arm64").getByRole("cell") };
+  };
+  const section = (page: import("@playwright/test").Page, title: string) =>
+    page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { name: `${title} newest version` }) });
+
+  // NetApp/trident/tridentctl: no top-level supported_envs; its "true" override has
+  // [darwin, linux/amd64].
+  for (const source of ["registry", "own file"] as const) {
+    test(`the matrix follows the newest version's supported_envs (${source})`, async ({
+      page,
+      registry,
+    }) => {
+      if (source === "own file") await registry.holdAfter(20_000);
+      await page.goto("/packages/NetApp/trident/tridentctl");
+      if (source === "registry") await waitForRegistry(page);
+      await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
+      const rows = await matrixRows(page);
+      await expect(rows.amd64).toHaveText(["supported", "supported", "not supported"]);
+      await expect(rows.arm64).toHaveText(["supported", "not supported", "not supported"]);
+      if (source === "own file") expect(registry.packageFileRequests).toHaveLength(1);
+    });
+  }
+
+  test("commands and verification for BurntSushi/ripgrep", async ({ page }) => {
+    await page.goto("/packages/BurntSushi/ripgrep");
+    await expect(title(page)).toHaveText("BurntSushi/ripgrep");
+    await expect(section(page, "Commands").getByRole("listitem")).toHaveText(["rg"]);
+    const links = section(page, "Verification").getByRole("link");
+    await expect(links).toHaveText(["Checksum", "GitHub Artifact Attestations"]);
+    await expect(links.nth(0)).toHaveAttribute(
+      "href",
+      "https://aquaproj.github.io/docs/reference/security/checksum/",
+    );
+    await expect(links.nth(1)).toHaveAttribute(
+      "href",
+      "https://aquaproj.github.io/docs/reference/security/github-artifact-attestations/",
+    );
+  });
+
+  test("cosign is shown when the newest version signs with it (terraform-linters/tflint)", async ({
+    page,
+  }) => {
+    await page.goto("/packages/terraform-linters/tflint");
+    await expect(section(page, "Verification").getByRole("link")).toHaveText([
+      "Checksum",
+      "Cosign",
+      "GitHub Artifact Attestations",
+    ]);
+  });
+
+  test("a package without verification says so (sharkdp/bat)", async ({ page }) => {
+    await page.goto("/packages/sharkdp/bat");
+    const verification = section(page, "Verification");
+    await expect(verification).toContainText(
+      "No checksum or signature verification is configured.",
+    );
+    await expect(verification.getByRole("link")).toHaveCount(0);
+  });
+
+  test("aliases are listed under the name (jqlang/jq)", async ({ page }) => {
+    await page.goto("/packages/jqlang/jq");
+    await expect(page.getByRole("main").getByText(/^Also known as/)).toHaveText(
+      "Also known as stedolan/jq",
+    );
+  });
+});
