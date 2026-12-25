@@ -31,6 +31,10 @@
   min-width: 0;
 }
 /* Versions can be long tags (jq-1.8.2, cli-v2.3.0) and must not widen the page on a phone. */
+.badgeSlot {
+  display: flex;
+  min-width: 0;
+}
 .versionBadge {
   display: inline-flex;
   align-items: center;
@@ -42,6 +46,7 @@
   background: var(--color-surface);
   color: var(--color-ink-strong);
   font-size: 14px;
+  line-height: 22px;
   overflow-wrap: anywhere;
 }
 .title {
@@ -232,9 +237,18 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-/* Phones: the facts row stacks, each cell under its own label. The header row stays in the
-   accessibility tree (visually hidden); the labels are hidden from it (alt text ""). */
+/* Phones: each fact is one line, its label (::before) beside its value. The header row stays in
+   the accessibility tree (visually hidden); the labels are hidden from it (alt text ""). The
+   latest-version badge gets a line of its own, reserved (one badge high: 22px line + 4px padding +
+   2px border) before pkg.yaml answers. */
 @media (max-width: 559px) {
+  .titleRow {
+    display: grid;
+    justify-items: start;
+  }
+  .badgeSlot {
+    min-height: 28px;
+  }
   .factsTable,
   .factsTable tbody {
     display: block;
@@ -259,6 +273,8 @@
     justify-items: start;
     gap: 12px;
     padding: 10px 16px;
+    /* The value column is narrow: long repository names and links break anywhere. */
+    overflow-wrap: anywhere;
   }
   .factsTable td + td {
     border-top: 1px solid var(--color-border);

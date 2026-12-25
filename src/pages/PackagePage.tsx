@@ -317,8 +317,10 @@ export function RegistryFacts({ pkg }: { pkg: Package }) {
 
 /**
  * The name, with the latest version from the package's pkg.yaml (see `parseLatestVersion`) beside
- * it. Only the badge waits for that request, and shows nothing until it answers or when it has no
- * version: a placeholder there would shift the heading.
+ * it. Only the badge waits for that request; it shows nothing until it answers, or when there is
+ * no version. On phones the badge gets its own line, kept empty until then, so the page below does
+ * not shift when it arrives. On wider screens it sits beside the name and shifts nothing unless a
+ * long name makes it wrap.
  */
 export function PackageTitle({
   name,
@@ -330,9 +332,11 @@ export function PackageTitle({
   return (
     <div className={styles.titleRow}>
       <h1 className={styles.title}>{name}</h1>
-      <Suspense fallback={null}>
-        <LatestVersionBadge version={latestVersion} />
-      </Suspense>
+      <span className={styles.badgeSlot}>
+        <Suspense fallback={null}>
+          <LatestVersionBadge version={latestVersion} />
+        </Suspense>
+      </span>
     </div>
   );
 }

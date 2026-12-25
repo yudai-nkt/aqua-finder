@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
+import { Suspense, use } from "react";
 import { testPackage } from "../packages/testPackage.ts";
 import { Aliases, PackageTitle, RegistryFacts, Verification } from "./PackagePage.tsx";
 
@@ -56,6 +57,23 @@ test("at 375px each fact is one line, its label beside its value, and nothing sc
   expect(screen.getByRole("columnheader").elements()).toHaveLength(3);
 });
 
+test("at 375px a long repository and link wrap inside the value column", async () => {
+  await page.viewport(375, 800);
+  const screen = await render(
+    <div style={{ padding: "0 16px" }}>
+      <RegistryFacts
+        pkg={testPackage("GoogleCloudPlatform/cloud-sql-proxy", {
+          repo: { owner: "GoogleCloudPlatform", name: "cloud-sql-proxy" },
+          link: "https://cloud.google.com/sql/docs/mysql/sql-proxy",
+        })}
+      />
+    </div>,
+  );
+  const box = screen.getByRole("table").element().parentElement!;
+  expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
+});
+
 test("the facts table states its roles explicitly, so WebKit keeps them when display changes", async () => {
   const screen = await render(facts(["rg"]));
   const table = screen.getByRole("table").element();
@@ -90,11 +108,23 @@ test("the latest version sits beside the name as a badge, read as 'Latest versio
   expect(Math.abs(mid(version.element()) - mid(heading.element()))).toBeLessThan(8);
 });
 
+/** Renders once `promise` has settled, after the badge (same promise) has had its turn. */
+function Settled({ promise }: { promise: Promise<unknown> }) {
+  use(promise);
+  return <i data-testid="settled" />;
+}
+
 test("without a version from pkg.yaml there is no badge", async () => {
-  const screen = await render(title(Promise.resolve(null)));
-  await expect.element(screen.getByRole("heading", { level: 1 })).toBeVisible();
-  // Let the resolved promise render.
-  await new Promise((r) => setTimeout(r, 50));
+  const version = Promise.resolve(null);
+  const screen = await render(
+    <>
+      {title(version)}
+      <Suspense fallback={null}>
+        <Settled promise={version} />
+      </Suspense>
+    </>,
+  );
+  await expect.element(screen.getByTestId("settled")).toBeInTheDocument();
   expect(screen.container.textContent).toBe("BurntSushi/ripgrep");
 });
 
@@ -102,6 +132,24 @@ test("while pkg.yaml loads, the name shows alone and nothing stands in for the b
   const screen = await render(title(new Promise<string | null>(() => {})));
   await expect.element(screen.getByRole("heading", { level: 1 })).toBeVisible();
   expect(screen.container.textContent).toBe("BurntSushi/ripgrep");
+});
+
+test("at 375px the badge's line is kept while pkg.yaml loads, so the page doesn't shift", async () => {
+  await page.viewport(375, 800);
+  let resolve!: (v: string | null) => void;
+  const version = new Promise<string | null>((r) => (resolve = r));
+  const screen = await render(
+    <div style={{ padding: "0 16px" }}>
+      {title(version)}
+      <p data-testid="below">below</p>
+    </div>,
+  );
+  const top = () => screen.getByTestId("below").element().getBoundingClientRect().top;
+  await expect.element(screen.getByRole("heading", { level: 1 })).toBeVisible();
+  const before = top();
+  resolve("16.0.0");
+  await expect.element(screen.getByText("16.0.0", { exact: true })).toBeVisible();
+  expect(top()).toBe(before);
 });
 
 test("Aliases reads 'Also known as' with each alias, and renders nothing without any", async () => {
