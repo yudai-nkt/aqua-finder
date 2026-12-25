@@ -3,6 +3,10 @@ id: 01MAP4F06C4BTK0VKHZGARQXCW
 anchor: '@file'
 created: 2026-12-25T08:18:16Z
 norm: '1'
+sig: b16dde82e3cde20f
+body_hash: 1ec49df2957e3761
+raw_hash: 9c52205e232c1a9c
+lines: 1-97
 supersedes: 01MAP3B1ZW0JKKWJN4JGQFGRTG
 ---
 
