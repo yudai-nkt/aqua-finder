@@ -10,6 +10,7 @@ import { decodePackageName } from "../packages/packageName.ts";
 import { ALL_ARCHES, ALL_OSES, isSupported, type Os } from "../packages/platforms.ts";
 import { resolvePackage } from "../packages/resolve.ts";
 import { registryFileUrl } from "../registry/config.ts";
+import { packageFiles } from "../registry/packageFile.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import type { Package } from "../registry/types.ts";
 import notFoundStyles from "./NotFound.module.css";
@@ -51,9 +52,18 @@ function PackageResolver({ name, fromRandom }: { name: string; fromRandom: boole
   return <NotFound name={name} />;
 }
 
-/** Not streamed in yet: suspend until the whole registry has loaded, then decide. */
+/**
+ * Not streamed in yet: first wait for the package's own (small) file, then, if that misses, for
+ * the whole registry. Meanwhile PackageResolver re-renders with each streamed snapshot, so
+ * whichever has the package first renders it.
+ */
 function ResolveAfterLoad({ name, fromRandom }: { name: string; fromRandom: boolean }) {
-  const resolved = resolvePackage(use(useRegistry().complete), true, name);
+  const { complete } = useRegistry();
+  const own = use(packageFiles.get(name));
+  if (own) return <PackageDetail pkg={own} fromRandom={fromRandom} />;
+  // A miss (404, network error, no matching entry) is not "not found": aliases and some names
+  // have no file of their own, so the whole registry decides, as before.
+  const resolved = resolvePackage(use(complete), true, name);
   if (resolved.kind === "found")
     return <PackageDetail pkg={resolved.pkg} fromRandom={fromRandom} />;
   return <NotFound name={name} />;
