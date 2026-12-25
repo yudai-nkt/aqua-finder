@@ -159,6 +159,20 @@ test.describe("the package's own file", () => {
     expect(registry.otherRequests).toEqual([]);
   });
 
+  test("the page stays mounted when the registry catches up", async ({ page, registry }) => {
+    await registry.holdAfter(20_000);
+    await page.goto("/packages/NetApp/trident/tridentctl");
+    await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
+    await title(page).evaluate((h1) => h1.setAttribute("data-e2e-marker", "from-own-file"));
+    const detail = page.getByRole("checkbox", { name: /Include description and link/ });
+    await detail.focus();
+
+    await registry.release(page);
+    await waitForRegistry(page);
+    await expect(title(page)).toHaveAttribute("data-e2e-marker", "from-own-file");
+    await expect(detail).toBeFocused();
+  });
+
   test("the registry wins while the package's own file is still pending", async ({
     page,
     registry,
