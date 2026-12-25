@@ -1,14 +1,16 @@
 import { load } from "js-yaml";
 import type { Package } from "./types.ts";
 
-type RawEntry = {
+type FilesHolder = { files?: { name: string }[]; overrides?: FilesHolder[] };
+
+type RawEntry = FilesHolder & {
   name?: string;
   repo_owner?: string;
   repo_name?: string;
   description?: string;
   type?: string;
   aliases?: { name: string }[];
-  files?: { name: string }[];
+  version_overrides?: FilesHolder[];
   search_words?: string[];
   supported_envs?: string[];
   link?: string;
@@ -38,7 +40,8 @@ export function parseEntry(entryText: string): Package {
     raw.name ??
     (repo ? `${repo.owner}/${repo.name}` : raw.type === "go_install" ? raw.path : undefined);
   if (!name) throw new Error("registry entry has no name, repo_owner/repo_name or go_install path");
-  const commands = raw.files?.map((f) => f.name) ?? [repo?.name ?? name.split("/").at(-1)!];
+  const commands = collectCommands(raw);
+  if (commands.length === 0) commands.push(repo?.name ?? name.split("/").at(-1)!);
   return {
     name,
     description: raw.description?.trim() || null,
@@ -50,4 +53,17 @@ export function parseEntry(entryText: string): Package {
     supportedEnvs: raw.supported_envs ?? null,
     link: raw.link ?? null,
   };
+}
+
+/** Command names from `files`, `overrides[].files` and `version_overrides[]` (and their overrides), in order. */
+function collectCommands(raw: RawEntry): string[] {
+  const names = new Set<string>();
+  const visit = (h: FilesHolder | undefined) => {
+    if (!h) return;
+    h.files?.forEach((f) => names.add(f.name));
+    h.overrides?.forEach(visit);
+  };
+  visit(raw);
+  raw.version_overrides?.forEach(visit);
+  return [...names];
 }

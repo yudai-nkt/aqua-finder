@@ -63,6 +63,29 @@ describe("parseEntry", () => {
     );
   });
 
+  test("commands include files declared in version_overrides and overrides, de-duplicated", () => {
+    const p = parseEntry(
+      [
+        "  - type: github_release",
+        "    repo_owner: BurntSushi",
+        "    repo_name: ripgrep",
+        '    version_constraint: "false"',
+        "    version_overrides:",
+        '      - version_constraint: semver("< 0.1.0")',
+        "        files:",
+        "          - name: xrep",
+        '      - version_constraint: "true"',
+        "        files:",
+        "          - name: rg",
+        "        overrides:",
+        "          - goos: windows",
+        "            files:",
+        "              - name: rg",
+      ].join("\n"),
+    );
+    expect(p.commands).toEqual(["xrep", "rg"]);
+  });
+
   test("go_install entry without name or repo is named by its path", () => {
     const p = parseEntry(
       [
