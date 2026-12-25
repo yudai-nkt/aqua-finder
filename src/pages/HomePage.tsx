@@ -3,6 +3,7 @@
 import { useSearchParams, type RouteComponentProps } from "@funstack/router";
 import { useDeferredValue, useState } from "react";
 import { CopyButton } from "../components/CopyButton.tsx";
+import { RegistryGate } from "../components/RegistryGate.tsx";
 import { aquaGenerateCommand, packageUrl } from "../packages/commands.ts";
 import { emptyResultMessage } from "../packages/emptyResultMessage.ts";
 import { useGenerateFlags } from "../packages/generateFlags.ts";
@@ -44,34 +45,36 @@ export function HomePage({
   const deferredQuery = useDeferredValue(query);
 
   return (
-    <div className={styles.page}>
-      <label htmlFor="q" className={styles.label}>
-        Is it in aqua? Search by name, command or keyword
-      </label>
-      <input
-        id="q"
-        type="search"
-        className={styles.search}
-        autoFocus
-        autoComplete="off"
-        spellCheck={false}
-        value={query}
-        onChange={(e) => {
-          const q = e.target.value;
-          setQuery(q);
-          setStateSync({ q });
-        }}
-      />
-      {/* The pending dimming lives out here: SearchResults only receives the deferred query, so
-          the urgent render of a keystroke reuses its cached element and never re-runs the search. */}
-      <div
-        className={
-          query !== deferredQuery ? `${styles.resultsArea} ${styles.stale}` : styles.resultsArea
-        }
-      >
-        <SearchResults query={deferredQuery} />
+    <RegistryGate>
+      <div className={styles.page}>
+        <label htmlFor="q" className={styles.label}>
+          Is it in aqua? Search by name, command or keyword
+        </label>
+        <input
+          id="q"
+          type="search"
+          className={styles.search}
+          autoFocus
+          autoComplete="off"
+          spellCheck={false}
+          value={query}
+          onChange={(e) => {
+            const q = e.target.value;
+            setQuery(q);
+            setStateSync({ q });
+          }}
+        />
+        {/* The pending dimming lives out here: SearchResults only receives the deferred query, so
+            the urgent render of a keystroke reuses its cached element and never re-runs the search. */}
+        <div
+          className={
+            query !== deferredQuery ? `${styles.resultsArea} ${styles.stale}` : styles.resultsArea
+          }
+        >
+          <SearchResults query={deferredQuery} />
+        </div>
       </div>
-    </div>
+    </RegistryGate>
   );
 }
 

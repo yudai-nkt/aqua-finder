@@ -8,7 +8,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { analyticsRoute, stripUrl } from "../analytics/analytics.ts";
 import { Icon } from "../components/Icon.tsx";
 import { LoadStatus } from "../components/LoadStatus.tsx";
-import { RegistryErrorBoundary } from "../components/RegistryErrorBoundary.tsx";
+import { PageErrorBoundary } from "../components/PageErrorBoundary.tsx";
 import { REGISTRY_REF, SOURCE_REPO_URL } from "../registry/config.ts";
 import styles from "./Layout.module.css";
 
@@ -33,9 +33,9 @@ export function Layout() {
         </a>
       </header>
       <main className={styles.main}>
-        <RegistryErrorBoundary pageKey={location.pathname}>
+        <PageErrorBoundary key={location.pathname}>
           <Outlet />
-        </RegistryErrorBoundary>
+        </PageErrorBoundary>
       </main>
       <footer className={styles.footer}>
         <div className={styles.footerRow}>
