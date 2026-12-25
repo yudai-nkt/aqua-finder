@@ -43,10 +43,15 @@ export function Layout() {
             registry: <code>{REGISTRY_REF}</code>
           </span>
           <LoadStatus />
-          <a href={SOURCE_REPO_URL} className={styles.footerLink}>
-            <Icon name="github" size={15} />
-            Source
-          </a>
+          <nav aria-label="Site" className={styles.footerNav}>
+            <a href="/privacy" className={styles.footerLink}>
+              Privacy
+            </a>
+            <a href={SOURCE_REPO_URL} className={styles.footerLink}>
+              <Icon name="github" size={15} />
+              Source
+            </a>
+          </nav>
         </div>
         <p className={styles.disclaimer}>
           Aqua Finder is an unofficial tool, neither affiliated with nor endorsed by the aqua
