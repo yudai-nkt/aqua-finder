@@ -7,7 +7,7 @@ import { Outlet, useLocation } from "@funstack/router";
 import { Icon } from "../components/Icon.tsx";
 import { LoadStatus } from "../components/LoadStatus.tsx";
 import { RegistryErrorBoundary } from "../components/RegistryErrorBoundary.tsx";
-import { REGISTRY_REF } from "../registry/config.ts";
+import { REGISTRY_REF, SOURCE_REPO_URL } from "../registry/config.ts";
 import styles from "./Layout.module.css";
 
 export function Layout() {
@@ -29,10 +29,20 @@ export function Layout() {
         </RegistryErrorBoundary>
       </main>
       <footer className={styles.footer}>
-        <span>
-          registry: <code>{REGISTRY_REF}</code>
-        </span>
-        <LoadStatus />
+        <div className={styles.footerRow}>
+          <span>
+            registry: <code>{REGISTRY_REF}</code>
+          </span>
+          <LoadStatus />
+          <a href={SOURCE_REPO_URL} className={styles.footerLink}>
+            <Icon name="github" size={15} />
+            Source
+          </a>
+        </div>
+        <p className={styles.disclaimer}>
+          Aqua Explorer is an unofficial tool, neither affiliated with nor endorsed by the aqua
+          project.
+        </p>
       </footer>
     </div>
   );

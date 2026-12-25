@@ -9,3 +9,10 @@ export function registryUrl(ref: string = REGISTRY_REF): string {
 export function registryFileUrl(name: string, ref: string = REGISTRY_REF): string {
   return `https://github.com/aquaproj/aqua-registry/blob/${ref}/pkgs/${name}/registry.yaml`;
 }
+
+/** How to add a package to aqua-registry; shown when a search finds nothing. */
+export const REGISTRY_CONTRIBUTING_URL =
+  "https://aquaproj.github.io/docs/products/aqua-registry/contributing/";
+
+/** This site's own source repository. */
+export const SOURCE_REPO_URL = "https://github.com/yudai-nkt/aqua-explorer";

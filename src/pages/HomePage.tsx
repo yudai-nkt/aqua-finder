@@ -6,6 +6,7 @@ import { CopyButton } from "../components/CopyButton.tsx";
 import { aquaGenerateCommand, packageUrl } from "../packages/commands.ts";
 import { emptyResultMessage } from "../packages/emptyResultMessage.ts";
 import { useGenerateFlags } from "../packages/generateFlags.ts";
+import { REGISTRY_CONTRIBUTING_URL } from "../registry/config.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import type { Package } from "../registry/types.ts";
 import { searchPackages } from "../search/search.ts";
@@ -82,6 +83,12 @@ export function HomePage({
           {done && (
             <span className={`${styles.emptySub} tabular`}>
               Checked all {numberFormat.format(packages.length)} packages.
+            </span>
+          )}
+          {done && (
+            <span className={styles.emptySub}>
+              Want it in aqua?{" "}
+              <a href={REGISTRY_CONTRIBUTING_URL}>Learn how to add a package to aqua-registry</a>.
             </span>
           )}
         </div>
