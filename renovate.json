@@ -1,0 +1,77 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigestsToSemver",
+    "security:minimumReleaseAgeNpm",
+    ":maintainLockFilesMonthly",
+    "github>aquaproj/aqua-renovate-config#2.16.0"
+  ],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["* * * * 6"],
+  "lockFileMaintenance": {
+    "schedule": ["* * 1 * *"]
+  },
+  "packageRules": [
+    {
+      "description": "Bundle every minor and patch npm update into one weekly PR. The groups below take their packages out of it.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm non-major dependencies"
+    },
+    {
+      "description": "Bundle the actions in workflows into one PR. pinact (--verify-comment) checks the `@<sha> # vX.Y.Z` pins that Renovate writes.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "Bundle aqua, its registry and the tools in aqua.yaml.",
+      "matchFileNames": ["aqua.yaml"],
+      "groupName": "aqua"
+    },
+    {
+      "description": "Move the aqua version that CI installs and the aqua Renovate preset with the aqua group.",
+      "matchPackageNames": ["aquaproj/aqua", "aquaproj/aqua-renovate-config"],
+      "groupName": "aqua"
+    },
+    {
+      "description": "React and its types must move together.",
+      "matchPackageNames": ["react", "react-dom", "@types/react", "@types/react-dom"],
+      "groupName": "React"
+    },
+    {
+      "description": "The FUNSTACK router, static framework and UI library are released together.",
+      "matchPackageNames": ["@funstack/**"],
+      "groupName": "FUNSTACK"
+    },
+    {
+      "description": "@vitest/browser-playwright peers on the exact vitest version, so vitest is pinned exactly and they move in one PR.",
+      "matchPackageNames": ["vitest", "@vitest/**", "vitest-browser-react"],
+      "groupName": "Vitest"
+    },
+    {
+      "description": "One Node.js major for local, CI and Vercel: devEngines.runtime, engines.node and @types/node move in one PR, so @types/node never leaves the runtime's major. config:recommended applies node (LTS-aware) versioning to all three.",
+      "matchPackageNames": ["node", "@types/node"],
+      "groupName": "Node.js"
+    },
+    {
+      "description": "Vercel only builds with the Node.js majors listed in its docs.",
+      "matchPackageNames": ["node"],
+      "matchUpdateTypes": ["major"],
+      "prBodyNotes": [
+        ":warning: Before merging, check that Vercel supports this Node.js major: https://vercel.com/docs/functions/runtimes/node-js/node-js-versions"
+      ]
+    },
+    {
+      "description": "pnpm is pinned in packageManager, devEngines.packageManager and aqua.yaml. Wait for every source to pass the same release age so they move together.",
+      "matchPackageNames": ["pnpm", "pnpm/pnpm"],
+      "groupName": "pnpm",
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "@vitejs/plugin-react 6.4 peers on oxc-transform-react >=0.152.0 <0.165.0. Raise this bound when a plugin release widens that peer range.",
+      "matchPackageNames": ["oxc-transform-react"],
+      "allowedVersions": "<0.165.0"
+    }
+  ]
+}
