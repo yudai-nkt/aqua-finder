@@ -16,7 +16,7 @@ export async function collect<T>(it: AsyncIterable<T>): Promise<T[]> {
 }
 
 /** A byte stream that delivers `text` one UTF-8 byte per chunk. */
-export function byteStream(text: string): ReadableStream<Uint8Array> {
+export function byteStream(text: string): ReadableStream<Uint8Array<ArrayBuffer>> {
   const bytes = new TextEncoder().encode(text);
   let i = 0;
   return new ReadableStream({
