@@ -3,13 +3,18 @@
 import { route, routeState, Router } from "@funstack/router";
 import { HomePage, type HomeState } from "./pages/HomePage.tsx";
 import { Layout } from "./pages/Layout.tsx";
+import { PackagePage, type PackageRouteState } from "./pages/PackagePage.tsx";
 
 // Routes live in a client module so that route components are functions and receive
 // the router's props (params, state, setStateSync). Element components get none of them.
 const routes = [
   route({
     component: Layout,
-    children: [routeState<HomeState>()({ path: "/", component: HomePage })],
+    children: [
+      routeState<HomeState>()({ path: "/", component: HomePage }),
+      // Match index 1 under the layout: /random writes PackageRouteState at that index.
+      routeState<PackageRouteState>()({ path: "/packages/:name+", component: PackagePage }),
+    ],
   }),
 ];
 
