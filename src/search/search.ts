@@ -1,13 +1,8 @@
-import uFuzzy from "@leeoniya/ufuzzy";
 import type { Package } from "../registry/types.ts";
+import { lastSegment, uf } from "./fuzzy.ts";
 
 /** How many results the UI renders. A UI cap, not a performance knob. */
 export const RESULT_LIMIT = 50;
-
-// Single-error typo tolerance within each term.
-const uf = new uFuzzy({ intraMode: 1, intraIns: 1 });
-
-const lastSegment = (s: string) => s.slice(s.lastIndexOf("/") + 1).toLowerCase();
 
 /** Packages whose name or alias ends in the query, or which install a command named like the query. */
 export function exactMatches(pkgs: readonly Package[], query: string): Package[] {
