@@ -1,7 +1,7 @@
 "use client";
 
-import type { RouteComponentProps } from "@funstack/router";
-import { Suspense, use } from "react";
+import { useLocation, type RouteComponentProps } from "@funstack/router";
+import { Suspense, use, useEffect } from "react";
 import { GenerateCommand } from "../components/GenerateCommand.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { RegistryGate } from "../components/RegistryGate.tsx";
@@ -9,6 +9,7 @@ import { installTypeInfo } from "../packages/installType.ts";
 import { decodePackageName } from "../packages/packageName.ts";
 import { ALL_ARCHES, ALL_OSES, isSupported, type Os } from "../packages/platforms.ts";
 import { resolvePackage } from "../packages/resolve.ts";
+import { isFromRandom } from "../random/navigateFromRandom.ts";
 import { registryFileUrl } from "../registry/config.ts";
 import { packageFiles } from "../registry/packageFile.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
@@ -16,7 +17,7 @@ import type { Package } from "../registry/types.ts";
 import notFoundStyles from "./NotFound.module.css";
 import styles from "./PackagePage.module.css";
 
-/** Set by the /random route when it navigates here. */
+/** This entry was opened by Random: kept in history so Back to it still offers "Pull again". */
 export type PackageRouteState = { arrivedVia?: "random" };
 
 const OS_LABEL: Record<Os, string> = { darwin: "macOS", linux: "Linux", windows: "Windows" };
@@ -32,12 +33,35 @@ function linkText(link: string): string {
 export function PackagePage({
   params,
   state,
+  setStateSync,
+  info,
 }: RouteComponentProps<{ name: string }, PackageRouteState>) {
   const name = decodePackageName(params.name);
+  const { entryId } = useLocation();
+  const persisted = state?.arrivedVia === "random";
+  const viaRandom = isFromRandom(info);
+  // Random marks its navigation with ephemeral `info`, which is gone when this history entry is
+  // revisited (Back/Forward, reload). Sync the mark into the entry's own state, the external
+  // system here, so it outlives the navigation. Rendering already reads `info`, so this commit
+  // shows "Pull again" without waiting for the write.
+  // - setStateSync writes to whatever entry is current. A navigation that starts between this
+  //   commit and the effect would get the mark (and lose its own state), so write only while the
+  //   entry rendered here is still current; otherwise this entry simply goes unmarked.
+  // - Without the `persisted` check the write re-renders with new state and loops forever. A
+  //   re-run (StrictMode) rewrites the same mark.
+  // - The router's docs say `info` lasts "only during the navigation", but the router keeps it
+  //   until the next navigate event, through this write and any suspension. This relies on that;
+  //   e2e/random.spec.ts guards it.
+  useEffect(() => {
+    if (viaRandom && !persisted && navigation.currentEntry?.id === entryId) {
+      setStateSync({ arrivedVia: "random" });
+    }
+  }, [viaRandom, persisted, entryId, setStateSync]);
+  const fromRandom = persisted || viaRandom;
   return (
     <RegistryGate>
       <Suspense fallback={<p>Loading…</p>}>
-        <PackageResolver name={name} fromRandom={state?.arrivedVia === "random"} />
+        <PackageResolver name={name} fromRandom={fromRandom} />
       </Suspense>
     </RegistryGate>
   );
