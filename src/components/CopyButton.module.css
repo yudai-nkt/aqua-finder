@@ -32,3 +32,17 @@
   border-color: #71717a;
   color: #ffffff;
 }
+.labels {
+  display: inline-grid;
+  justify-items: center;
+}
+.label,
+.hidden {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hidden {
+  visibility: hidden;
+}

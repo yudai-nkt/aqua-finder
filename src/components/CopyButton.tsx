@@ -37,22 +37,24 @@ export function CopyButton({
         startTransition(() => setResult({ text, ok }));
       }}
     >
-      {failed ? (
-        <>
-          <Icon name="copy" size={15} />
-          Copy failed
-        </>
-      ) : copied ? (
-        <>
-          <Icon name="check" size={15} />
-          Copied
-        </>
-      ) : (
-        <>
+      {/* All three labels share one grid cell, so the button keeps the width of the widest. */}
+      <span className={styles.labels}>
+        <span
+          className={copied || failed ? styles.hidden : styles.label}
+          aria-hidden={copied || failed}
+        >
           <Icon name="copy" size={15} />
           {children}
-        </>
-      )}
+        </span>
+        <span className={copied ? styles.label : styles.hidden} aria-hidden={!copied}>
+          <Icon name="check" size={15} />
+          Copied
+        </span>
+        <span className={failed ? styles.label : styles.hidden} aria-hidden={!failed}>
+          <Icon name="copy" size={15} />
+          Copy failed
+        </span>
+      </span>
     </Button>
   );
 }

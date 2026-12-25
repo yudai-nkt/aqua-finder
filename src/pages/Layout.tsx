@@ -16,7 +16,7 @@ export function Layout() {
     <div className={styles.shell}>
       <header className={styles.header}>
         <a href="/" className={styles.logo}>
-          aqua-explorer
+          Aqua Explorer
         </a>
         <a href="/random" className={styles.randomLink}>
           <Icon name="dice" />
