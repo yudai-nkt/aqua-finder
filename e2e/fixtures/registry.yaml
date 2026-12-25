@@ -1,0 +1,2256 @@
+---
+# Test fixture for the E2E suite: real entries copied verbatim from aqua-registry's generated
+# registry.yaml (look-alikes are listed before the packages they resemble, so ranking matters).
+packages:
+  - type: github_release
+    repo_owner: phiresky
+    repo_name: ripgrep-all
+    description: "rga: ripgrep, but also search in PDFs, E-Books, Office documents, zip, tar.gz, etc"
+    version_filter: not (Version contains "v1.0.0")
+    files:
+      - name: rga
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v0.10.8"
+        no_asset: true
+      - version_constraint: Version == "v0.9.5"
+        asset: ripgrep_all-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        files:
+          - name: rga
+            src: "{{.AssetWithoutExt}}/rga"
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "v0.10.9"
+        asset: ripgrep_all-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: rga
+            src: "{{.AssetWithoutExt}}/rga"
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 0.10.6")
+        asset: ripgrep_all-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: rga
+            src: "{{.AssetWithoutExt}}/rga"
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: "true"
+        asset: ripgrep_all-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        files:
+          - name: rga
+            src: "{{.AssetWithoutExt}}/rga"
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+        overrides:
+          - goos: linux
+            goarch: amd64
+            replacements:
+              linux: unknown-linux-musl
+          - goos: linux
+            goarch: arm64
+            replacements:
+              linux: unknown-linux-gnu
+        supported_envs:
+          - linux
+          - darwin
+  - type: github_release
+    repo_owner: BurntSushi
+    repo_name: ripgrep
+    description: ripgrep recursively searches directories for a regex pattern while respecting your gitignore
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.0.9")
+        asset: xrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        files:
+          - name: xrep
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: semver("<= 0.0.11")
+        asset: xrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: xrep
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: Version == "0.0.12"
+        asset: rg-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            files:
+              - name: rg
+        supported_envs:
+          - windows/amd64
+      - version_constraint: Version == "0.0.13"
+        asset: xrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: xrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+            asset: rg-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+            files:
+              - name: rg
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      # 0.0.15
+      # update project name. xrep => ripgrep
+      # https://github.com/BurntSushi/ripgrep/commit/48878bbb8f5f18586ebf73fcafed46de7dc82da4
+      - version_constraint: Version == "0.0.14"
+        asset: xrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        files:
+          - name: rg
+            src: "{{.AssetWithoutExt}}/rg"
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "0.0.15"
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: semver("<= 0.1.1")
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: rg
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: Version == "0.1.2"
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: semver("<= 0.1.5")
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: rg
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 0.1.10")
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "0.1.11"
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: rg
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: Version == "0.1.12"
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: semver("<= 0.1.16")
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: rg
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: Version == "0.1.17"
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: zip
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          windows: pc-windows-msvc
+        overrides:
+          - goos: darwin
+            format: tar.gz
+          - goos: windows
+            files:
+              - name: rg
+        supported_envs:
+          - darwin
+          - windows/amd64
+      - version_constraint: semver("<= 13.0.0")
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("< 16.0.0")
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            goarch: amd64
+            replacements:
+              linux: unknown-linux-musl
+          - goos: linux
+            goarch: arm64
+            replacements:
+              linux: unknown-linux-gnu
+          - goos: windows
+            format: zip
+            checksum:
+              enabled: false
+      - version_constraint: "true"
+        asset: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: rg
+            src: ripgrep-{{.Version}}-{{.Arch}}-{{.OS}}/rg
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          windows: pc-windows-msvc
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            goarch: amd64
+            replacements:
+              linux: unknown-linux-musl
+          - goos: linux
+            goarch: arm64
+            replacements:
+              linux: unknown-linux-gnu
+          - goos: windows
+            format: zip
+            checksum:
+              enabled: false
+        github_artifact_attestations:
+          signer_workflow: BurntSushi/ripgrep/.github/workflows/release.yml
+  - type: github_release
+    repo_owner: sharkdp
+    repo_name: fd
+    description: A simple, fast and user-friendly alternative to 'find'
+    files:
+      - name: fd
+        src: "{{.AssetWithoutExt}}/fd"
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v10.4.0"
+        no_asset: true
+      - version_constraint: Version == "v1.1.0"
+        asset: fd
+        format: raw
+        supported_envs:
+          - windows/amd64
+      - version_constraint: Version == "v4.0.0"
+        asset: fd-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          windows: pc-windows-msvc
+        overrides:
+          - goos: linux
+            format: tar.gz
+          - goos: windows
+            files:
+              - name: fd
+        supported_envs:
+          - linux/amd64
+          - windows/amd64
+      - version_constraint: Version == "v10.0.0"
+        asset: fd-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: linux
+            replacements:
+              arm64: aarch64
+          - goos: windows
+            format: zip
+      - version_constraint: Version == "v10.3.0"
+        asset: fd-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: semver("<= 3.1.0")
+        error_message: The version is too old. Please upgrade to a newer version.
+      - version_constraint: semver("<= 8.2.1")
+        asset: fd-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: fd
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 9.0.0")
+        asset: fd-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          windows: pc-windows-msvc
+        overrides:
+          - goos: linux
+            goarch: amd64
+            replacements:
+              linux: unknown-linux-musl
+          - goos: linux
+            goarch: arm64
+            replacements:
+              arm64: aarch64
+              linux: unknown-linux-gnu
+          - goos: windows
+            format: zip
+      - version_constraint: semver("<= 10.2.0")
+        asset: fd-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: semver("<= 10.4.2")
+        asset: fd-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: darwin
+            replacements:
+              amd64: amd64
+          - goos: windows
+            format: zip
+        supported_envs:
+          - linux
+          - darwin/arm64
+          - windows
+      - version_constraint: "true"
+        asset: fd-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+        github_artifact_attestations:
+          signer_workflow: sharkdp/fd/.github/workflows/CICD.yml
+  - type: github_release
+    repo_owner: sharkdp
+    repo_name: bat
+    description: A cat(1) clone with wings
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.2.2")
+        asset: bat-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        files:
+          - name: bat
+            src: "{{.AssetWithoutExt}}/bat"
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-gnu
+        supported_envs:
+          - darwin
+          - linux/amd64
+      - version_constraint: semver("<= 0.6.0")
+        asset: bat-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        files:
+          - name: bat
+            src: "{{.AssetWithoutExt}}/bat"
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+        supported_envs:
+          - darwin
+          - linux/amd64
+      - version_constraint: Version == "v0.6.1"
+        asset: bat-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: bat
+            src: "{{.AssetWithoutExt}}/bat"
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: bat
+        supported_envs:
+          - darwin
+          - windows
+          - linux/amd64
+      - version_constraint: semver("<= 0.24.0")
+        asset: bat-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: bat
+            src: "{{.AssetWithoutExt}}/bat"
+        replacements:
+          amd64: x86_64
+          darwin: apple-darwin
+          windows: pc-windows-msvc
+        overrides:
+          - goos: linux
+            goarch: amd64
+            replacements:
+              linux: unknown-linux-musl
+          - goos: linux
+            goarch: arm64
+            replacements:
+              arm64: aarch64
+              linux: unknown-linux-gnu
+          - goos: windows
+            format: zip
+      - version_constraint: "true"
+        asset: bat-{{.Version}}-{{.Arch}}-{{.OS}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: bat
+            src: "{{.AssetWithoutExt}}/bat"
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+          darwin: apple-darwin
+          linux: unknown-linux-musl
+          windows: pc-windows-msvc
+        overrides:
+          - goos: windows
+            format: zip
+  - type: github_release
+    repo_owner: junegunn
+    repo_name: fzf
+    description: ":cherry_blossom: A command-line fuzzy finder"
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.25.1")
+        asset: fzf-{{.Version}}-{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: fzf_{{.Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: Version == "0.26.0"
+        asset: fzf-{{.Version}}-{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: fzf_{{.Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: semver("<= 0.27.3")
+        asset: fzf-{{.Version}}-{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: fzf_{{.Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            format: tar.gz
+          - goos: darwin
+            checksum:
+              enabled: false
+      - version_constraint: semver("<= 0.53.0")
+        asset: fzf-{{.Version}}-{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        checksum:
+          type: github_release
+          asset: fzf_{{.Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            format: tar.gz
+      - version_constraint: semver("<= 0.54.1")
+        asset: fzf-{{trimV .Version}}-{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        checksum:
+          type: github_release
+          asset: fzf_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            format: tar.gz
+      - version_constraint: "true"
+        asset: fzf-{{trimV .Version}}-{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        overrides:
+          - goos: windows
+            format: zip
+        checksum:
+          type: github_release
+          asset: fzf_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+  - type: github_release
+    repo_owner: jqlang
+    repo_name: jq
+    aliases:
+      - name: stedolan/jq
+    description: Command-line JSON processor
+    version_constraint: "false"
+    version_prefix: jq-
+    version_overrides:
+      - version_constraint: semver("<= 1.2")
+        no_asset: true
+      - version_constraint: semver("<= 1.4")
+        asset: jq-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        replacements:
+          amd64: x86_64
+          darwin: osx
+          windows: win64
+        overrides:
+          - goos: windows
+            asset: jq-{{.OS}}
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: Version == "jq-1.5rc1"
+        asset: jq-{{.OS}}-{{.Arch}}-static
+        format: raw
+        replacements:
+          windows: win64
+          amd64: x86_64
+        overrides:
+          - goos: windows
+            asset: jq-{{.OS}}
+        supported_envs:
+          - linux/amd64
+          - windows
+      - version_constraint: Version == "jq-1.5rc2"
+        asset: jq-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        replacements:
+          amd64: x86_64
+          darwin: osx
+          windows: win64
+        overrides:
+          - goos: windows
+            asset: jq-{{.OS}}
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 1.6")
+        asset: jq-{{.OS}}
+        format: raw
+        rosetta2: true
+        replacements:
+          linux: linux64
+          darwin: osx
+          windows: win64
+        overrides:
+          - goos: darwin
+            asset: jq-{{.OS}}-{{.Arch}}
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("< 1.8.0")
+        asset: jq-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        replacements:
+          darwin: macos
+        checksum:
+          type: github_release
+          asset: sha256sum.txt
+          algorithm: sha256
+      - version_constraint: "true"
+        asset: jq-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        replacements:
+          darwin: macos
+        checksum:
+          type: github_release
+          asset: sha256sum.txt
+          algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: jqlang/jq/.github/workflows/ci.yml
+  - type: github_release
+    repo_owner: mikefarah
+    repo_name: yq
+    description: yq is a portable command-line YAML processor
+    asset: yq_{{.OS}}_{{.Arch}}
+    supported_envs:
+      - darwin
+      - linux
+      - amd64
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 4.9.6")
+        rosetta2: true
+      - version_constraint: semver("< 4.35.1")
+      - version_constraint: semver("< 4.53.0")
+        checksum:
+          type: github_release
+          asset: checksums-bsd
+          file_format: regexp
+          algorithm: sha512
+          pattern:
+            # rhash bsd format, https://rhash.sourceforge.io/manpage.php#sect6
+            checksum: ^SHA512\s+\([^)]+\)\s+=\s+([A-Fa-f0-9]{128})$
+            file: ^SHA512\s+\(([^)]+)\)\s+=\s+[A-Fa-f0-9]{128}$
+      - version_constraint: "true"
+        checksum:
+          type: github_release
+          asset: checksums-bsd
+          file_format: regexp
+          algorithm: sha512
+          pattern:
+            # rhash bsd format, https://rhash.sourceforge.io/manpage.php#sect6
+            checksum: ^SHA512\s+\([^)]+\)\s+=\s+([A-Fa-f0-9]{128})$
+            file: ^SHA512\s+\(([^)]+)\)\s+=\s+[A-Fa-f0-9]{128}$
+          cosign:
+            bundle:
+              type: github_release
+              asset: checksums-bsd.bundle
+            opts:
+              - --certificate-identity
+              - https://github.com/mikefarah/yq/.github/workflows/release.yml@refs/tags/{{.Version}}
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --certificate-github-workflow-repository
+              - mikefarah/yq
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+  - type: github_release
+    repo_owner: dlvhdr
+    repo_name: gh-dash
+    description: A beautiful CLI dashboard for GitHub
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.0.0")
+        no_asset: true
+      - version_constraint: semver("<= 1.1.1")
+        asset: "{{.OS}}-{{.Arch}}"
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+      - version_constraint: semver("<= 1.2.2")
+        asset: "{{.OS}}-{{.Arch}}"
+        format: raw
+        windows_arm_emulation: true
+        complete_windows_ext: false
+        overrides:
+          - goos: darwin
+            replacements:
+              amd64: amd64
+        replacements:
+          amd64: x86_64
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 2.1.0")
+        asset: "{{.OS}}-{{.Arch}}"
+        format: raw
+        windows_arm_emulation: true
+        complete_windows_ext: false
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 3.0.0")
+        asset: "{{.OS}}-{{.Arch}}"
+        format: raw
+        windows_arm_emulation: true
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 3.1.3")
+        asset: "{{.OS}}-{{.Arch}}"
+        format: raw
+        windows_arm_emulation: true
+      - version_constraint: semver("<= 3.7.0")
+        asset: "{{.OS}}-{{.Arch}}"
+        format: raw
+      - version_constraint: Version == "v3.7.3-next"
+        asset: gh-dash_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: Version == "v3.7.4"
+        asset: gh-dash_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: Version == "v3.7.5"
+        asset: "{{.OS}}_{{.Arch}}.{{.Format}}"
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: semver("<= 3.14.0")
+        asset: "{{.OS}}-{{.Arch}}"
+        format: raw
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+      - version_constraint: "true"
+        asset: gh-dash_{{.Version}}_{{.OS}}-{{.Arch}}
+        format: raw
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+  - type: github_release
+    repo_owner: github
+    repo_name: gh-ost
+    description: GitHub's Online Schema-migration Tool for MySQL
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.0.48")
+        error_message: "Versions <= 1.0.48 are not supported. Please use version >= v1.0.49"
+      - version_constraint: Version == "v1.0.49"
+        asset: gh-ost-binary-{{.OS}}-20200209110835.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        overrides:
+          - goos: darwin
+            asset: gh-ost-binary-{{.OS}}-20200209114711.{{.Format}}
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "v1.1.0"
+        asset: gh-ost-binary-{{.OS}}-20200828160625.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        overrides:
+          - goos: linux
+            asset: gh-ost-binary-{{.OS}}-20200828140552.{{.Format}}
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "v1.1.1"
+        asset: gh-ost-binary-{{.OS}}-20210503150942.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        overrides:
+          - goos: darwin
+            asset: gh-ost-binary-{{.OS}}-20210503171035.{{.Format}}
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "v1.1.2"
+        asset: gh-ost-binary-{{.OS}}-20210617134741.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        overrides:
+          - goos: darwin
+            asset: gh-ost-binary-{{.OS}}-20210617155835.{{.Format}}
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "v1.1.3"
+        asset: gh-ost-binary-{{.OS}}-20220225143057.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "v1.1.4"
+        asset: gh-ost-binary-{{.OS}}-{{.Arch}}-20220225143506.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        overrides:
+          - goos: linux
+            asset: gh-ost-binary-{{.OS}}-20220225143506.{{.Format}}
+          - goos: darwin
+            goarch: arm64
+            asset: gh-ost-binary-{{.OS}}-{{.Arch}}-20220311164158.{{.Format}}
+        supported_envs:
+          - linux/amd64
+          - darwin
+      - version_constraint: Version == "v1.1.5"
+        asset: gh-ost-binary-{{.OS}}-{{.Arch}}-20220707162303.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        supported_envs:
+          - linux
+          - darwin
+      - version_constraint: Version == "v1.1.6"
+        asset: gh-ost-binary-{{.OS}}-{{.Arch}}-20231207144046.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        supported_envs:
+          - linux
+          - darwin
+      - version_constraint: Version == "v1.1.7"
+        asset: gh-ost-binary-{{.OS}}-{{.Arch}}-20241219160321.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        supported_envs:
+          - linux
+          - darwin
+      - version_constraint: Version == "v1.1.8"
+        asset: gh-ost-binary-{{.OS}}-{{.Arch}}-20260310200531.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        supported_envs:
+          - linux
+          - darwin
+      - version_constraint: Version == "v1.1.9"
+        asset: gh-ost-binary-{{.OS}}-{{.Arch}}-20260501022029.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        supported_envs:
+          - linux
+          - darwin
+      - version_constraint: Version == "v1.1.10"
+        asset: gh-ost-binary-{{.OS}}-{{.Arch}}-20260604164252.{{.Format}}
+        format: tar.gz
+        replacements:
+          darwin: osx
+        supported_envs:
+          - linux
+          - darwin
+      - version_constraint: "true"
+        asset: gh-ost-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        supported_envs:
+          - linux
+          - darwin
+        github_artifact_attestations:
+          signer_workflow: github/gh-ost/.github/workflows/release.yml
+  - type: github_release
+    repo_owner: x-motemen
+    repo_name: ghq
+    description: Remote repository management made easy
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("< 1.3.0")
+        asset: ghq_{{.OS}}_{{.Arch}}.zip
+        files:
+          - name: ghq
+            src: ghq_{{.OS}}_{{.Arch}}/ghq
+        supported_envs:
+          - amd64
+          - darwin
+        rosetta2: true
+        checksum:
+          type: github_release
+          asset: SHASUMS
+          file_format: regexp
+          algorithm: sha1
+          pattern:
+            checksum: ^(\b[A-Fa-f0-9]{40}\b)
+            file: "^\\b[A-Fa-f0-9]{40}\\b\\s+(\\S+)$"
+      - version_constraint: semver("< 1.11.1")
+        asset: ghq_{{.OS}}_{{.Arch}}.zip
+        files:
+          - name: ghq
+            src: ghq_{{.OS}}_{{.Arch}}/ghq
+        checksum:
+          type: github_release
+          asset: SHASUMS
+          file_format: regexp
+          algorithm: sha1
+          pattern:
+            checksum: ^(\b[A-Fa-f0-9]{40}\b)
+            file: "^\\b[A-Fa-f0-9]{40}\\b\\s+(\\S+)$"
+      - version_constraint: "true"
+        asset: ghq_{{.OS}}_{{.Arch}}.zip
+        files:
+          - name: ghq
+            src: ghq_{{.OS}}_{{.Arch}}/ghq
+        checksum:
+          type: github_release
+          asset: SHASUMS
+          file_format: regexp
+          algorithm: sha1
+          pattern:
+            checksum: ^(\b[A-Fa-f0-9]{40}\b)
+            file: "^\\b[A-Fa-f0-9]{40}\\b\\s+(\\S+)$"
+        github_artifact_attestations:
+          signer_workflow: x-motemen/ghq/.github/workflows/release-build.yaml
+  - type: github_release
+    repo_owner: suzuki-shunsuke
+    repo_name: ghalint
+    description: GitHub Actions linter
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v0.1.0-1"
+        asset: ghalint_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: ghalint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate
+              - https://github.com/suzuki-shunsuke/ghalint/releases/download/{{.Version}}/ghalint_{{trimV .Version}}_checksums.txt.pem
+              - --certificate-identity-regexp
+              - "^https://github\\.com/suzuki-shunsuke/go-release-workflow/\\.github/workflows/release\\.yaml@.+$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --signature
+              - https://github.com/suzuki-shunsuke/ghalint/releases/download/{{.Version}}/ghalint_{{trimV .Version}}_checksums.txt.sig
+              - --certificate-github-workflow-repository
+              - suzuki-shunsuke/ghalint
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        slsa_provenance:
+          type: github_release
+          asset: multiple.intoto.jsonl
+      - version_constraint: semver("<= 0.2.12")
+        asset: ghalint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: ghalint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate
+              - https://github.com/suzuki-shunsuke/ghalint/releases/download/{{.Version}}/ghalint_{{trimV .Version}}_checksums.txt.pem
+              - --certificate-identity-regexp
+              - "^https://github\\.com/suzuki-shunsuke/go-release-workflow/\\.github/workflows/release\\.yaml@.+$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --signature
+              - https://github.com/suzuki-shunsuke/ghalint/releases/download/{{.Version}}/ghalint_{{trimV .Version}}_checksums.txt.sig
+              - --certificate-github-workflow-repository
+              - suzuki-shunsuke/ghalint
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        slsa_provenance:
+          type: github_release
+          asset: multiple.intoto.jsonl
+      - version_constraint: semver("<= 1.5.7-1")
+        asset: ghalint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: ghalint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate
+              - https://github.com/suzuki-shunsuke/ghalint/releases/download/{{.Version}}/ghalint_{{trimV .Version}}_checksums.txt.pem
+              - --certificate-identity-regexp
+              - "^https://github\\.com/suzuki-shunsuke/go-release-workflow/\\.github/workflows/release\\.yaml@.+$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --signature
+              - https://github.com/suzuki-shunsuke/ghalint/releases/download/{{.Version}}/ghalint_{{trimV .Version}}_checksums.txt.sig
+              - --certificate-github-workflow-repository
+              - suzuki-shunsuke/ghalint
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        slsa_provenance:
+          type: github_release
+          asset: multiple.intoto.jsonl
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: semver("<= 1.5.6")
+        asset: ghalint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: ghalint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate
+              - https://github.com/suzuki-shunsuke/ghalint/releases/download/{{.Version}}/ghalint_{{trimV .Version}}_checksums.txt.pem
+              - --certificate-identity-regexp
+              - "^https://github\\.com/suzuki-shunsuke/go-release-workflow/\\.github/workflows/release\\.yaml@.+$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --signature
+              - https://github.com/suzuki-shunsuke/ghalint/releases/download/{{.Version}}/ghalint_{{trimV .Version}}_checksums.txt.sig
+              - --certificate-github-workflow-repository
+              - suzuki-shunsuke/ghalint
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: "true"
+        asset: ghalint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: ghalint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+          cosign:
+            bundle:
+              type: github_release
+              asset: ghalint_{{trimV .Version}}_checksums.txt.sigstore.json
+            opts:
+              - --certificate-identity-regexp
+              - "^https://github\\.com/suzuki-shunsuke/go-release-workflow/\\.github/workflows/release\\.yaml@.+$"
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --certificate-github-workflow-repository
+              - suzuki-shunsuke/ghalint
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+        overrides:
+          - goos: windows
+            format: zip
+  - type: github_release
+    repo_owner: cli
+    repo_name: cli
+    description: GitHub’s official command line tool
+    files:
+      - name: gh
+        src: gh_{{trimV .Version}}_{{.OS}}_{{.Arch}}/bin/gh
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.4.0")
+        asset: gh_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        overrides:
+          - goos: windows
+            format: raw
+            asset: gh_{{trimV .Version}}_{{.OS}}_{{.Arch}}
+            checksum:
+              enabled: false
+        replacements:
+          darwin: macOS
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+        checksum:
+          type: github_release
+          asset: gh_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+      - version_constraint: semver("<= 0.5.2")
+        asset: gh_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        replacements:
+          darwin: macOS
+        supported_envs:
+          - linux/amd64
+          - darwin
+        checksum:
+          type: github_release
+          asset: gh_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+      - version_constraint: semver("<= 0.5.5")
+        asset: gh_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: gh
+                src: bin/gh.exe
+        replacements:
+          darwin: macOS
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+        checksum:
+          type: github_release
+          asset: gh_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+      - version_constraint: semver("<= 2.20.0")
+        asset: gh_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: gh
+                src: bin/gh.exe
+        replacements:
+          darwin: macOS
+        checksum:
+          type: github_release
+          asset: gh_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+      - version_constraint: semver("<= 2.23.0")
+        asset: gh_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: gh
+                src: bin/gh.exe
+        replacements:
+          darwin: macOS
+        checksum:
+          type: github_release
+          asset: gh_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+      - version_constraint: semver("<= 2.27.0")
+        asset: gh_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        overrides:
+          - goos: windows
+            format: zip
+            files:
+              - name: gh
+                src: bin/gh.exe
+        replacements:
+          darwin: macOS
+        checksum:
+          type: github_release
+          asset: gh_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+      - version_constraint: semver("< 2.50.0")
+        asset: gh_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        overrides:
+          - goos: linux
+            format: tar.gz
+          - goos: windows
+            files:
+              - name: gh
+                src: bin/gh.exe
+        replacements:
+          darwin: macOS
+        checksum:
+          type: github_release
+          asset: gh_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+      - version_constraint: "true"
+        asset: gh_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        overrides:
+          - goos: linux
+            format: tar.gz
+          - goos: windows
+            files:
+              - name: gh
+                src: bin/gh.exe
+        replacements:
+          darwin: macOS
+        checksum:
+          type: github_release
+          asset: gh_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        github_artifact_attestations:
+          signer_workflow: cli/cli/.github/workflows/deployment.yml
+  - repo_owner: hashicorp
+    repo_name: terraform-ls
+    description: Terraform Language Server
+    type: http
+    url: https://releases.hashicorp.com/terraform-ls/{{trimV .Version}}/terraform-ls_{{trimV .Version}}_{{.OS}}_{{.Arch}}.zip
+    checksum:
+      type: http
+      url: https://releases.hashicorp.com/terraform-ls/{{trimV .Version}}/terraform-ls_{{trimV .Version}}_SHA256SUMS
+      algorithm: sha256
+    version_constraint: semver(">= 0.23.0")
+    # 0.23.0: Support windows/arm64
+    version_overrides:
+      - version_constraint: semver(">= 0.14.0")
+        # 0.14.0: Support darwin/arm64
+        supported_envs:
+          - darwin
+          - linux
+          - amd64
+      - version_constraint: semver(">= 0.12.0")
+        # 0.12.0: Support linux/arm64
+        rosetta2: true
+        supported_envs:
+          - darwin
+          - linux
+          - amd64
+      - version_constraint: semver(">= 0.2.1")
+        rosetta2: true
+        supported_envs:
+          - darwin
+          - amd64
+      - version_constraint: semver("< 0.2.1")
+        # 0.1.0 and 0.2.0 were released only at GitHub Releases
+        type: github_release
+        asset: terraform-ls_{{trimV .Version}}_{{.OS}}_{{.Arch}}.zip
+        supported_envs:
+          - darwin
+          - amd64
+        rosetta2: true
+        checksum:
+          type: github_release
+          asset: terraform-ls_{{trimV .Version}}_SHA256SUMS
+          algorithm: sha256
+      - version_constraint: "true"
+  - type: github_release
+    repo_owner: terraform-linters
+    repo_name: tflint
+    description: A Pluggable Terraform Linter
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v0.32.0"
+        asset: tflint_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        rosetta2: true
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+      - version_constraint: Version == "v0.32.1"
+        asset: tflint_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+      - version_constraint: semver("<= 0.7.6")
+        asset: tflint_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        rosetta2: true
+        windows_arm_emulation: true
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 0.29.0")
+        asset: tflint_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        rosetta2: true
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 0.35.0")
+        asset: tflint_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+      - version_constraint: semver("<= 0.51.0")
+        asset: tflint_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-identity
+              - "https://github.com/terraform-linters/tflint/.github/workflows/release.yml@refs/tags/{{.Version}}"
+              - --certificate-oidc-issuer
+              - "https://token.actions.githubusercontent.com"
+              - --signature
+              - https://github.com/terraform-linters/tflint/releases/download/{{.Version}}/checksums.txt.keyless.sig
+              - --certificate
+              - https://github.com/terraform-linters/tflint/releases/download/{{.Version}}/checksums.txt.pem
+              - --certificate-github-workflow-repository
+              - terraform-linters/tflint
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+      - version_constraint: "true"
+        asset: tflint_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate-identity
+              - "https://github.com/terraform-linters/tflint/.github/workflows/release.yml@refs/tags/{{.Version}}"
+              - --certificate-oidc-issuer
+              - "https://token.actions.githubusercontent.com"
+              - --signature
+              - https://github.com/terraform-linters/tflint/releases/download/{{.Version}}/checksums.txt.keyless.sig
+              - --certificate
+              - https://github.com/terraform-linters/tflint/releases/download/{{.Version}}/checksums.txt.pem
+              - --certificate-github-workflow-repository
+              - terraform-linters/tflint
+              - --certificate-github-workflow-ref
+              - refs/tags/{{.Version}}
+          github_artifact_attestations:
+            signer_workflow: terraform-linters/tflint/.github/workflows/release.yml
+  - type: github_release
+    repo_owner: gruntwork-io
+    repo_name: terragrunt
+    description: Terragrunt is a flexible orchestration tool that allows Infrastructure as Code written in OpenTofu/Terraform to scale
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.18.0")
+        asset: terragrunt_{{.OS}}_{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 0.28.11")
+        asset: terragrunt_{{.OS}}_{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 0.93.5")
+        asset: terragrunt_{{.OS}}_{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+      - version_constraint: semver("<= 0.97.2")
+        asset: terragrunt_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: terragrunt
+            src: "{{.AssetWithoutExt}}"
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            asset: terragrunt_{{.OS}}_{{.Arch}}.exe.{{.Format}}
+      - version_constraint: semver("<= 1.0.3")
+        asset: terragrunt_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: terragrunt
+            src: "{{.AssetWithoutExt}}"
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate
+              - https://github.com/gruntwork-io/terragrunt/releases/download/{{.Version}}/SHA256SUMS.pem
+              - --certificate-identity
+              - https://github.com/gruntwork-io/terragrunt/.github/workflows/release.yml@refs/tags/{{.Version}}
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --signature
+              - https://github.com/gruntwork-io/terragrunt/releases/download/{{.Version}}/SHA256SUMS.sig
+        overrides:
+          - goos: windows
+            asset: terragrunt_{{.OS}}_{{.Arch}}.exe.{{.Format}}
+      - version_constraint: "true"
+        asset: terragrunt_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        files:
+          - name: terragrunt
+            src: "{{.AssetWithoutExt}}"
+        checksum:
+          type: github_release
+          asset: SHA256SUMS
+          algorithm: sha256
+          cosign:
+            opts:
+              - --certificate
+              - https://github.com/gruntwork-io/terragrunt/releases/download/{{.Version}}/SHA256SUMS.pem
+              - --certificate-identity
+              - https://github.com/gruntwork-io/terragrunt/.github/workflows/release.yml@refs/heads/main
+              - --certificate-oidc-issuer
+              - https://token.actions.githubusercontent.com
+              - --signature
+              - https://github.com/gruntwork-io/terragrunt/releases/download/{{.Version}}/SHA256SUMS.sig
+        overrides:
+          - goos: windows
+            asset: terragrunt_{{.OS}}_{{.Arch}}.exe.{{.Format}}
+  - type: http
+    repo_owner: hashicorp
+    repo_name: packer
+    url: https://releases.hashicorp.com/packer/{{trimV .Version}}/packer_{{trimV .Version}}_{{.OS}}_{{.Arch}}.zip
+    description: Packer is a tool for creating identical machine images for multiple platforms from a single source configuration
+    supported_envs:
+      - darwin
+      - linux
+      - amd64
+    checksum:
+      type: http
+      url: https://releases.hashicorp.com/packer/{{trimV .Version}}/packer_{{trimV .Version}}_SHA256SUMS
+      algorithm: sha256
+  - type: http
+    repo_owner: hashicorp
+    repo_name: vault
+    description: A tool for secrets management, encryption as a service, and privileged access management
+    version_filter: Version matches "^v\\d+\\.\\d+\\.\\d+"
+    supported_envs:
+      - darwin
+      - linux
+      - amd64
+    url: https://releases.hashicorp.com/vault/{{trimV .Version}}/vault_{{trimV .Version}}_{{.OS}}_{{.Arch}}.zip
+    checksum:
+      type: http
+      url: https://releases.hashicorp.com/vault/{{trimV .Version}}/vault_{{trimV .Version}}_SHA256SUMS
+      algorithm: sha256
+  - type: http
+    repo_owner: hashicorp
+    repo_name: terraform
+    url: https://releases.hashicorp.com/terraform/{{trimV .Version}}/terraform_{{trimV .Version}}_{{.OS}}_{{.Arch}}.zip
+    description: Terraform enables you to safely and predictably create, change, and improve infrastructure. It is an open source tool that codifies APIs into declarative configuration files that can be shared amongst team members, treated as code, edited, reviewed, and versioned
+    supported_envs:
+      - linux
+      - darwin
+      - amd64
+    checksum:
+      type: http
+      url: https://releases.hashicorp.com/terraform/{{trimV .Version}}/terraform_{{trimV .Version}}_SHA256SUMS
+      algorithm: sha256
+    version_constraint: semver(">= 1.0.2")
+    version_overrides:
+      - version_constraint: "true"
+        rosetta2: true
+  - type: github_release
+    repo_owner: NetApp
+    repo_name: trident
+    name: NetApp/trident/tridentctl
+    description: Storage orchestrator for containers
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: "true"
+        rosetta2: true
+        asset: trident-installer-{{trimV .Version}}.tar.gz
+        files:
+          - name: tridentctl
+            src: trident-installer/tridentctl
+        overrides:
+          - goos: darwin
+            files:
+              - name: tridentctl
+                src: trident-installer/extras/macos/bin/tridentctl
+        supported_envs:
+          - darwin
+          - linux/amd64
+  - type: github_release
+    repo_owner: goss-org
+    repo_name: goss
+    aliases:
+      - name: aelsabbahy/goss
+    description: Quick and Easy server testing/validation
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v0.3.11"
+        asset: goss-{{.OS}}-{{.Arch}}
+        format: raw
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        supported_envs:
+          - linux/amd64
+      - version_constraint: semver("<= 0.3.10")
+        asset: goss-{{.OS}}-{{.Arch}}
+        format: raw
+        supported_envs:
+          - linux/amd64
+      - version_constraint: semver("<= 0.3.16")
+        asset: goss-alpha-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            asset: goss-{{.OS}}-{{.Arch}}
+        supported_envs:
+          - linux/amd64
+          - darwin
+          - windows
+      - version_constraint: semver("<= 0.3.23")
+        asset: goss-alpha-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            asset: goss-{{.OS}}-{{.Arch}}
+      - version_constraint: semver("<= 0.4.0-rc.2")
+        asset: goss-alpha-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: linux
+            asset: goss-{{.OS}}-{{.Arch}}
+        supported_envs:
+          - linux
+          - windows/amd64
+      - version_constraint: semver("<= 0.4.0")
+        asset: goss-{{.OS}}-{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+      - version_constraint: semver("<= 0.4.9")
+        asset: goss-{{.OS}}-{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+      - version_constraint: "true"
+        asset: goss_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        replacements:
+          amd64: x86_64
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+  - name: goss-org/goss/dgoss
+    type: github_content
+    repo_owner: goss-org
+    repo_name: goss
+    aliases:
+      - name: aelsabbahy/goss/dgoss
+    description: dgoss is a convenience wrapper around goss that aims to bring the simplicity of goss to docker containers
+    supported_envs:
+      - darwin
+      - linux
+    path: extras/dgoss/dgoss
+    files:
+      - name: dgoss
+    checksum:
+      enabled: false
+  - name: goss-org/goss/kgoss
+    type: github_content
+    repo_owner: goss-org
+    repo_name: goss
+    aliases:
+      - name: aelsabbahy/goss/kgoss
+    description: kgoss is a wrapper for goss that aims to bring the simplicity of testing with goss to containers running in pods in Kubernetes
+    supported_envs:
+      - darwin
+      - linux
+    path: extras/kgoss/kgoss
+    files:
+      - name: kgoss
+    checksum:
+      enabled: false
+  - name: goss-org/goss/dcgoss
+    type: github_content
+    repo_owner: goss-org
+    repo_name: goss
+    aliases:
+      - name: aelsabbahy/goss/dcgoss
+    description: dcgoss is a convenience wrapper around goss that aims to bring the simplicity of goss to docker-compose managed containers
+    supported_envs:
+      - darwin
+      - linux
+    path: extras/dcgoss/dcgoss
+    files:
+      - name: dcgoss
+    checksum:
+      enabled: false
+  - type: github_release
+    repo_owner: Azure
+    repo_name: kubelogin
+    description: A Kubernetes credential (exec) plugin implementing azure authentication
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v0.1.8"
+        no_asset: true
+      - version_constraint: Version == "v0.0.10"
+        asset: kubelogin-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        files:
+          - name: kubelogin
+            src: bin/{{.OS}}_{{.Arch}}/kubelogin
+        overrides:
+          - goos: windows
+            asset: kubelogin-win-{{.Arch}}.{{.Format}}
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: Version == "v0.1.9"
+        asset: kubelogin-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: zip
+        files:
+          - name: kubelogin
+            src: bin/{{.OS}}_{{.Arch}}/kubelogin
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            asset: kubelogin-win-{{.Arch}}.{{.Format}}
+      - version_constraint: semver("<= 0.0.4")
+        no_asset: true
+      - version_constraint: semver("<= 0.0.9")
+        asset: kubelogin-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: zip
+        rosetta2: true
+        windows_arm_emulation: true
+        files:
+          - name: kubelogin
+            src: bin/{{.OS}}_{{.Arch}}/kubelogin
+        overrides:
+          - goos: windows
+            asset: kubelogin-win-{{.Arch}}.{{.Format}}
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 0.0.26")
+        asset: kubelogin-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: zip
+        windows_arm_emulation: true
+        files:
+          - name: kubelogin
+            src: bin/{{.OS}}_{{.Arch}}/kubelogin
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            asset: kubelogin-win-{{.Arch}}.{{.Format}}
+      - version_constraint: semver("<= 0.1.7")
+        asset: kubelogin-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: zip
+        files:
+          - name: kubelogin
+            src: bin/{{.OS}}_{{.Arch}}/kubelogin
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            asset: kubelogin-win-{{.Arch}}.{{.Format}}
+      - version_constraint: semver("<= 0.2.6")
+        no_asset: true
+      - version_constraint: "true"
+        asset: kubelogin-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: zip
+        files:
+          - name: kubelogin
+            src: bin/{{.OS}}_{{.Arch}}/kubelogin
+        checksum:
+          type: github_release
+          asset: "{{.Asset}}.sha256"
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            asset: kubelogin-win-{{.Arch}}.{{.Format}}
+  - type: github_release
+    repo_owner: Azure
+    repo_name: aztfexport
+    aliases:
+      - name: Azure/aztfy
+    description: A tool to bring existing Azure resources under Terraform's management
+    asset: aztfexport_{{.Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+    format: zip
+    supported_envs:
+      - darwin
+      - linux
+      - amd64
+    checksum:
+      type: github_release
+      asset: aztfexport_SHA256SUMS
+      algorithm: sha256
+    version_constraint: semver(">= 0.11.0")
+    version_overrides:
+      - version_constraint: semver(">= 0.7.0")
+        asset: aztfy_{{.Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        files:
+          - name: aztfy
+        checksum:
+          type: github_release
+          asset: aztfy_SHA256SUMS
+          algorithm: sha256
+      - version_constraint: semver(">= 0.0.6")
+        asset: aztfy_{{.Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        files:
+          - name: aztfy
+        checksum:
+          type: github_release
+          asset: aztfy_{{.Version}}_SHA256SUMS
+          algorithm: sha256
+      - version_constraint: semver("< 0.0.6")
+        asset: aztfy_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        replacements:
+          amd64: x86_64
+          darwin: Darwin
+          linux: Linux
+          windows: Windows
+        files:
+          - name: aztfy
+        checksum:
+          type: github_release
+          asset: checksums.txt
+          algorithm: sha256
+  - type: github_release
+    repo_owner: rhysd
+    repo_name: actionlint
+    description: ":octocat: Static checker for GitHub Actions workflow files"
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.4.0")
+        asset: actionlint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: actionlint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: semver("<= 1.6.1")
+        asset: actionlint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: actionlint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: semver("<= 1.7.10")
+        asset: actionlint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: actionlint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: "true"
+        asset: actionlint_{{trimV .Version}}_{{.OS}}_{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: actionlint_{{trimV .Version}}_checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+        github_artifact_attestations:
+          signer_workflow: rhysd/actionlint/.github/workflows/release.yaml
+  - type: github_release
+    repo_owner: koalaman
+    repo_name: shellcheck
+    description: ShellCheck, a static analysis tool for shell scripts
+    version_filter: (not (Version in ["latest", "stable"])) and semver("> 0.4.5")
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 0.4.5")
+        no_asset: true
+      - version_constraint: semver("<= 0.6.0")
+        asset: shellcheck-{{.Version}}.{{.OS}}.{{.Arch}}.{{.Format}}
+        format: tar.xz
+        files:
+          - name: shellcheck
+            src: shellcheck-{{.Version}}/shellcheck
+        overrides:
+          - goos: windows
+            asset: shellcheck-{{.Version}}.{{.Format}}
+            format: zip
+            files:
+              - name: shellcheck
+                src: shellcheck-{{.Version}}.exe
+        replacements:
+          amd64: x86_64
+        supported_envs:
+          - linux/amd64
+          - windows
+      - version_constraint: semver("<= 0.9.0")
+        asset: shellcheck-{{.Version}}.{{.OS}}.{{.Arch}}.{{.Format}}
+        format: tar.xz
+        rosetta2: true
+        files:
+          - name: shellcheck
+            src: shellcheck-{{.Version}}/shellcheck
+        replacements:
+          amd64: x86_64
+        overrides:
+          - goos: linux
+            replacements:
+              arm64: aarch64
+          - goos: windows
+            asset: shellcheck-{{.Version}}.{{.Format}}
+            format: zip
+            files:
+              - name: shellcheck
+      - version_constraint: "true"
+        asset: shellcheck-{{.Version}}.{{.OS}}.{{.Arch}}.{{.Format}}
+        format: tar.xz
+        files:
+          - name: shellcheck
+            src: shellcheck-{{.Version}}/shellcheck
+        replacements:
+          amd64: x86_64
+          arm64: aarch64
+        overrides:
+          - goos: windows
+            asset: shellcheck-{{.Version}}.{{.Format}}
+            format: zip
+            files:
+              - name: shellcheck
+  - type: github_release
+    repo_owner: mvdan
+    repo_name: sh
+    description: A shell parser, formatter, and interpreter with bash and zsh support; includes shfmt
+    files:
+      - name: shfmt
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: Version == "v3.6.0"
+        asset: shfmt_{{.Version}}_{{.OS}}_{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: sha256sums.txt
+          algorithm: sha256
+      - version_constraint: Version == "v3.7.0"
+        asset: shfmt_{{.Version}}_{{.OS}}_{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+      - version_constraint: semver("<= 3.1.2")
+        asset: shfmt_{{.Version}}_{{.OS}}_{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+        replacements:
+          arm64: arm
+      - version_constraint: semver("<= 3.2.2")
+        asset: shfmt_{{.Version}}_{{.OS}}_{{.Arch}}
+        format: raw
+        rosetta2: true
+        windows_arm_emulation: true
+      - version_constraint: semver("<= 3.5.1")
+        asset: shfmt_{{.Version}}_{{.OS}}_{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+      - version_constraint: semver("<= 3.12.0")
+        asset: shfmt_{{.Version}}_{{.OS}}_{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: sha256sums.txt
+          algorithm: sha256
+      - version_constraint: "true"
+        asset: shfmt_{{.Version}}_{{.OS}}_{{.Arch}}
+        format: raw
+        windows_arm_emulation: true
+  - type: github_release
+    repo_owner: golangci
+    repo_name: golangci-lint
+    description: Fast linters runner for Go
+    files:
+      - name: golangci-lint
+        src: golangci-lint-{{trimV .Version}}-{{.OS}}-{{.Arch}}/golangci-lint
+    version_constraint: "false"
+    version_overrides:
+      - version_constraint: semver("<= 1.3.4")
+        no_asset: true
+      - version_constraint: semver("<= 1.17.1")
+        asset: golangci-lint-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: golangci-lint-{{trimV .Version}}-checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+        supported_envs:
+          - darwin
+          - windows
+          - amd64
+      - version_constraint: semver("<= 1.36.0")
+        asset: golangci-lint-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        rosetta2: true
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: golangci-lint-{{trimV .Version}}-checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: semver("<= 1.42.0")
+        asset: golangci-lint-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        windows_arm_emulation: true
+        checksum:
+          type: github_release
+          asset: golangci-lint-{{trimV .Version}}-checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: semver("< 2.8.0")
+        asset: golangci-lint-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: golangci-lint-{{trimV .Version}}-checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+      - version_constraint: "true"
+        asset: golangci-lint-{{trimV .Version}}-{{.OS}}-{{.Arch}}.{{.Format}}
+        format: tar.gz
+        checksum:
+          type: github_release
+          asset: golangci-lint-{{trimV .Version}}-checksums.txt
+          algorithm: sha256
+        overrides:
+          - goos: windows
+            format: zip
+        github_artifact_attestations:
+          signer_workflow: golangci/golangci-lint/.github/workflows/release.yml
