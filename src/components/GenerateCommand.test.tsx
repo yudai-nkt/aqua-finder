@@ -20,7 +20,7 @@ async function renderWith(flags: GenerateFlags) {
   return screen;
 }
 
-test.each<GenerateFlags>([
+test.each([
   { global: false, detail: false },
   { global: true, detail: false },
   { global: false, detail: true },

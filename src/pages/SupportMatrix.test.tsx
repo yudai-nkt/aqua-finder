@@ -16,18 +16,34 @@ async function cells(envs: string[] | null): Promise<string[][]> {
 
 const header = ["Architecture", "macOS", "Linux", "Windows"];
 
-test.each<[string, string[] | null, string[][]]>([
-  ["absent (null): everything", null, [header, ["amd64", Y, Y, Y], ["arm64", Y, Y, Y]]],
-  ["all", ["all"], [header, ["amd64", Y, Y, Y], ["arm64", Y, Y, Y]]],
-  ["OS-only", ["darwin", "linux"], [header, ["amd64", Y, Y, N], ["arm64", Y, Y, N]]],
-  ["arch-only", ["arm64"], [header, ["amd64", N, N, N], ["arm64", Y, Y, Y]]],
-  [
-    "OSes plus one os/arch pair, excluding windows/arm64",
-    ["darwin", "linux", "windows/amd64"],
-    [header, ["amd64", Y, Y, Y], ["arm64", Y, Y, N]],
-  ],
-  ["a single os/arch pair", ["linux/amd64"], [header, ["amd64", N, Y, N], ["arm64", N, N, N]]],
-])("supported_envs %s", async (_, envs, expected) => {
+test.each([
+  {
+    name: "absent (null): everything",
+    envs: null,
+    expected: [header, ["amd64", Y, Y, Y], ["arm64", Y, Y, Y]],
+  },
+  { name: "all", envs: ["all"], expected: [header, ["amd64", Y, Y, Y], ["arm64", Y, Y, Y]] },
+  {
+    name: "OS-only",
+    envs: ["darwin", "linux"],
+    expected: [header, ["amd64", Y, Y, N], ["arm64", Y, Y, N]],
+  },
+  {
+    name: "arch-only",
+    envs: ["arm64"],
+    expected: [header, ["amd64", N, N, N], ["arm64", Y, Y, Y]],
+  },
+  {
+    name: "OSes plus one os/arch pair, excluding windows/arm64",
+    envs: ["darwin", "linux", "windows/amd64"],
+    expected: [header, ["amd64", Y, Y, Y], ["arm64", Y, Y, N]],
+  },
+  {
+    name: "a single os/arch pair",
+    envs: ["linux/amd64"],
+    expected: [header, ["amd64", N, Y, N], ["arm64", N, N, N]],
+  },
+])("supported_envs $name", async ({ envs, expected }) => {
   expect(await cells(envs)).toEqual(expected);
 });
 
