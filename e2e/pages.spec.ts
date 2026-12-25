@@ -33,3 +33,14 @@ test("an unknown path says Page not found", async ({ page }) => {
   await page.goto("/no/such/page");
   await expect(page.getByRole("main").getByRole("status")).toContainText("Page not found.");
 });
+
+test("the footer's Privacy link carries a decorative shield-lock icon", async ({ page }) => {
+  await page.goto("/");
+  const privacy = page
+    .getByRole("navigation", { name: "Site" })
+    .getByRole("link", { name: "Privacy", exact: true });
+  await expect(privacy).toHaveAttribute("href", "/privacy");
+  const icon = privacy.locator("svg.tabler-icon-shield-lock");
+  await expect(icon).toBeVisible();
+  await expect(icon).toHaveAttribute("aria-hidden", "true");
+});
