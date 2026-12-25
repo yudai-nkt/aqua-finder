@@ -4,6 +4,8 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
 import { Outlet, useLocation } from "@funstack/router";
+import { Analytics } from "@vercel/analytics/react";
+import { analyticsRoute, stripUrl } from "../analytics/analytics.ts";
 import { Icon } from "../components/Icon.tsx";
 import { LoadStatus } from "../components/LoadStatus.tsx";
 import { RegistryErrorBoundary } from "../components/RegistryErrorBoundary.tsx";
@@ -14,6 +16,13 @@ export function Layout() {
   const location = useLocation();
   return (
     <div className={styles.shell}>
+      {/* route/path drive page views: the router uses the Navigation API, which the
+          package's History-API auto-tracking does not see. */}
+      <Analytics
+        path={location.pathname}
+        route={analyticsRoute(location.pathname)}
+        beforeSend={stripUrl}
+      />
       <header className={styles.header}>
         <a href="/" className={styles.logo}>
           Aqua Finder

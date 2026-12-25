@@ -23,6 +23,7 @@
     "@funstack/ui": "0.1.0-beta.23",
     "@leeoniya/ufuzzy": "^1.0.19",
     "@tabler/icons-react": "^3.61.0",
+    "@vercel/analytics": "^2.0.1",
     "js-yaml": "^5.6.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
