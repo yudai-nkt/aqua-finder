@@ -14,7 +14,7 @@ state in `startTransition`, yielding to the browser between entries. Pages
 read from that provider. Search runs in render via `useDeferredValue`.
 
 **Tech Stack:** React 19.3, Vite 8, `@funstack/static`, `@funstack/router`,
-`@funstack/ui`, TypeScript 7, `js-yaml`, `@leeoniya/ufuzzy`, Vitest, CSS Modules,
+`@funstack/ui`, TypeScript 7, `js-yaml`, `@leeoniya/ufuzzy`, Geist / Geist Mono (Fontsource), Vitest, CSS Modules,
 oxlint/oxfmt, pnpm.
 
 **Spec:** `docs/superpowers/specs/2026-12-25-aqua-explorer-design.md`
@@ -34,7 +34,7 @@ oxlint/oxfmt, pnpm.
 ## Review Focus
 
 1. **Stream chunk boundaries** fall anywhere, including mid-line, mid-`  - ` marker, or mid-UTF-8 sequence. Entries must still be identical (Task 2 tests feed 1-byte chunks containing non-ASCII text).
-2. **Irregular entries.** Some entries start with `  - aliases:`. Some use block-scalar descriptions (`description: |-`). 2-space comment lines (`  # TODO: ...`) sit between entries. All must split and parse correctly (Task 2 fixture covers each).
+2. **Irregular entries.** Some entries start with `  - name:` or `  - repo_owner:`. Some use block-scalar descriptions (`description: |-`). 2-space comment lines (`  # TODO: ...`) sit between entries. All must split and parse correctly (Task 2 fixture covers each).
 3. **React StrictMode / remount runs the loader effect twice.** Packages must not be duplicated (Task 4 dedupes via abort; manual check in Task 4).
 4. **Network failure mid-stream.** The user should see an error with Retry, and Retry must restart from an empty list instead of appending duplicates (Task 4 manual check with DevTools offline).
 5. **Detail URL for an unknown name, or with a trailing slash, opened directly.** It shows a loading state until the stream finishes, then "not found" with a search link (Task 3 tests `resolvePackage`; Task 6 manual check).
@@ -97,7 +97,7 @@ oxlint/oxfmt, pnpm.
 - [ ] **Step 1: Fixture `sample.yaml`.** Copy verbatim from the real `registry.yaml`, header lines included:
   - the `01mf02/jaq` entry
   - the `1password/cli` entry (`type: http`, has `name` and `files`)
-  - one entry that starts with `  - aliases:`
+  - one entry with `aliases` that starts with `  - name:`, and one that starts with `  - repo_owner:`
   - one with `description: |-`
   - one with `search_words`
   - the `NetApp/trident/tridentctl` entry
@@ -168,8 +168,7 @@ oxlint/oxfmt, pnpm.
     - regex-like input `"(["` does not throw
   - commands:
     - `aquaGenerateCommand("BurntSushi/ripgrep") === "aqua g -i BurntSushi/ripgrep"`
-    - `aquaYamlLine("BurntSushi/ripgrep") === "- name: BurntSushi/ripgrep"`. The version is omitted because it is unknown (spec §6.3, builder's call).
-    - `packageUrl("a/b c") === "/packages/a/b%20c"`
+      - `packageUrl("a/b c") === "/packages/a/b%20c"`
   - resolve:
     - found while loading → `found`
     - missing while loading → `pending`
@@ -233,76 +232,130 @@ oxlint/oxfmt, pnpm.
 
 ---
 
-### Task 5: Layout and Home search page
+### Task 5: Layout, command helpers and Home search page
+
+UI follows spec §6.5 and the mockups (https://claude.ai/artifact/UwU6KJJRQCmFxqzLfbCjf2).
 
 **Files:**
-- Create: `src/pages/Layout.tsx` (`"use client"`), `src/pages/Layout.module.css`, `src/components/CopyButton.tsx`, `src/components/LoadStatus.tsx`, `src/components/RegistryErrorBoundary.tsx`, `src/pages/HomePage.module.css`
-- Modify: `src/pages/HomePage.tsx`, `src/App.tsx`
+- Create: `src/pages/Layout.tsx` (`"use client"`), `src/pages/Layout.module.css`, `src/styles/global.css`, `src/components/CopyButton.tsx`, `src/components/CopyButton.module.css`, `src/components/Icon.tsx`, `src/components/LoadStatus.tsx`, `src/components/RegistryErrorBoundary.tsx`, `src/pages/HomePage.module.css`, `src/packages/generateFlags.ts`
+- Modify: `src/packages/commands.ts`, `src/packages/commands.test.ts`, `src/pages/HomePage.tsx`, `src/App.tsx`, `package.json`
+- Test: `src/packages/commands.test.ts`, `src/packages/generateFlags.test.ts`
 
 **Interfaces:**
-- Consumes: `useRegistry` (Task 4); `searchPackages`, `RESULT_LIMIT`, `emptyResultMessage`, `aquaGenerateCommand`, `packageUrl` (Task 3); `REGISTRY_REF`
-- Produces: a pathless layout route (match index 0) whose children are the pages. `CopyButton({ text, label })` uses `@funstack/ui/button`'s `Button` with `action={() => navigator.clipboard.writeText(text)}`.
+- Consumes: `useRegistry` (Task 4); `searchPackages`, `RESULT_LIMIT`, `emptyResultMessage`, `packageUrl` (Task 3); `REGISTRY_REF`
+- Produces:
+  ```ts
+  // commands.ts (aquaYamlLine is removed)
+  export type GenerateFlags = { global: boolean; detail: boolean };
+  export const DEFAULT_GENERATE_FLAGS: GenerateFlags; // both false
+  export function aquaGenerateCommand(name: string, flags?: GenerateFlags): string;
+  // generateFlags.ts
+  export const GENERATE_FLAGS_KEY = "aqua-explorer:generate-flags";
+  export function parseGenerateFlags(raw: string | null): GenerateFlags; // invalid → defaults
+  export function useGenerateFlags(): [GenerateFlags, (next: GenerateFlags) => void]; // localStorage-backed, shared across components and tabs
+  // CopyButton.tsx
+  export function CopyButton(props: { text: string; ariaLabel: string; children: React.ReactNode; tone?: "light" | "dark" }): React.JSX.Element;
+  // Icon.tsx: inline stroke SVG icons, aria-hidden unless given a label
+  export function Icon(props: { name: IconName; size?: number; label?: string }): React.JSX.Element;
+  ```
+  A pathless layout route sits at match index 0, and the pages are its children.
 
-- [ ] **Step 1: Routes in `App.tsx`:** `route({ component: <Layout />, children: [route({ path: "/", component: <HomePage /> })] })`.
-- [ ] **Step 2: `Layout`.**
-  - Header with an `aqua-explorer` link to `/` and a `🎲 Random` link to `/random`.
-  - Footer showing `registry: ${REGISTRY_REF}` and `<LoadStatus />` ("Loading… N packages" while loading, nothing when done).
-  - `<RegistryErrorBoundary>` wraps `<Outlet />`. When `useRegistry().status === "error"`, it shows "Couldn't load the registry." with a Retry button (action = `retry`).
-- [ ] **Step 3: `HomePage`.**
-  - Native `<input type="search" autoFocus aria-label="Search packages">` controlled by local `query` state, initialised from `?q`.
+- [ ] **Step 1: Failing tests.**
+  - commands:
+    - `aquaGenerateCommand("BurntSushi/ripgrep") === "aqua generate -i BurntSushi/ripgrep"`
+    - `aquaGenerateCommand("x/y", { global: true, detail: true }) === "aqua generate -i -g --detail x/y"`
+    - `{ global: false, detail: true }` → `"aqua generate -i --detail x/y"`
+    - Delete the `aquaYamlLine` test.
+  - generateFlags:
+    - `parseGenerateFlags(null)` → defaults
+    - `parseGenerateFlags("{")` → defaults
+    - `parseGenerateFlags('{"global":true}')` → `{ global: true, detail: false }`
+    - non-boolean values are ignored
+- [ ] **Step 2: Run** `pnpm test src/packages`. Expect FAIL.
+- [ ] **Step 3: Implement** the command helpers and `parseGenerateFlags`. `useGenerateFlags` uses `useSyncExternalStore` over `localStorage`, plus the `storage` event and an in-module listener set. This is a user preference, not streamed data, so a sync store is fine here. The server snapshot is the defaults.
+- [ ] **Step 4: Run** `pnpm test`. Expect PASS.
+- [ ] **Step 5: Fonts and global styles.** Run `pnpm add @fontsource-variable/geist @fontsource-variable/geist-mono`. Import both, plus `src/styles/global.css` (colour tokens as CSS custom properties from spec §6.5, `body { margin: 0; font-family: "Geist Variable", system-ui, sans-serif }`, and a `.mono` / `code` rule using "Geist Mono Variable"), from `Layout.tsx`.
+- [ ] **Step 6: Routes in `App.tsx`:** `route({ component: <Layout />, children: [route({ path: "/", component: <HomePage /> })] })`.
+- [ ] **Step 7: `Layout`.**
+  - Header: the mono `aqua-explorer` link to `/`, and a "Random" link to `/random` with a dice icon. The link is at least 44px tall.
+  - Footer: `registry: <REGISTRY_REF>`, then the package count with `tabular-nums`, or `<LoadStatus />` ("Loading… N packages") while loading.
+  - `<RegistryErrorBoundary>` wraps `<Outlet />`. When `status === "error"` it shows the error box from the mockup: "Couldn't load the registry.", "…interrupted after N packages." and a Retry `Button` whose `action` is `retry`.
+- [ ] **Step 8: `CopyButton`.** Use `Button` from `@funstack/ui/button` with `action={() => navigator.clipboard.writeText(text)}`. After the action resolves, show a check icon and "Copied" (set in `startTransition`). It reverts when the button loses focus or `text` changes. No timer.
+- [ ] **Step 9: `HomePage`.**
+  - Label "Is it in aqua? Search by name, command or keyword", and a native `<input type="search" autoFocus>` controlled by local `query` state, initialised from `?q`.
   - On change: `setQuery`, then `setSearchParams({ q }, { replace: true })`, removing `q` when empty.
   - `const deferred = useDeferredValue(query)`. Results come from `searchPackages(packages, deferred)`.
-  - A memoized `ResultRow` shows the name as a link to `packageUrl(name)`, the description, and a `CopyButton` for `aquaGenerateCommand`.
-  - Empty query: show nothing besides the box. Non-empty query with no results: show `emptyResultMessage(status === "done", packages.length)`.
+  - A memoized `ResultRow` shows the mono name linking to `packageUrl(name)`, the description, and a `CopyButton` showing a clipboard icon plus mono `aqua generate`, with `ariaLabel="Copy aqua generate command for <name>"` and `text = aquaGenerateCommand(name, flags)` from `useGenerateFlags()`.
+  - Empty query: show only the box. No results: the messages from `emptyResultMessage` (the done state adds "Checked all N packages.").
   - Dim the list while `query !== deferred`.
-- [ ] **Step 4: Minimal CSS Modules styling** (readable, single column). Visual design is open (spec §11).
-- [ ] **Step 5: Manual verification.**
-  - Type immediately on load; the input never lags.
-  - "ripgrep" shows `BurntSushi/ripgrep` first.
-  - A nonsense query shows the loading message during load and "Not in aqua-registry." after.
-  - Copy puts `aqua g -i …` on the clipboard.
-  - Go to a detail link, press Back, and the query is restored from `?q`.
-  - Repeat with 6x CPU throttle.
-- [ ] **Step 6: Run** `pnpm typecheck && pnpm lint && pnpm test`. Expect clean.
-- [ ] **Step 7: Commit** `feat: add layout and search page`
+- [ ] **Step 10: Browser verification** with the scratchpad Playwright scripts against `pnpm dev`, plus a screenshot to compare with the mockup:
+  - typing right after load never lags
+  - "ripgrep" puts `BurntSushi/ripgrep` first
+  - a nonsense query shows the loading message, then "Not in aqua-registry."
+  - copy writes `aqua generate -i BurntSushi/ripgrep` (grant clipboard permissions in the Playwright context)
+  - Back from a detail link restores `?q`
+- [ ] **Step 11: Run** `pnpm typecheck && pnpm lint && pnpm test`. Expect clean.
+- [ ] **Step 12: Commit** `feat: add layout, search page and aqua generate copy`
 
 ---
 
-### Task 6: Package detail page
+### Task 6: Package detail page (layout B)
 
 **Files:**
-- Create: `src/pages/PackagePage.tsx` (`"use client"`), `src/pages/PackagePage.module.css`
+- Create: `src/pages/PackagePage.tsx` (`"use client"`), `src/pages/PackagePage.module.css`, `src/packages/installType.ts`, `src/packages/platforms.ts`, `src/components/GenerateCommand.tsx`
 - Modify: `src/App.tsx`
+- Test: `src/packages/installType.test.ts`, `src/packages/platforms.test.ts`
 
 **Interfaces:**
-- Consumes: `useRegistry`, `resolvePackage`, `aquaGenerateCommand`, `aquaYamlLine`, `CopyButton` (Tasks 3–5)
+- Consumes: `useRegistry`, `resolvePackage`, `aquaGenerateCommand`, `useGenerateFlags`, `CopyButton`, `Icon` (Tasks 3–5)
 - Produces:
-  - A detail route at **match index 1** under the layout, `path: "/packages/:name+"`, defined with `routeState<PackageRouteState>()`.
-  - `export type PackageRouteState = { arrivedVia?: "random" }`. Task 7 writes this state.
+  ```ts
+  export type PackageRouteState = { arrivedVia?: "random" };
+  // installType.ts
+  export function installTypeInfo(type: string | null): { label: string; icon: IconName };
+  // platforms.ts
+  export type Os = "darwin" | "linux" | "windows";
+  export type Arch = "amd64" | "arm64";
+  export function supportedPlatforms(envs: string[] | null): { os: Os; arches: Arch[] }[]; // only supported OSes, in darwin/linux/windows order
+  // GenerateCommand.tsx: the two toggles + command block + CopyButton
+  export function GenerateCommand(props: { name: string }): React.JSX.Element;
+  ```
+  The detail route is at **match index 1** under the layout: `path: "/packages/:name+"`, defined with `routeState<PackageRouteState>()`.
 
-- [ ] **Step 1: Route.** Add `routeState<PackageRouteState>()({ path: "/packages/:name+", component: <PackagePage /> })` as a layout child. Confirm `params.name` receives the full multi-segment name (e.g. `NetApp/trident/tridentctl`). If `:name+` is not supported by the router's URLPattern use, fall back to `/packages/*` and read the wildcard group, noting it in the commit.
-- [ ] **Step 2: `PackagePage`.**
-  - `resolvePackage(packages, status === "done", name)`:
+- [ ] **Step 1: Failing tests.**
+  - installType: each of the 7 types maps to its spec §6.5 label; `"something_new"` → label `"something_new"`; `null` → `"Unknown"`.
+  - platforms:
+    - `null` → all three OSes, each `["amd64","arm64"]`
+    - `["darwin","linux"]` → darwin and linux, both arches, no windows
+    - `["darwin","linux","amd64"]` → darwin and linux both arches, plus windows `["amd64"]`
+    - `["linux/amd64"]` → linux `["amd64"]` only
+    - `["darwin","linux","windows/amd64"]` → windows `["amd64"]`
+    - order is always darwin, linux, windows
+- [ ] **Step 2: Run** `pnpm test src/packages`. Expect FAIL.
+- [ ] **Step 3: Implement** both helpers. Each env entry is an OS (all arches), an arch (that arch on every OS), or an `os/arch` pair; take the union.
+- [ ] **Step 4: Run** `pnpm test`. Expect PASS.
+- [ ] **Step 5: Route.** Add `routeState<PackageRouteState>()({ path: "/packages/:name+", component: <PackagePage /> })` as a layout child. Confirm `params.name` receives the full multi-segment name (e.g. `NetApp/trident/tridentctl`). If `:name+` is unsupported, use `/packages/*` and note it in the commit.
+- [ ] **Step 6: `PackagePage`.**
+  - Resolution uses `resolvePackage(packages, status === "done", name)`:
     - `pending` → `use(complete)` inside the page's own `<Suspense fallback="Loading…">`, then re-resolve
     - `notFound` → "`<name>` is not in aqua-registry." plus a link to `/?q=<last segment>`
-    - `found` → render the package
-  - Shown fields, in order:
-    - name (h1) and description
-    - repository link (`https://github.com/<owner>/<name>`) if `repo`
-    - docs `link` if present
-    - install type
-    - supported envs (`all` when `null`)
-    - aliases if any
-    - `CopyButton`s for `aquaGenerateCommand` and `aquaYamlLine`
-  - Show a `🎲 Pull again` link to `/random` only when `state?.arrivedVia === "random"`.
+  - Found:
+    - When `state?.arrivedVia === "random"`, show the "Random pick" eyebrow and a "Pull again" primary link to `/random`.
+    - Mono h1 name, then the description.
+    - The layout B table: header row Repository / Install type / Supported environments, one value row, horizontal rules only, in an `overflow-x: auto` box.
+      - Repository cell: GitHub icon and repo link, plus `link` when present.
+      - Install type cell: `installTypeInfo` icon and label in a pill.
+      - Supported environments cell: one labelled OS icon per `supportedPlatforms` entry. Arches follow an OS only when it lacks either arch; when every shown OS has both, end with "amd64 · arm64".
+    - "Add it to your project" heading, then `<GenerateCommand name={pkg.name} />`: two checkboxes bound to `useGenerateFlags()` ("Include description and link `--detail`", "Global configuration `-g`"), then the dark command block `$ aqua generate -i …` with a `CopyButton` labelled "Copy".
   - Keep the registry section a separate component so a later GitHub section can sit in its own Suspense boundary (spec §7.4).
-- [ ] **Step 3: Manual verification.**
-  - Open `/packages/NetApp/trident/tridentctl` directly; it renders once that entry has streamed.
+- [ ] **Step 7: Browser verification** (Playwright plus screenshots compared with the mockup):
+  - `/packages/NetApp/trident/tridentctl` opened directly renders.
   - `/packages/BurntSushi/ripgrep/` (trailing slash) works.
-  - `/packages/does/not-exist` shows Loading… until done, then not found.
+  - `/packages/does/not-exist` shows Loading…, then not found.
+  - Toggling `-g` changes the command here and on Home's copy button after a reload (localStorage).
   - No network requests besides the registry fetch.
-- [ ] **Step 4: Run** `pnpm typecheck && pnpm lint && pnpm test`. Expect clean.
-- [ ] **Step 5: Commit** `feat: add package detail page`
+- [ ] **Step 8: Run** `pnpm typecheck && pnpm lint && pnpm test`. Expect clean.
+- [ ] **Step 9: Commit** `feat: add package detail page`
 
 ---
 

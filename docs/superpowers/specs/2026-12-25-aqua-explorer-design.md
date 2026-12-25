@@ -1,4 +1,4 @@
-# aqua-explorer — Design
+# Aqua Finder (formerly aqua-explorer) — Design
 
 Date: 2026-12-25
 Status: Approved
@@ -8,7 +8,7 @@ marked "later" are expected follow-ups and are out of scope for now.
 
 ## 1. Intent
 
-aqua-explorer is a web app for browsing the CLI tools listed in
+Aqua Finder is a web app for browsing the CLI tools listed in
 [aqua-registry](https://github.com/aquaproj/aqua-registry).
 
 Two use cases, in priority order:
@@ -93,7 +93,7 @@ debouncing, throttling, or batching parameters.
 
   Every package entry starts with a line matching `^  - ` (2,444 entries).
   Entry keys are at 4-space indent. The first key is not always `type`
-  (some entries start with `  - aliases:` or `  - name:`). A few comment
+  (some entries start with `  - name:` or `  - repo_owner:`). A few comment
   lines at 2-space indent (`  # TODO: ...`) sit between entries, and some
   descriptions are block scalars (`description: |-`).
 - Relevant fields per entry:
@@ -152,7 +152,7 @@ substituting it.
 ### 6.2 Home `/` — search
 
 ```
-┌ aqua-explorer                [🎲 Random] ┐
+┌ Aqua Finder                  [🎲 Random] ┐
 │ 🔍 ripgr                                  │
 ├──────────────────────────────────────────┤
 │ BurntSushi/ripgrep                 [copy] │
@@ -172,7 +172,7 @@ substituting it.
   benchmarked missed obvious hits (`terraform` → `hashicorp/terraform`,
   `gh` → `cli/cli`).
 - Each result shows the package name, description, and a copy button for the
-  `aqua g -i <name>` command. Clicking a result opens its detail page.
+  `aqua generate` command (§6.5). Clicking a result opens its detail page.
 - The number of rendered results is capped (a UI choice that also keeps
   renders cheap; see §7.2). Later: a way to see more results (for example,
   "show more" or pagination) may be added.
@@ -199,9 +199,8 @@ substituting it.
     latest version is unknown without GitHub API. Later: may become
     version-aware.
   - aliases, if any
-  - copy targets: `aqua g -i <name>` and the `aqua.yaml` line
-    (`- name: <name>@<version>`; since the version is unknown, the builder
-    decides whether to show a placeholder or omit the version)
+  - the `aqua generate` command with its flag toggles and a copy button
+    (§6.5). No `aqua.yaml` snippet.
 - No network request beyond the shared registry stream.
 - If the registry is still loading and the package has not arrived yet,
   show a loading state (Suspense). Show "not found" only after the load
@@ -224,6 +223,72 @@ substituting it.
 - Waits for the registry to load fully before picking, so the choice is not
   biased toward early entries (which are alphabetical). While waiting, it
   shows a loading state.
+
+### 6.5 UI decisions (from mockup review, 2026-12-25)
+
+Mockups: https://claude.ai/artifact/UwU6KJJRQCmFxqzLfbCjf2 (layout B is the
+chosen detail layout).
+
+- **Fonts:** Geist (UI text) and Geist Mono (package names, logo, commands,
+  registry ref), self-hosted via `@fontsource-variable/geist` and
+  `@fontsource-variable/geist-mono`. No Google Fonts requests. Counts use
+  `font-variant-numeric: tabular-nums`.
+- **Look:** a light, quiet developer-tool style.
+  - Colors: ground `#FAFAF9`, surface `#FFFFFF`, ink `#18181B`, secondary text
+    `#52525B`, borders `#E4E4E7`, accent `#0E7490` (hover `#155E75`). Command
+    blocks use `#F4F4F5` text on `#18181B`.
+  - Body column max 760px. Header and footer bars run full width, with their
+    content in a wider 960px column (CSS variables `--content-width`,
+    `--shell-width`, `--gutter`). Touch targets at least 44px.
+- **The command:** always `aqua generate -i [-g] [--detail] <name>`, with the
+  full subcommand name, never `g`.
+  - Two toggles: "Include description and link" (`--detail`) and "Global
+    configuration" (`-g`).
+  - Their state persists in `localStorage` and applies to every copy button
+    (search rows and detail).
+  - Flag order: `-i`, then `-g`, then `--detail`.
+- **Search result copy button:** a clipboard icon plus the monospace text
+  `aqua generate`. Its `aria-label` is the full "Copy aqua generate command
+  for <name>". After copying, it shows "Copied" briefly. "Copy command" was
+  rejected because it reads as copying the CLI's own command.
+- **Detail page, layout B:** a table with a header row (Repository, Install
+  type) and one value row. It has horizontal rules
+  only (no vertical rules) and sits in a rounded, bordered box that scrolls
+  horizontally on narrow screens.
+  - Repository: a GitHub icon and `owner/name`, linking to the repo. The
+    `link` field is shown too when present.
+  - Install type: an icon and a friendly label only, never the raw value.
+
+    | `type` | Label |
+    |---|---|
+    | `github_release` | GitHub Release |
+    | `github_content` | Checked into a repo |
+    | `github_archive` | GitHub archive |
+    | `http` | HTTP download |
+    | `go_install` | go install |
+    | `go_build` | Go build |
+    | `cargo` | cargo install |
+
+    These seven are every type in the registry today (verified). Unknown
+    types fall back to the type text.
+  - Below the table: a link to the package's definition file,
+    `pkgs/<name>/registry.yaml` on GitHub.
+  - Supported environments: a section of its own below that, holding a
+    matrix with columns macOS / Linux / Windows and rows amd64 / arm64. Each
+    cell shows a check or a cross, plus hidden text ("supported" / "not
+    supported") for screen readers. No OS logos.
+    - `supported_envs` entries are an OS (`darwin`), an arch (`amd64`,
+      meaning every OS on that arch), or an `os/arch` pair.
+    - `null` means all three OSes on both amd64 and arm64.
+- **Icons:** Tabler Icons (`@tabler/icons-react`, MIT). Random uses `dice-5`;
+  GitHub uses `brand-github`.
+- **Random arrival:** a "Random pick" eyebrow above the name, and a primary
+  "Pull again" button beside the eyebrow and name only; the description
+  below spans the full width. Chosen for desktop users; on a phone the name
+  wraps beside the button.
+- **States:** the empty-result messages, the load error box with Retry, and
+  the footer (registry ref, plus the package count or "Loading… N packages")
+  follow the mockups.
 
 ## 7. Data loading and rendering
 
@@ -307,13 +372,11 @@ rest.
   serves app routes with status 404. The user rejects this on HTTP-semantics
   grounds, even though the practical impact would be small.
 - Served from the **domain root** (no base path).
-- Host: undecided. Leading candidate is Vercel (`rewrites` to `index.html`).
-  Others: Cloudflare Workers static assets
-  (`not_found_handling = "single-page-application"`) and Netlify. The default
-  subdomain matters to the user (`aqua-explorer.vercel.app` is already taken;
-  `*.workers.dev` includes the account name), so a custom domain is
-  possible. The pick is made at deploy time and only affects the host's
-  rewrite config.
+- Host: **Vercel**, project `aqua-finder` (`aqua-finder.vercel.app`, free as
+  of 2026-12-25). `vercel.json` rewrites every path to `/index.html`; Vercel
+  checks the filesystem first, so built assets are served as they are.
+  `aqua-explorer.vercel.app` was already taken, which is why the product was
+  renamed from aqua-explorer to Aqua Finder.
 
 ## 10. Library selection (benchmarked 2026-12-25)
 

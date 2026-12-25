@@ -1,0 +1,112 @@
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  /* Without this the logo link would stretch across the whole 1fr column. */
+  justify-items: start;
+  align-items: center;
+  gap: 16px;
+  padding-block: 14px;
+  /* Full-bleed bar whose content sits in the --shell-width column. */
+  padding-inline: max(var(--gutter), calc((100% - var(--shell-width)) / 2 + var(--gutter)));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.logo {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.logo:hover {
+  color: var(--color-ink);
+}
+.randomLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  color: var(--color-ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+.randomLink:hover {
+  border-color: var(--color-accent);
+}
+.main {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 40px var(--gutter);
+}
+.footer {
+  display: grid;
+  gap: 6px;
+  padding-block: 14px;
+  padding-inline: max(var(--gutter), calc((100% - var(--shell-width)) / 2 + var(--gutter)));
+  border-top: 1px solid var(--color-border);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.errorBox {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius);
+  background: var(--color-danger-bg);
+}
+.errorTitle {
+  font-weight: 600;
+  color: var(--color-danger);
+}
+.errorDetail {
+  font-size: 14px;
+  color: var(--color-danger-text);
+}
+.retry {
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-danger);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.retry[data-pending] {
+  opacity: 0.7;
+}
+.footerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--color-muted);
+}
+.footerLink:hover {
+  color: var(--color-ink);
+}
+.disclaimer {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+}
