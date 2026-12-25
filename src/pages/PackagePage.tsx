@@ -166,7 +166,7 @@ const VERIFICATION: Record<VerificationMethod, { label: string; href: string }> 
     href: `${SECURITY_DOCS}/cosign-slsa/#verify-packages-with-slsa-verifier`,
   },
   github_artifact_attestations: {
-    label: "GitHub Artifact Attestations",
+    label: "Artifact Attestations",
     href: `${SECURITY_DOCS}/github-artifact-attestations/`,
   },
   minisign: { label: "Minisign", href: `${SECURITY_DOCS}/minisign/` },

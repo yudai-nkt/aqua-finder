@@ -241,7 +241,7 @@ test.describe("the newest version's settings", () => {
       "Checksum: configured",
       "Cosign: not configured",
       "SLSA provenance: not configured",
-      "GitHub Artifact Attestations: configured",
+      "Artifact Attestations: configured",
       "Minisign: not configured",
     ]);
     await expect(links.nth(0)).toHaveAttribute(
@@ -272,7 +272,7 @@ test.describe("the newest version's settings", () => {
       "Checksum: not configured",
       "Cosign: not configured",
       "SLSA provenance: not configured",
-      "GitHub Artifact Attestations: not configured",
+      "Artifact Attestations: not configured",
       "Minisign: not configured",
     ]);
     await expect(verification).not.toContainText("No checksum");

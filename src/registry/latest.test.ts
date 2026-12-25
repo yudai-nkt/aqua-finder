@@ -39,6 +39,18 @@ describe("matchesNewestVersion", () => {
     expect(matchesNewestVersion(constraint)).toBeNull();
   });
 
+  test("unknown or false is unknown; unknown or true is true", () => {
+    expect(matchesNewestVersion('Version startsWith "x" || Version == "v1"')).toBeNull();
+    expect(matchesNewestVersion('Version startsWith "x" or semver("< 1.0.0")')).toBeNull();
+    expect(matchesNewestVersion('Version startsWith "x" || semver(">= 1.0.0")')).toBe(true);
+  });
+
+  test("unknown and false is false; not of unknown stays unknown", () => {
+    expect(matchesNewestVersion('Version contains "x" and semver("< 1.0.0")')).toBe(false);
+    expect(matchesNewestVersion('!(Version contains "x")')).toBeNull();
+    expect(matchesNewestVersion('not (not (Version contains "x"))')).toBeNull();
+  });
+
   test("an absent constraint matches", () => {
     expect(matchesNewestVersion(undefined)).toBe(true);
   });
@@ -52,6 +64,22 @@ describe("newestSettings", () => {
       version_overrides: [{ version_constraint: "true", supported_envs: ["linux"] }],
     });
     expect(newestSettings(e).supported_envs).toEqual(["darwin"]);
+  });
+
+  test("an empty top-level constraint is no constraint: the top level, overrides ignored (as aqua does)", () => {
+    const e = entry({
+      version_constraint: "",
+      version_overrides: [{ version_constraint: "true", supported_envs: ["linux"] }],
+    });
+    expect(newestSettings(e).supported_envs).toEqual(["darwin"]);
+  });
+
+  test("an unknown top-level constraint moves on to the overrides", () => {
+    const e = entry({
+      version_constraint: 'Version startsWith "v"',
+      version_overrides: [{ version_constraint: "true", supported_envs: ["linux"] }],
+    });
+    expect(newestSettings(e).supported_envs).toEqual(["linux"]);
   });
 
   test("the first override that matches wins, not the last", () => {

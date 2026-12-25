@@ -72,7 +72,7 @@ test("Verification shows all five methods in a fixed order, each linked to aqua'
     "Checksum: configured",
     "Cosign: not configured",
     "SLSA provenance: not configured",
-    "GitHub Artifact Attestations: configured",
+    "Artifact Attestations: configured",
     "Minisign: not configured",
   ];
   // The state is in the accessible name, through visually hidden text.

@@ -12,6 +12,11 @@
  * `Version == "x"` do not. Tests on the tag's text (`startsWith`, `contains`, `matches`) are
  * unknown, and an unknown override is skipped: in aqua-registry they single out nightly, preview
  * or differently tagged releases, not the newest regular one.
+ *
+ * `version_prefix` is not considered: aqua skips an override (or the top level) whose prefix the
+ * tag does not start with, which needs a real tag. A prefix only rules a candidate out, so it would
+ * change the result only if the newest tag lacked the prefix of the settings picked here, and then
+ * aqua could not install that version from them either (75 entries set a prefix, 2026-12-25).
  */
 
 /** Whether a constraint matches a version newer than any it names; null when that can't be told. */
@@ -120,7 +125,9 @@ const DROPPED_BY_TYPE: Record<string, readonly string[]> = {
 
 /** The entry's top level overlaid by the override that applies to its newest versions. */
 export function newestSettings<T extends Settings>(entry: T): T {
-  if (entry.version_constraint === undefined || matchesNewestVersion(entry.version_constraint)) {
+  // aqua's SetVersion returns the top level as-is when version_constraint is "" (Go's zero value,
+  // so absent and empty are the same), without looking at the overrides.
+  if (!entry.version_constraint || matchesNewestVersion(entry.version_constraint)) {
     return entry;
   }
   const override = entry.version_overrides?.find(

@@ -225,3 +225,69 @@ describe("parseEntry: newest-version commands", () => {
     expect(p.latestCommands).toEqual(["r"]);
   });
 });
+
+describe("parseEntry: verification defaults and checksum-file signatures", () => {
+  const verification = (lines: string[]) =>
+    parseEntry(
+      ["  - type: github_release", "    repo_owner: o", "    repo_name: r", ...lines].join("\n"),
+    ).verification;
+
+  test("bufbuild/buf: minisign on the checksum file counts as Minisign", () => {
+    expect(latest.get("bufbuild/buf")?.verification).toEqual(["checksum", "minisign"]);
+  });
+
+  test("attestations on the checksum file count as Artifact Attestations", () => {
+    expect(
+      verification([
+        "    checksum:",
+        "      type: github_release",
+        "      asset: checksums.txt",
+        "      github_artifact_attestations:",
+        "        signer_workflow: o/r/.github/workflows/release.yml",
+      ]),
+    ).toEqual(["checksum", "github_artifact_attestations"]);
+  });
+
+  test.each([
+    "opts:\n      - --key",
+    "signature: {type: github_release}",
+    "certificate: {type: github_release}",
+    "key: {type: github_release}",
+    "bundle: {type: github_release}",
+  ])("cosign is enabled by default when it sets %s", (field) => {
+    expect(verification(["    cosign:", `      ${field}`])).toEqual(["cosign"]);
+  });
+
+  test("cosign with none of opts/signature/certificate/key/bundle, empty opts, or enabled: false is not configured", () => {
+    expect(verification(["    cosign:", "      opts: []"])).toEqual([]);
+    expect(
+      verification(["    cosign:", "      enabled: false", "      opts:", "        - --key"]),
+    ).toEqual([]);
+  });
+
+  test("SLSA provenance is enabled by default only when it sets a type", () => {
+    expect(verification(["    slsa_provenance:", "      type: github_release"])).toEqual([
+      "slsa_provenance",
+    ]);
+    expect(verification(["    slsa_provenance:", "      asset: x.intoto.jsonl"])).toEqual([]);
+    expect(
+      verification(["    slsa_provenance:", "      type: github_release", "      enabled: false"]),
+    ).toEqual([]);
+  });
+
+  test("signatures on the checksum file are ignored when checksum itself is disabled", () => {
+    expect(
+      verification([
+        "    checksum:",
+        "      enabled: false",
+        "      cosign:",
+        "        opts:",
+        "          - --key",
+        "      minisign:",
+        "        type: github_release",
+        "      github_artifact_attestations:",
+        "        signer_workflow: o/r/.github/workflows/release.yml",
+      ]),
+    ).toEqual([]);
+  });
+});
