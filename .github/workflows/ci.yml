@@ -57,11 +57,14 @@ jobs:
 
       - run: pnpm typecheck
       - run: pnpm lint
-      - run: pnpm test
-      - run: pnpm build
 
+      # Both the component tests (`pnpm test`, Vitest Browser Mode) and the E2E tests run in it.
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
+
+      # Unit tests in Node and component tests in headless Chromium (vitest.config.ts).
+      - run: pnpm test
+      - run: pnpm build
 
       # Builds again and serves the production build with `vite preview` (playwright.config.ts).
       - name: E2E tests
