@@ -278,6 +278,21 @@ test.describe("the newest version's settings", () => {
     await expect(verification).not.toContainText("No checksum");
   });
 
+  // anthropics/claude-code: type http at the top level, github_release in its "true" override.
+  for (const source of ["registry", "own file"] as const) {
+    test(`the install type is the newest version's (${source})`, async ({ page, registry }) => {
+      if (source === "own file") await registry.holdAfter(20_000);
+      await page.goto("/packages/anthropics/claude-code");
+      if (source === "registry") await waitForRegistry(page);
+      await expect(title(page)).toHaveText("anthropics/claude-code");
+      const facts = page
+        .getByRole("table")
+        .filter({ has: page.getByRole("columnheader", { name: "Install type" }) });
+      await expect(facts.getByRole("cell").nth(1)).toHaveText("GitHub Release");
+      if (source === "own file") expect(registry.packageFileRequests).toHaveLength(1);
+    });
+  }
+
   test("aliases are listed under the name (jqlang/jq)", async ({ page }) => {
     await page.goto("/packages/jqlang/jq");
     await expect(page.getByRole("main").getByText(/^Also known as/)).toHaveText(

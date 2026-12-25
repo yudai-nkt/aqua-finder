@@ -65,7 +65,7 @@ export function parseEntry(entryText: string): Package {
     name,
     description: raw.description?.trim() || null,
     repo,
-    type: raw.type ?? null,
+    type: newest.type ?? null,
     aliases: raw.aliases?.map((a) => a.name) ?? [],
     commands,
     latestCommands: newestCommands(newest, raw.name),

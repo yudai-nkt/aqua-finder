@@ -173,6 +173,10 @@ describe("parseEntry: the newest version's settings (real entries in __fixtures_
     ]);
   });
 
+  test("anthropics/claude-code: the type is the newest version's (http at the top, github_release now)", () => {
+    expect(of("anthropics/claude-code").type).toBe("github_release");
+  });
+
   test("search's commands stay the union across versions", () => {
     expect(of("golang/tools/godoc").commands).toEqual(["tools"]);
   });

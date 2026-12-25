@@ -4,7 +4,10 @@ export type Package = {
   /** Trimmed description, or null. */
   description: string | null;
   repo: { owner: string; name: string } | null;
-  /** Top-level install type (`github_release`, `http`, ...). */
+  /**
+   * The newest version's install type (`github_release`, `http`, ...): an override can change it.
+   * The name fallback (go_install's `path`) still reads the top level, as aqua's GetName does.
+   */
   type: string | null;
   /** `aliases[].name` */
   aliases: string[];
