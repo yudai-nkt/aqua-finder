@@ -1,0 +1,6 @@
+/* A matched run: weight and the accent color, never a background (owner's call). */
+.mark {
+  background: transparent;
+  color: var(--color-accent);
+  font-weight: 700;
+}
