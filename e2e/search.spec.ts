@@ -42,3 +42,31 @@ test("a query with no match says so only once the registry has loaded", async ({
     status.getByRole("link", { name: "Learn how to add a package to aqua-registry" }),
   ).toHaveAttribute("href", "https://aquaproj.github.io/docs/products/aqua-registry/contributing/");
 });
+
+test.describe("match highlighting", () => {
+  test("marks the matched part of the name and description, keeping the link's name", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await waitForRegistry(page);
+    await searchBox(page).fill("ripgrep");
+    const first = page.getByRole("main").getByRole("listitem").first();
+    const link = first.getByRole("link", { name: "BurntSushi/ripgrep", exact: true });
+    await expect(link).toBeVisible();
+    await expect(link.locator("mark")).toHaveText(["ripgrep"]);
+    // The description starts with "ripgrep recursively searches …".
+    await expect(first.locator("mark")).toHaveText(["ripgrep", "ripgrep"]);
+  });
+
+  test("a result matched only by its command gets no mark in its name", async ({ page }) => {
+    await page.goto("/");
+    await waitForRegistry(page);
+    await searchBox(page).fill("gh");
+    // cli/cli ranks first through its "gh" command, which the row does not show.
+    const link = resultNames(page).first();
+    await expect(link).toHaveText("cli/cli");
+    await expect(link.locator("mark")).toHaveCount(0);
+    // Other rows do match visibly, so marks are rendered at all for this query.
+    await expect(page.getByRole("main").locator("mark").first()).toBeVisible();
+  });
+});

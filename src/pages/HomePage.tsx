@@ -3,6 +3,7 @@
 import { useSearchParams, type RouteComponentProps } from "@funstack/router";
 import { useDeferredValue, useState } from "react";
 import { CopyButton } from "../components/CopyButton.tsx";
+import { Highlight } from "../components/Highlight.tsx";
 import { RegistryGate } from "../components/RegistryGate.tsx";
 import { aquaGenerateCommand, packageUrl } from "../packages/commands.ts";
 import { emptyResultMessage } from "../packages/emptyResultMessage.ts";
@@ -10,19 +11,35 @@ import { useGenerateFlags } from "../packages/generateFlags.ts";
 import { REGISTRY_CONTRIBUTING_URL } from "../registry/config.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import type { Package } from "../registry/types.ts";
+import { highlightRanges, type Range } from "../search/highlight.ts";
 import { searchPackages } from "../search/search.ts";
 import styles from "./HomePage.module.css";
 
 const numberFormat = new Intl.NumberFormat("en-US");
 
-function ResultRow({ pkg, command }: { pkg: Package; command: string }) {
+function ResultRow({
+  pkg,
+  command,
+  nameRanges,
+  descriptionRanges,
+}: {
+  pkg: Package;
+  command: string;
+  /** Where the query matches the shown name and description; computed by SearchResults. */
+  nameRanges: readonly Range[];
+  descriptionRanges: readonly Range[];
+}) {
   return (
     <li className={styles.row}>
       <div className={styles.rowText}>
         <a href={packageUrl(pkg.name)} className={styles.name}>
-          {pkg.name}
+          <Highlight text={pkg.name} ranges={nameRanges} />
         </a>
-        {pkg.description && <span className={styles.description}>{pkg.description}</span>}
+        {pkg.description && (
+          <span className={styles.description}>
+            <Highlight text={pkg.description} ranges={descriptionRanges} />
+          </span>
+        )}
       </div>
       <CopyButton text={command} ariaLabel={`Copy aqua generate command for ${pkg.name}`}>
         <code>aqua generate</code>
@@ -87,8 +104,17 @@ function SearchResults({ query }: { query: string }) {
   if (results.length > 0) {
     return (
       <ul className={styles.results}>
+        {/* Highlights only where the query matches what the row shows: a row found through a
+            command, alias or search word alone gets no marks. Computed here, in the deferred
+            render, like the search itself. */}
         {results.map((pkg) => (
-          <ResultRow key={pkg.name} pkg={pkg} command={aquaGenerateCommand(pkg.name, flags)} />
+          <ResultRow
+            key={pkg.name}
+            pkg={pkg}
+            command={aquaGenerateCommand(pkg.name, flags)}
+            nameRanges={highlightRanges(pkg.name, query)}
+            descriptionRanges={highlightRanges(pkg.description ?? "", query)}
+          />
         ))}
       </ul>
     );
