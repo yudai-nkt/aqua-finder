@@ -1,7 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { DEFAULT_GENERATE_FLAGS, type GenerateFlags } from "./commands.ts";
 
-export const GENERATE_FLAGS_KEY = "aqua-explorer:generate-flags";
+export const GENERATE_FLAGS_KEY = "aqua-finder:generate-flags";
 
 export function parseGenerateFlags(raw: string | null): GenerateFlags {
   if (raw === null) return DEFAULT_GENERATE_FLAGS;

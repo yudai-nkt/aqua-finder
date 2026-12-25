@@ -1,4 +1,4 @@
-# aqua-explorer — Design
+# Aqua Finder (formerly aqua-explorer) — Design
 
 Date: 2026-12-25
 Status: Approved
@@ -8,7 +8,7 @@ marked "later" are expected follow-ups and are out of scope for now.
 
 ## 1. Intent
 
-aqua-explorer is a web app for browsing the CLI tools listed in
+Aqua Finder is a web app for browsing the CLI tools listed in
 [aqua-registry](https://github.com/aquaproj/aqua-registry).
 
 Two use cases, in priority order:
@@ -152,7 +152,7 @@ substituting it.
 ### 6.2 Home `/` — search
 
 ```
-┌ aqua-explorer                [🎲 Random] ┐
+┌ Aqua Finder                  [🎲 Random] ┐
 │ 🔍 ripgr                                  │
 ├──────────────────────────────────────────┤
 │ BurntSushi/ripgrep                 [copy] │
@@ -368,13 +368,11 @@ rest.
   serves app routes with status 404. The user rejects this on HTTP-semantics
   grounds, even though the practical impact would be small.
 - Served from the **domain root** (no base path).
-- Host: undecided. Leading candidate is Vercel (`rewrites` to `index.html`).
-  Others: Cloudflare Workers static assets
-  (`not_found_handling = "single-page-application"`) and Netlify. The default
-  subdomain matters to the user (`aqua-explorer.vercel.app` is already taken;
-  `*.workers.dev` includes the account name), so a custom domain is
-  possible. The pick is made at deploy time and only affects the host's
-  rewrite config.
+- Host: **Vercel**, project `aqua-finder` (`aqua-finder.vercel.app`, free as
+  of 2026-12-25). `vercel.json` rewrites every path to `/index.html`; Vercel
+  checks the filesystem first, so built assets are served as they are.
+  `aqua-explorer.vercel.app` was already taken, which is why the product was
+  renamed from aqua-explorer to Aqua Finder.
 
 ## 10. Library selection (benchmarked 2026-12-25)
 

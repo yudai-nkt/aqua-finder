@@ -6,7 +6,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Aqua Explorer</title>
+        <title>Aqua Finder</title>
       </head>
       <body>{children}</body>
     </html>

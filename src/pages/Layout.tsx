@@ -16,7 +16,7 @@ export function Layout() {
     <div className={styles.shell}>
       <header className={styles.header}>
         <a href="/" className={styles.logo}>
-          Aqua Explorer
+          Aqua Finder
         </a>
         <a href="/random" className={styles.randomLink}>
           <Icon name="dice" />
@@ -40,7 +40,7 @@ export function Layout() {
           </a>
         </div>
         <p className={styles.disclaimer}>
-          Aqua Explorer is an unofficial tool, neither affiliated with nor endorsed by the aqua
+          Aqua Finder is an unofficial tool, neither affiliated with nor endorsed by the aqua
           project.
         </p>
       </footer>

@@ -15,4 +15,4 @@ export const REGISTRY_CONTRIBUTING_URL =
   "https://aquaproj.github.io/docs/products/aqua-registry/contributing/";
 
 /** This site's own source repository. */
-export const SOURCE_REPO_URL = "https://github.com/yudai-nkt/aqua-explorer";
+export const SOURCE_REPO_URL = "https://github.com/yudai-nkt/aqua-finder";
