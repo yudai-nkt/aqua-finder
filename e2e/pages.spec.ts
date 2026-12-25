@@ -36,7 +36,9 @@ test("an unknown path says Page not found", async ({ page }) => {
 
 // Link previews read the served HTML without running scripts. `request` fetches the raw response
 // with no browser, so this checks the page as it is before any JavaScript runs.
-test("every route serves the description and Open Graph tags in its HTML, before any script runs", async ({ request }) => {
+test("every route serves the description and Open Graph tags in its HTML, before any script runs", async ({
+  request,
+}) => {
   for (const path of ["/", "/privacy", "/packages/BurntSushi/ripgrep"]) {
     const html = await (await request.get(path, { headers: { Accept: "text/html" } })).text();
     const description = "Search and discover the CLI tools in aqua-registry.";
