@@ -3,7 +3,7 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
-import { Outlet } from "@funstack/router";
+import { Outlet, useLocation } from "@funstack/router";
 import { Icon } from "../components/Icon.tsx";
 import { LoadStatus } from "../components/LoadStatus.tsx";
 import { RegistryErrorBoundary } from "../components/RegistryErrorBoundary.tsx";
@@ -11,6 +11,7 @@ import { REGISTRY_REF } from "../registry/config.ts";
 import styles from "./Layout.module.css";
 
 export function Layout() {
+  const location = useLocation();
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -23,7 +24,7 @@ export function Layout() {
         </a>
       </header>
       <main className={styles.main}>
-        <RegistryErrorBoundary>
+        <RegistryErrorBoundary pageKey={location.pathname}>
           <Outlet />
         </RegistryErrorBoundary>
       </main>

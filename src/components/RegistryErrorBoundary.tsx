@@ -2,27 +2,30 @@
 
 import { Button } from "@funstack/ui/button";
 import { Component, type ReactNode } from "react";
+import { registryErrorDetail } from "../registry/errorMessage.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import styles from "../pages/Layout.module.css";
 
-const numberFormat = new Intl.NumberFormat("en-US");
-
-function ErrorBox({ detail, onRetry }: { detail: string; onRetry: () => void }) {
+function ErrorBox({
+  title,
+  detail,
+  children,
+}: {
+  title: string;
+  detail: string;
+  children: ReactNode;
+}) {
   return (
     <div role="alert" className={styles.errorBox}>
-      <strong className={styles.errorTitle}>Couldn't load the registry.</strong>
+      <strong className={styles.errorTitle}>{title}</strong>
       <span className={styles.errorDetail}>{detail}</span>
-      <Button className={styles.retry} action={onRetry}>
-        Retry
-      </Button>
+      {children}
     </div>
   );
 }
 
-class RenderErrorBoundary extends Component<
-  { children: ReactNode; onRetry: () => void },
-  { error: unknown }
-> {
+/** Catches render errors of one page. Keyed by location by the caller, so navigating away clears it. */
+class PageErrorBoundary extends Component<{ children: ReactNode }, { error: unknown }> {
   state = { error: null as unknown };
   static getDerivedStateFromError(error: unknown) {
     return { error };
@@ -30,29 +33,35 @@ class RenderErrorBoundary extends Component<
   render() {
     if (this.state.error) {
       return (
-        <ErrorBox
-          detail={String(this.state.error)}
-          onRetry={() => {
-            this.setState({ error: null });
-            this.props.onRetry();
-          }}
-        />
+        <ErrorBox title="Something went wrong on this page." detail={String(this.state.error)}>
+          <a href="/">Back to search</a>
+        </ErrorBox>
       );
     }
     return this.props.children;
   }
 }
 
-/** Shows a retryable error box when the registry fails to load, or when a page throws. */
-export function RegistryErrorBoundary({ children }: { children: ReactNode }) {
-  const { status, packages, retry } = useRegistry();
+/** Shows a retryable box when the registry fails to load; other page errors get a generic box. */
+export function RegistryErrorBoundary({
+  children,
+  pageKey,
+}: {
+  children: ReactNode;
+  pageKey: string;
+}) {
+  const { status, packages, error, retry } = useRegistry();
   if (status === "error") {
     return (
       <ErrorBox
-        detail={`The connection to raw.githubusercontent.com was interrupted after ${numberFormat.format(packages.length)} packages.`}
-        onRetry={retry}
-      />
+        title="Couldn't load the registry."
+        detail={registryErrorDetail(error, packages.length)}
+      >
+        <Button className={styles.retry} action={retry}>
+          Retry
+        </Button>
+      </ErrorBox>
     );
   }
-  return <RenderErrorBoundary onRetry={retry}>{children}</RenderErrorBoundary>;
+  return <PageErrorBoundary key={pageKey}>{children}</PageErrorBoundary>;
 }

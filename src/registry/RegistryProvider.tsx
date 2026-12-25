@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { registryUrl } from "./config.ts";
+import { HttpError } from "./errorMessage.ts";
 import { streamPackageBatches } from "./stream.ts";
 import type { Package } from "./types.ts";
 import { yieldToMain } from "./yieldToMain.ts";
@@ -53,9 +54,11 @@ export function RegistryProvider({ children }: { children: ReactNode }) {
       const loaded: Package[] = [];
       try {
         const res = await fetch(registryUrl(), { signal });
-        if (!res.ok || !res.body) throw new Error(`Registry request failed: HTTP ${res.status}`);
+        if (!res.ok || !res.body) throw new HttpError(res.status);
         // One transition per network chunk: the browser decides the batch size, not this app.
-        for await (const batch of streamPackageBatches(res.body)) {
+        for await (const batch of streamPackageBatches(res.body, {
+          yieldBetweenEntries: yieldToMain,
+        })) {
           if (signal.aborted) return;
           loaded.push(...batch);
           startTransition(() => setPackages((prev) => [...prev, ...batch]));

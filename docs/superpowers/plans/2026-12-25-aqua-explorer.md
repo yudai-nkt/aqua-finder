@@ -34,7 +34,7 @@ oxlint/oxfmt, pnpm.
 ## Review Focus
 
 1. **Stream chunk boundaries** fall anywhere, including mid-line, mid-`  - ` marker, or mid-UTF-8 sequence. Entries must still be identical (Task 2 tests feed 1-byte chunks containing non-ASCII text).
-2. **Irregular entries.** Some entries start with `  - aliases:`. Some use block-scalar descriptions (`description: |-`). 2-space comment lines (`  # TODO: ...`) sit between entries. All must split and parse correctly (Task 2 fixture covers each).
+2. **Irregular entries.** Some entries start with `  - name:` or `  - repo_owner:`. Some use block-scalar descriptions (`description: |-`). 2-space comment lines (`  # TODO: ...`) sit between entries. All must split and parse correctly (Task 2 fixture covers each).
 3. **React StrictMode / remount runs the loader effect twice.** Packages must not be duplicated (Task 4 dedupes via abort; manual check in Task 4).
 4. **Network failure mid-stream.** The user should see an error with Retry, and Retry must restart from an empty list instead of appending duplicates (Task 4 manual check with DevTools offline).
 5. **Detail URL for an unknown name, or with a trailing slash, opened directly.** It shows a loading state until the stream finishes, then "not found" with a search link (Task 3 tests `resolvePackage`; Task 6 manual check).
@@ -97,7 +97,7 @@ oxlint/oxfmt, pnpm.
 - [ ] **Step 1: Fixture `sample.yaml`.** Copy verbatim from the real `registry.yaml`, header lines included:
   - the `01mf02/jaq` entry
   - the `1password/cli` entry (`type: http`, has `name` and `files`)
-  - one entry that starts with `  - aliases:`
+  - one entry with `aliases` that starts with `  - name:`, and one that starts with `  - repo_owner:`
   - one with `description: |-`
   - one with `search_words`
   - the `NetApp/trident/tridentctl` entry

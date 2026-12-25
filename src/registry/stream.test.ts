@@ -39,3 +39,20 @@ test("streamPackageBatches flattened equals streamPackages", async () => {
   expect(flat).toEqual(single);
   expect(batches.every((b) => b.length > 0)).toBe(true);
 });
+
+test("streamPackageBatches awaits the given yield between entries within a chunk", async () => {
+  const { streamPackageBatches } = await import("./stream.ts");
+  const oneChunk = new ReadableStream<Uint8Array<ArrayBuffer>>({
+    start(c) {
+      c.enqueue(new TextEncoder().encode(sampleText));
+      c.close();
+    },
+  });
+  let yields = 0;
+  const batches = await collect(
+    streamPackageBatches(oneChunk, { yieldBetweenEntries: async () => void yields++ }),
+  );
+  expect(batches.map((b) => b.length)).toEqual([6, 1]);
+  // One yield before each entry after the first in a batch: (6 - 1) + (1 - 1).
+  expect(yields).toBe(5);
+});

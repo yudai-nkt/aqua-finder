@@ -8,11 +8,16 @@ import type { Package } from "./types.ts";
  */
 export async function* streamPackageBatches(
   body: ReadableStream<BufferSource>,
+  options: {
+    /** Awaited between entries of one chunk, so a large (e.g. cached) chunk doesn't parse in one task. */
+    yieldBetweenEntries?: () => Promise<void>;
+  } = {},
 ): AsyncGenerator<Package[]> {
   const text = body.pipeThrough(new TextDecoderStream());
   for await (const entries of splitEntryBatches(text)) {
     const batch: Package[] = [];
-    for (const entry of entries) {
+    for (const [i, entry] of entries.entries()) {
+      if (i > 0 && options.yieldBetweenEntries) await options.yieldBetweenEntries();
       try {
         batch.push(parseEntry(entry));
       } catch (error) {

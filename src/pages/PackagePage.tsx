@@ -5,6 +5,7 @@ import { Suspense, use } from "react";
 import { GenerateCommand } from "../components/GenerateCommand.tsx";
 import { Icon, type IconName } from "../components/Icon.tsx";
 import { installTypeInfo } from "../packages/installType.ts";
+import { decodePackageName } from "../packages/packageName.ts";
 import { supportedPlatforms, type Os } from "../packages/platforms.ts";
 import { resolvePackage } from "../packages/resolve.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
@@ -28,19 +29,11 @@ function linkText(link: string): string {
   }
 }
 
-function decodeName(raw: string): string {
-  return raw
-    .replace(/\/+$/, "")
-    .split("/")
-    .map((s) => decodeURIComponent(s))
-    .join("/");
-}
-
 export function PackagePage({
   params,
   state,
 }: RouteComponentProps<{ name: string }, PackageRouteState>) {
-  const name = decodeName(params.name);
+  const name = decodePackageName(params.name);
   return (
     <Suspense fallback={<p>Loading…</p>}>
       <PackageResolver name={name} fromRandom={state?.arrivedVia === "random"} />

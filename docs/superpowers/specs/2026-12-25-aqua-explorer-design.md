@@ -93,7 +93,7 @@ debouncing, throttling, or batching parameters.
 
   Every package entry starts with a line matching `^  - ` (2,444 entries).
   Entry keys are at 4-space indent. The first key is not always `type`
-  (some entries start with `  - aliases:` or `  - name:`). A few comment
+  (some entries start with `  - name:` or `  - repo_owner:`). A few comment
   lines at 2-space indent (`  # TODO: ...`) sit between entries, and some
   descriptions are block scalars (`description: |-`).
 - Relevant fields per entry:

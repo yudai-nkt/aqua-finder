@@ -17,19 +17,32 @@ export function CopyButton({
   children: ReactNode;
   tone?: "light" | "dark";
 }) {
-  const [copiedText, setCopiedText] = useState<string | null>(null);
-  const copied = copiedText === text;
+  // Which text the last copy attempt was for, and how it went; cleared on blur or when `text` changes.
+  const [result, setResult] = useState<{ text: string; ok: boolean } | null>(null);
+  const copied = result?.text === text && result.ok;
+  const failed = result?.text === text && !result.ok;
   return (
     <Button
       className={tone === "dark" ? `${styles.button} ${styles.dark}` : styles.button}
-      aria-label={copied ? `Copied: ${text}` : ariaLabel}
-      onBlur={() => setCopiedText(null)}
+      aria-label={copied ? `Copied: ${text}` : failed ? `Copy failed: ${text}` : ariaLabel}
+      onBlur={() => setResult(null)}
       action={async () => {
-        await navigator.clipboard.writeText(text);
-        startTransition(() => setCopiedText(text));
+        let ok = true;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // Clipboard permission denied or unavailable: say so here instead of failing the page.
+          ok = false;
+        }
+        startTransition(() => setResult({ text, ok }));
       }}
     >
-      {copied ? (
+      {failed ? (
+        <>
+          <Icon name="copy" size={15} />
+          Copy failed
+        </>
+      ) : copied ? (
         <>
           <Icon name="check" size={15} />
           Copied

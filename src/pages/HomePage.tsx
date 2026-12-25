@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, type RouteComponentProps } from "@funstack/router";
-import { memo, useDeferredValue, useState } from "react";
+import { memo, useDeferredValue, useMemo, useState } from "react";
 import { CopyButton } from "../components/CopyButton.tsx";
 import { aquaGenerateCommand, packageUrl } from "../packages/commands.ts";
 import { emptyResultMessage } from "../packages/emptyResultMessage.ts";
@@ -43,7 +43,8 @@ export function HomePage({
   const [query, setQuery] = useState(() => state?.q ?? searchParams.get("q") ?? "");
   const deferredQuery = useDeferredValue(query);
   const [flags] = useGenerateFlags();
-  const results = searchPackages(packages, deferredQuery);
+  // Memoized so the urgent render for each keystroke (new query, old deferredQuery) skips the search.
+  const results = useMemo(() => searchPackages(packages, deferredQuery), [packages, deferredQuery]);
   const done = status === "done";
 
   return (
