@@ -1,6 +1,7 @@
-/* A matched run: weight and the accent color, never a background (owner's call). */
+/* A matched run: bold, in the accent color, on a light cyan tint so it reads at a glance. */
 .mark {
-  background: transparent;
+  border-radius: 2px;
+  background: var(--color-highlight);
   color: var(--color-accent);
   font-weight: 700;
 }

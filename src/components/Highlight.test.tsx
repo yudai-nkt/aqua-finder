@@ -43,7 +43,7 @@ test("renders plain text without marks when there are no ranges", async () => {
   expect(out.querySelector("mark")).toBeNull();
 });
 
-test("marks are bold, accent-colored and have no background", async () => {
+test("marks are bold, accent-colored, on the highlight tint", async () => {
   const screen = await render(
     <p data-testid="out" style={{ color: "rgb(1, 2, 3)", fontWeight: 400 }}>
       <Highlight text="BurntSushi/ripgrep" ranges={[[11, 18]]} />
@@ -53,7 +53,7 @@ test("marks are bold, accent-colored and have no background", async () => {
   const style = getComputedStyle(mark);
   expect(style.fontWeight).toBe("700");
   expect(style.color).toBe(accent());
-  expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  expect(style.backgroundColor).toBe("rgb(207, 250, 254)");
 });
 
 test("a link around it keeps the whole text as its accessible name", async () => {

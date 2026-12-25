@@ -61,8 +61,8 @@
   font-size: 15px;
   overflow-wrap: anywhere;
 }
-/* The name is a link, already in the accent color: its marks stand out by weight alone, and follow
-   the link's hover color. */
+/* The name is a link, already in the accent color: its marks keep the link color (and its hover
+   color) and stand out by the tint and weight. */
 .name mark {
   color: inherit;
 }
