@@ -79,13 +79,19 @@ test("the Latest version cell shows the version from pkg.yaml as code", async ()
 test("the Latest version cell shows a dash when pkg.yaml gives no version", async () => {
   const screen = await render(facts(["rg"], Promise.resolve(null)));
   const cell = screen.getByRole("cell").nth(1);
-  await expect.element(cell).not.toHaveTextContent("Loading…");
-  expect(cell.element().textContent).toBe("—");
+  // Seen as a dash; heard as "Unknown" (the accessible name itself is checked in e2e: this
+  // environment folds the stacked layout's ::before label into it).
+  await expect.element(cell.getByText("Unknown", { exact: true })).toBeInTheDocument();
+  expect(cell.getByText("—", { exact: true }).element().getAttribute("aria-hidden")).toBe("true");
 });
 
 test("while pkg.yaml loads, only the Latest version cell waits", async () => {
   const screen = await render(facts(["rg"], new Promise<string | null>(() => {})));
-  await expect.element(screen.getByRole("cell").nth(1)).toHaveTextContent("Loading…");
+  const cell = screen.getByRole("cell").nth(1);
+  await expect.element(cell.getByText("Checking", { exact: true })).toBeInTheDocument();
+  expect(cell.element().querySelector("[aria-busy='true']")).not.toBeNull();
+  // Distinct from the page-level "Loading…" that tests use to tell the page is still loading.
+  expect(cell.element().textContent).not.toContain("Loading…");
   await expect.element(screen.getByRole("link", { name: "BurntSushi/ripgrep" })).toBeVisible();
   await expect.element(screen.getByText("rg", { exact: true })).toBeVisible();
 });

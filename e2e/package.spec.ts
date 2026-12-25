@@ -323,7 +323,7 @@ test.describe("the newest version's settings", () => {
     ]);
   });
 
-  test("without a pkg.yaml version the cell shows a dash and the page is otherwise whole (sharkdp/bat)", async ({
+  test("without a pkg.yaml version the cell reads Unknown and the page is otherwise whole (sharkdp/bat)", async ({
     page,
     registry,
   }) => {
@@ -331,7 +331,7 @@ test.describe("the newest version's settings", () => {
     const facts = page
       .getByRole("table")
       .filter({ has: page.getByRole("columnheader", { name: "Latest version" }) });
-    await expect(facts.getByRole("cell").nth(1)).toHaveText("—");
+    await expect(facts.getByRole("cell").nth(1)).toHaveAccessibleName("Unknown");
     await expect(facts.getByRole("cell").nth(2)).toHaveText("GitHub Release");
     expect(registry.pkgYamlRequests).toEqual([
       "/aquaproj/aqua-registry/main/pkgs/sharkdp/bat/pkg.yaml",
@@ -342,7 +342,7 @@ test.describe("the newest version's settings", () => {
   test("an alias URL asks for the canonical package's pkg.yaml", async ({ page, registry }) => {
     await page.goto("/packages/aelsabbahy/goss/dcgoss");
     await expect(title(page)).toHaveText("goss-org/goss/dcgoss");
-    await expect(page.getByRole("cell", { name: "—" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Unknown" })).toBeVisible();
     expect(registry.pkgYamlRequests).toEqual([
       "/aquaproj/aqua-registry/main/pkgs/goss-org/goss/dcgoss/pkg.yaml",
     ]);

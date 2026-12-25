@@ -305,7 +305,15 @@ export function RegistryFacts({
               </div>
             </td>
             <td data-label="Latest version" role="cell">
-              <Suspense fallback={<span className={styles.pending}>Loading…</span>}>
+              {/* Not "Loading…": that is the page-level fallback, which tests look for. */}
+              <Suspense
+                fallback={
+                  <span className={styles.pending} aria-busy="true">
+                    <span aria-hidden="true">…</span>
+                    <span className={styles.srOnly}>Checking</span>
+                  </span>
+                }
+              >
                 <LatestVersion version={latestVersion} />
               </Suspense>
             </td>
@@ -335,5 +343,11 @@ export function RegistryFacts({
 
 function LatestVersion({ version }: { version: Promise<string | null> }) {
   const latest = use(version);
-  return latest ? <code className={styles.version}>{latest}</code> : <span>—</span>;
+  if (latest) return <code className={styles.version}>{latest}</code>;
+  return (
+    <span>
+      <span aria-hidden="true">—</span>
+      <span className={styles.srOnly}>Unknown</span>
+    </span>
+  );
 }
