@@ -13,7 +13,7 @@ import { isFromRandom } from "../random/navigateFromRandom.ts";
 import { registryFileUrl } from "../registry/config.ts";
 import { packageFiles } from "../registry/packageFile.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
-import type { Package, VerificationMethod } from "../registry/types.ts";
+import { VERIFICATION_METHODS, type Package, type VerificationMethod } from "../registry/types.ts";
 import notFoundStyles from "./NotFound.module.css";
 import styles from "./PackagePage.module.css";
 
@@ -172,25 +172,36 @@ const VERIFICATION: Record<VerificationMethod, { label: string; href: string }> 
   minisign: { label: "Minisign", href: `${SECURITY_DOCS}/minisign/` },
 };
 
-/** How aqua verifies the newest version's download, each linked to aqua's docs on it. */
+/**
+ * Every verification method aqua supports, each marked configured (enabled in the newest
+ * version's settings) or not, and linked to aqua's docs on it either way. The state is in the
+ * text (visually hidden) and the icon, not only the color.
+ */
 export function Verification({ methods }: { methods: VerificationMethod[] }) {
   return (
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>Verification</h2>
-      {methods.length > 0 ? (
-        <ul className={styles.chips}>
-          {methods.map((method) => (
+      <ul className={styles.chips}>
+        {VERIFICATION_METHODS.map((method) => {
+          const configured = methods.includes(method);
+          return (
             <li key={method}>
-              <a href={VERIFICATION[method].href} className={`${styles.pill} ${styles.pillLink}`}>
-                <Icon name="shieldCheck" size={16} />
-                {VERIFICATION[method].label}
+              <a
+                href={VERIFICATION[method].href}
+                className={`${styles.pill} ${styles.pillLink} ${configured ? "" : styles.pillOff}`}
+              >
+                <Icon name={configured ? "shieldCheck" : "shieldOff"} size={16} />
+                {/* The whole name in one hidden span: a hidden span after the visible label
+                    gets a space before it in Chromium's name ("Cosign : configured"). */}
+                <span aria-hidden="true">{VERIFICATION[method].label}</span>
+                <span className={styles.srOnly}>
+                  {`${VERIFICATION[method].label}: ${configured ? "configured" : "not configured"}`}
+                </span>
               </a>
             </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={styles.none}>No checksum or signature verification is configured.</p>
-      )}
+          );
+        })}
+      </ul>
     </section>
   );
 }

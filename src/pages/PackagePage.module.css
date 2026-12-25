@@ -138,16 +138,25 @@
   font-size: 14px;
   overflow-wrap: anywhere;
 }
+/* Verification badges: a border on both states keeps their sizes equal. */
 .pillLink {
+  border: 1px solid transparent;
   text-decoration: none;
 }
 .pillLink:hover {
   background: var(--color-highlight);
   color: var(--color-accent-hover);
 }
-.none {
-  margin: 0;
+/* Not configured: neutral and muted (#52525b on #f4f4f5 is 7.0:1; configured is 7.0:1 too). */
+.pillOff {
+  border-color: var(--color-border);
+  background: var(--color-subtle);
   color: var(--color-muted);
+  font-weight: 500;
+}
+.pillOff:hover {
+  background: var(--color-border);
+  color: var(--color-ink);
 }
 .facts {
   display: grid;

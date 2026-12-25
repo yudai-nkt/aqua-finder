@@ -59,37 +59,69 @@ test("Aliases reads 'Also known as' with each alias, and renders nothing without
   expect(empty.container.textContent).toBe("");
 });
 
-test("Verification links each method to aqua's docs, in a fixed order", async () => {
+const DOCS = "https://aquaproj.github.io/docs/reference/security";
+
+test("Verification shows all five methods in a fixed order, each linked to aqua's docs and saying its state", async () => {
   const screen = await render(
-    <Verification
-      methods={[
-        "checksum",
-        "cosign",
-        "slsa_provenance",
-        "github_artifact_attestations",
-        "minisign",
-      ]}
-    />,
+    <Verification methods={["checksum", "github_artifact_attestations"]} />,
   );
   await expect.element(screen.getByRole("heading", { name: "Verification" })).toBeVisible();
+  expect(screen.getByRole("list").elements()).toHaveLength(1);
   const links = screen.getByRole("link").elements() as HTMLAnchorElement[];
-  expect(links.map((a) => [a.textContent, a.href])).toEqual([
-    ["Checksum", "https://aquaproj.github.io/docs/reference/security/checksum/"],
-    [
-      "Cosign",
-      "https://aquaproj.github.io/docs/reference/security/cosign-slsa/#verify-packages-with-cosign",
-    ],
-    [
-      "SLSA provenance",
-      "https://aquaproj.github.io/docs/reference/security/cosign-slsa/#verify-packages-with-slsa-verifier",
-    ],
-    [
-      "GitHub Artifact Attestations",
-      "https://aquaproj.github.io/docs/reference/security/github-artifact-attestations/",
-    ],
-    ["Minisign", "https://aquaproj.github.io/docs/reference/security/minisign/"],
+  const names = [
+    "Checksum: configured",
+    "Cosign: not configured",
+    "SLSA provenance: not configured",
+    "GitHub Artifact Attestations: configured",
+    "Minisign: not configured",
+  ];
+  // The state is in the accessible name, through visually hidden text.
+  expect(links).toHaveLength(names.length);
+  for (const [i, name] of names.entries()) {
+    await expect.element(screen.getByRole("link").nth(i)).toHaveAccessibleName(name);
+  }
+  await expect.element(screen.getByRole("link", { name: "Cosign: not configured" })).toBeVisible();
+  await expect.element(screen.getByRole("link", { name: "Checksum: configured" })).toBeVisible();
+  expect(links.map((a) => a.href)).toEqual([
+    `${DOCS}/checksum/`,
+    `${DOCS}/cosign-slsa/#verify-packages-with-cosign`,
+    `${DOCS}/cosign-slsa/#verify-packages-with-slsa-verifier`,
+    `${DOCS}/github-artifact-attestations/`,
+    `${DOCS}/minisign/`,
   ]);
+  // Not color alone: the two states use different icons.
+  const icon = (a: HTMLAnchorElement) => a.querySelector("svg")?.getAttribute("class");
+  expect(icon(links[0]!)).toContain("shield-check");
+  expect(icon(links[1]!)).toContain("shield-off");
+  expect(icon(links[3]!)).toContain("shield-check");
 });
+
+test("Verification text passes WCAG AA contrast in both states", async () => {
+  const screen = await render(<Verification methods={["checksum"]} />);
+  const [on, off] = screen.getByRole("link").elements() as HTMLAnchorElement[];
+  for (const a of [on!, off!]) {
+    const style = getComputedStyle(a);
+    expect(contrast(style.color, style.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(getComputedStyle(on!).backgroundColor).not.toBe(getComputedStyle(off!).backgroundColor);
+});
+
+/** WCAG 2 contrast ratio of two opaque rgb() colors. */
+function contrast(a: string, b: string): number {
+  const lum = (c: string) => {
+    const [r, g, bl] = c
+      .match(/\d+(\.\d+)?/g)!
+      .slice(0, 3)
+      .map(Number)
+      .map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
 
 test("Verification badges share one row when they fit and wrap when they don't", async () => {
   await page.viewport(1024, 800);
@@ -116,10 +148,14 @@ test("Verification badges share one row when they fit and wrap when they don't",
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
 });
 
-test("Verification without any method says so plainly, with no links", async () => {
+test("Verification without any method shows five not-configured badges and no sentence", async () => {
   const screen = await render(<Verification methods={[]} />);
-  await expect
-    .element(screen.getByText("No checksum or signature verification is configured."))
-    .toBeVisible();
-  expect(screen.getByRole("link").elements()).toHaveLength(0);
+  const links = screen.getByRole("link").elements();
+  expect(links).toHaveLength(5);
+  for (const i of links.keys()) {
+    await expect
+      .element(screen.getByRole("link").nth(i))
+      .toHaveAccessibleName(/^[A-Za-z ]+: not configured$/);
+  }
+  expect(screen.container.textContent).not.toContain("No checksum");
 });

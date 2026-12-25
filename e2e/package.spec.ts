@@ -197,6 +197,11 @@ test.describe("the newest version's settings", () => {
       matrix.getByRole("row").filter({ has: page.getByRole("rowheader", { name: arch }) });
     return { amd64: row("amd64").getByRole("cell"), arm64: row("arm64").getByRole("cell") };
   };
+  /** Each link's accessible name, in order. */
+  const expectNames = async (links: import("@playwright/test").Locator, names: string[]) => {
+    await expect(links).toHaveCount(names.length);
+    for (const [i, name] of names.entries()) await expect(links.nth(i)).toHaveAccessibleName(name);
+  };
   const section = (page: import("@playwright/test").Page, title: string) =>
     page.locator("section").filter({ has: page.getByRole("heading", { name: title }) });
 
@@ -232,35 +237,45 @@ test.describe("the newest version's settings", () => {
     await expect(facts.getByRole("cell").nth(2).getByRole("listitem")).toHaveText(["rg"]);
     await expect(page.getByRole("heading", { name: /^Commands/ })).toHaveCount(0);
     const links = section(page, "Verification").getByRole("link");
-    await expect(links).toHaveText(["Checksum", "GitHub Artifact Attestations"]);
+    await expectNames(links, [
+      "Checksum: configured",
+      "Cosign: not configured",
+      "SLSA provenance: not configured",
+      "GitHub Artifact Attestations: configured",
+      "Minisign: not configured",
+    ]);
     await expect(links.nth(0)).toHaveAttribute(
       "href",
       "https://aquaproj.github.io/docs/reference/security/checksum/",
     );
-    await expect(links.nth(1)).toHaveAttribute(
+    await expect(links.nth(4)).toHaveAttribute(
       "href",
-      "https://aquaproj.github.io/docs/reference/security/github-artifact-attestations/",
+      "https://aquaproj.github.io/docs/reference/security/minisign/",
     );
   });
 
-  test("cosign is shown when the newest version signs with it (terraform-linters/tflint)", async ({
+  test("cosign is configured when the newest version signs with it (terraform-linters/tflint)", async ({
     page,
   }) => {
     await page.goto("/packages/terraform-linters/tflint");
-    await expect(section(page, "Verification").getByRole("link")).toHaveText([
-      "Checksum",
-      "Cosign",
-      "GitHub Artifact Attestations",
-    ]);
+    await expect(
+      section(page, "Verification").getByRole("link", { name: "Cosign: configured" }),
+    ).toBeVisible();
   });
 
-  test("a package without verification says so (sharkdp/bat)", async ({ page }) => {
+  test("a package without verification shows every method as not configured (sharkdp/bat)", async ({
+    page,
+  }) => {
     await page.goto("/packages/sharkdp/bat");
     const verification = section(page, "Verification");
-    await expect(verification).toContainText(
-      "No checksum or signature verification is configured.",
-    );
-    await expect(verification.getByRole("link")).toHaveCount(0);
+    await expectNames(verification.getByRole("link"), [
+      "Checksum: not configured",
+      "Cosign: not configured",
+      "SLSA provenance: not configured",
+      "GitHub Artifact Attestations: not configured",
+      "Minisign: not configured",
+    ]);
+    await expect(verification).not.toContainText("No checksum");
   });
 
   test("aliases are listed under the name (jqlang/jq)", async ({ page }) => {
