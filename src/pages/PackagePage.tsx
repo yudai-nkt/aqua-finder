@@ -12,6 +12,7 @@ import { resolvePackage } from "../packages/resolve.ts";
 import { registryFileUrl } from "../registry/config.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import type { Package } from "../registry/types.ts";
+import notFoundStyles from "./NotFound.module.css";
 import styles from "./PackagePage.module.css";
 
 /** Set by the /random route when it navigates here. */
@@ -60,7 +61,7 @@ function ResolveAfterLoad({ name, fromRandom }: { name: string; fromRandom: bool
 
 function NotFound({ name }: { name: string }) {
   return (
-    <div className={styles.notFound} role="status">
+    <div className={notFoundStyles.notFound} role="status">
       <strong>
         <code>{name}</code> is not in aqua-registry.
       </strong>

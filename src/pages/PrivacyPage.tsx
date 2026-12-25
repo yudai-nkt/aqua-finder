@@ -1,5 +1,3 @@
-"use client";
-
 import { GENERATE_FLAGS_KEY } from "../packages/generateFlags.ts";
 import { ISSUES_URL } from "../registry/config.ts";
 import styles from "./PrivacyPage.module.css";

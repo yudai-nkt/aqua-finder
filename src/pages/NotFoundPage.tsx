@@ -1,6 +1,4 @@
-"use client";
-
-import styles from "./PackagePage.module.css";
+import styles from "./NotFound.module.css";
 
 export function NotFoundPage() {
   return (

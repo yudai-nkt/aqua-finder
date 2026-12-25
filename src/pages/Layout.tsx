@@ -5,6 +5,7 @@ import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
 import { Outlet, useLocation } from "@funstack/router";
 import { Analytics } from "@vercel/analytics/react";
+import { Suspense } from "react";
 import { analyticsRoute, stripUrl } from "../analytics/analytics.ts";
 import { Icon } from "../components/Icon.tsx";
 import { LoadStatus } from "../components/LoadStatus.tsx";
@@ -33,9 +34,15 @@ export function Layout() {
         </a>
       </header>
       <main className={styles.main}>
-        <PageErrorBoundary key={location.pathname}>
-          <Outlet />
-        </PageErrorBoundary>
+        {/* For pages that suspend without a boundary of their own (the deferred privacy page).
+            It must stay mounted across navigations, so it sits outside the keyed boundary: a
+            boundary that is already showing content lets a navigation transition keep the
+            previous page up while the next one loads, instead of blanking <main>. */}
+        <Suspense fallback={null}>
+          <PageErrorBoundary key={location.pathname}>
+            <Outlet />
+          </PageErrorBoundary>
+        </Suspense>
       </main>
       <footer className={styles.footer}>
         <div className={styles.footerRow}>
