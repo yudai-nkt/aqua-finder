@@ -17,7 +17,7 @@ export async function loadPackageFile(
   { fetch = globalThis.fetch }: { fetch?: typeof globalThis.fetch } = {},
 ): Promise<Package | null> {
   try {
-    const url = packageFileUrlInPkgs(name);
+    const url = urlInPkgs(name, packageFileUrl(name));
     if (!url) return null;
     const res = await fetch(url);
     if (!res.ok || !res.body) return null;
@@ -28,10 +28,12 @@ export async function loadPackageFile(
   }
 }
 
-/** The package file's URL, or null unless it stays under aqua-registry's pkgs/ for this ref. */
-function packageFileUrlInPkgs(name: string): string | null {
+/**
+ * `url` (one of the package's files under pkgs/) if it stays under aqua-registry's pkgs/ for this
+ * ref, else null. Also refuses a name with a `.`, `..` or empty segment, before any request.
+ */
+export function urlInPkgs(name: string, url: string): string | null {
   if (packageDirSegments(name).some((s) => s === "" || s === "." || s === "..")) return null;
-  const url = packageFileUrl(name);
   const pkgs = `/aquaproj/aqua-registry/${encodeURIComponent(REGISTRY_REF)}/pkgs/`;
   return new URL(url).pathname.startsWith(pkgs) ? url : null;
 }

@@ -98,6 +98,14 @@
   display: grid;
   gap: 4px;
 }
+/* Versions can be long tags (jq-1.8.2, cli-v2.3.0) and must not widen the table on a phone. */
+.version {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pending {
+  color: var(--color-muted);
+}
 .pill {
   display: inline-flex;
   align-items: center;

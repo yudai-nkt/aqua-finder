@@ -11,6 +11,7 @@ import { ALL_ARCHES, ALL_OSES, isSupported, type Os } from "../packages/platform
 import { resolvePackage } from "../packages/resolve.ts";
 import { isFromRandom } from "../random/navigateFromRandom.ts";
 import { registryFileUrl } from "../registry/config.ts";
+import { latestVersions } from "../registry/latestVersion.ts";
 import { packageFiles } from "../registry/packageFile.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import { VERIFICATION_METHODS, type Package, type VerificationMethod } from "../registry/types.ts";
@@ -121,7 +122,7 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
         )}
       </div>
       <div className={styles.facts}>
-        <RegistryFacts pkg={pkg} />
+        <RegistryFacts pkg={pkg} latestVersion={latestVersions.get(pkg.name)} />
         <a href={registryFileUrl(pkg.name)} className={styles.definition}>
           <Icon name="fileCode" size={15} />
           <span>
@@ -253,7 +254,17 @@ export function SupportMatrix({ envs }: { envs: string[] | null }) {
   );
 }
 
-export function RegistryFacts({ pkg }: { pkg: Package }) {
+/**
+ * `latestVersion` is the version from the package's pkg.yaml (see `parseLatestVersion`). Only its
+ * cell suspends on it, so the rest of the page never waits for that request.
+ */
+export function RegistryFacts({
+  pkg,
+  latestVersion,
+}: {
+  pkg: Package;
+  latestVersion: Promise<string | null>;
+}) {
   const install = installTypeInfo(pkg.type);
   return (
     <div className={styles.tableBox}>
@@ -264,6 +275,9 @@ export function RegistryFacts({ pkg }: { pkg: Package }) {
           <tr role="row">
             <th scope="col" role="columnheader">
               Repository
+            </th>
+            <th scope="col" role="columnheader">
+              Latest version
             </th>
             <th scope="col" role="columnheader">
               Install type
@@ -290,6 +304,11 @@ export function RegistryFacts({ pkg }: { pkg: Package }) {
                 {pkg.link && <a href={pkg.link}>{linkText(pkg.link)}</a>}
               </div>
             </td>
+            <td data-label="Latest version" role="cell">
+              <Suspense fallback={<span className={styles.pending}>Loading…</span>}>
+                <LatestVersion version={latestVersion} />
+              </Suspense>
+            </td>
             <td data-label="Install type" role="cell">
               <span className={styles.pill}>
                 <Icon name={install.icon} size={16} />
@@ -312,4 +331,9 @@ export function RegistryFacts({ pkg }: { pkg: Package }) {
       </table>
     </div>
   );
+}
+
+function LatestVersion({ version }: { version: Promise<string | null> }) {
+  const latest = use(version);
+  return latest ? <code className={styles.version}>{latest}</code> : <span>—</span>;
 }

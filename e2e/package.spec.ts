@@ -231,10 +231,12 @@ test.describe("the newest version's settings", () => {
       .filter({ has: page.getByRole("columnheader", { name: "Repository" }) });
     await expect(facts.getByRole("columnheader")).toHaveText([
       "Repository",
+      "Latest version",
       "Install type",
       "Commands",
     ]);
-    await expect(facts.getByRole("cell").nth(2).getByRole("listitem")).toHaveText(["rg"]);
+    await expect(facts.getByRole("cell").nth(1)).toHaveText("16.0.0");
+    await expect(facts.getByRole("cell").nth(3).getByRole("listitem")).toHaveText(["rg"]);
     await expect(page.getByRole("heading", { name: /^Commands/ })).toHaveCount(0);
     const links = section(page, "Verification").getByRole("link");
     await expectNames(links, [
@@ -288,7 +290,8 @@ test.describe("the newest version's settings", () => {
       const facts = page
         .getByRole("table")
         .filter({ has: page.getByRole("columnheader", { name: "Install type" }) });
-      await expect(facts.getByRole("cell").nth(1)).toHaveText("GitHub Release");
+      await expect(facts.getByRole("cell").nth(2)).toHaveText("GitHub Release");
+      await expect(facts.getByRole("cell").nth(1)).toHaveText("v2.1.357");
       if (source === "own file") expect(registry.packageFileRequests).toHaveLength(1);
     });
   }
@@ -302,9 +305,47 @@ test.describe("the newest version's settings", () => {
       .getByRole("table")
       .filter({ has: page.getByRole("columnheader", { name: "Install type" }) });
     // The labels are ::before content with empty alt text (content: attr(data-label) / "").
-    await expect(facts.getByRole("cell")).toHaveCount(3);
-    await expect(facts.getByRole("cell").nth(1)).toHaveAccessibleName("GitHub Release");
-    await expect(facts.getByRole("cell").nth(2)).toHaveAccessibleName("rg");
+    await expect(facts.getByRole("cell")).toHaveCount(4);
+    await expect(facts.getByRole("cell").nth(1)).toHaveAccessibleName("16.0.0");
+    await expect(facts.getByRole("cell").nth(2)).toHaveAccessibleName("GitHub Release");
+    await expect(facts.getByRole("cell").nth(3)).toHaveAccessibleName("rg");
+  });
+
+  test("the latest version comes from the package's pkg.yaml, one request per page", async ({
+    page,
+    registry,
+  }) => {
+    await page.goto("/packages/BurntSushi/ripgrep");
+    await expect(title(page)).toHaveText("BurntSushi/ripgrep");
+    await expect(page.getByRole("cell", { name: "16.0.0" })).toBeVisible();
+    expect(registry.pkgYamlRequests).toEqual([
+      "/aquaproj/aqua-registry/main/pkgs/BurntSushi/ripgrep/pkg.yaml",
+    ]);
+  });
+
+  test("without a pkg.yaml version the cell shows a dash and the page is otherwise whole (sharkdp/bat)", async ({
+    page,
+    registry,
+  }) => {
+    await page.goto("/packages/sharkdp/bat");
+    const facts = page
+      .getByRole("table")
+      .filter({ has: page.getByRole("columnheader", { name: "Latest version" }) });
+    await expect(facts.getByRole("cell").nth(1)).toHaveText("—");
+    await expect(facts.getByRole("cell").nth(2)).toHaveText("GitHub Release");
+    expect(registry.pkgYamlRequests).toEqual([
+      "/aquaproj/aqua-registry/main/pkgs/sharkdp/bat/pkg.yaml",
+    ]);
+    expect(registry.otherRequests).toEqual([]);
+  });
+
+  test("an alias URL asks for the canonical package's pkg.yaml", async ({ page, registry }) => {
+    await page.goto("/packages/aelsabbahy/goss/dcgoss");
+    await expect(title(page)).toHaveText("goss-org/goss/dcgoss");
+    await expect(page.getByRole("cell", { name: "—" })).toBeVisible();
+    expect(registry.pkgYamlRequests).toEqual([
+      "/aquaproj/aqua-registry/main/pkgs/goss-org/goss/dcgoss/pkg.yaml",
+    ]);
   });
 
   test("aliases are listed under the name (jqlang/jq)", async ({ page }) => {
