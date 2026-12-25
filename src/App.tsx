@@ -1,7 +1,6 @@
 import { Router } from "@funstack/router";
 import { route, routeState } from "@funstack/router/server";
 import { defer } from "@funstack/static/server";
-import { Suspense } from "react";
 import { HomePage, type HomeState } from "./pages/HomePage.tsx";
 import { Layout } from "./pages/Layout.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
@@ -27,11 +26,11 @@ const routes = [
       route({
         path: ROUTE_PATHS.privacy,
         // A separate payload, fetched only when /privacy renders, so other pages don't
-        // download the policy text. Client navigation runs in a transition and keeps the
-        // previous page up until it arrives; the null fallback shows only on direct load.
-        component: (
-          <Suspense fallback={null}>{defer(<PrivacyPage />, { name: "PrivacyPage" })}</Suspense>
-        ),
+        // download the policy text. It suspends into the Suspense boundary in Layout, which
+        // stays mounted across navigations: a client navigation (a transition) keeps the
+        // previous page up until the payload arrives. A Suspense here would mount fresh with
+        // the route and show its fallback, blanking <main>.
+        component: defer(<PrivacyPage />, { name: "PrivacyPage" }),
       }),
       // Catch-all so unknown paths (served index.html by the host's SPA fallback) aren't blank.
       route({ path: "/*", component: <NotFoundPage /> }),
