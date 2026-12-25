@@ -1,19 +1,8 @@
 "use client";
 
-import {
-  createContext,
-  startTransition,
-  use,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import { registryUrl } from "./config.ts";
-import { HttpError } from "./errorMessage.ts";
-import { streamPackageBatches } from "./stream.ts";
+import { createContext, startTransition, use, useEffect, useState, type ReactNode } from "react";
+import { loadRegistry } from "./loadRegistry.ts";
 import type { Package } from "./types.ts";
-import { yieldToMain } from "./yieldToMain.ts";
 
 export type RegistryStatus = "loading" | "done" | "error";
 
@@ -50,44 +39,33 @@ export function RegistryProvider({ children }: { children: ReactNode }) {
     setStatus("loading");
     setError(null);
 
-    (async () => {
-      const loaded: Package[] = [];
-      try {
-        const res = await fetch(registryUrl(), { signal });
-        if (!res.ok || !res.body) throw new HttpError(res.status);
-        // One transition per network chunk: the browser decides the batch size, not this app.
-        for await (const batch of streamPackageBatches(res.body, {
-          yieldBetweenEntries: yieldToMain,
-        })) {
-          if (signal.aborted) return;
-          loaded.push(...batch);
-          startTransition(() => setPackages((prev) => [...prev, ...batch]));
-          await yieldToMain();
-        }
-        if (signal.aborted) return;
+    loadRegistry({
+      signal,
+      onBatch: (batch) => startTransition(() => setPackages((prev) => [...prev, ...batch])),
+    }).then(
+      (all) => {
+        if (!all) return;
         startTransition(() => setStatus("done"));
-        attempt.resolve(loaded);
-      } catch (e) {
+        attempt.resolve(all);
+      },
+      (e: unknown) => {
         if (signal.aborted) return;
         setError(e);
         setStatus("error");
         attempt.reject(e);
-      }
-    })();
+      },
+    );
 
     return () => controller.abort();
   }, [attempt]);
 
-  const value = useMemo<Registry>(
-    () => ({
-      packages,
-      status,
-      error,
-      complete: attempt.promise,
-      retry: () => setAttempt(newAttempt()),
-    }),
-    [packages, status, error, attempt],
-  );
+  const value: Registry = {
+    packages,
+    status,
+    error,
+    complete: attempt.promise,
+    retry: () => setAttempt(newAttempt()),
+  };
   return <RegistryContext value={value}>{children}</RegistryContext>;
 }
 
