@@ -1,71 +1,30 @@
 "use client";
 
 import { createContext, startTransition, use, useEffect, useState, type ReactNode } from "react";
-import { loadRegistry } from "./loadRegistry.ts";
-import type { Package } from "./types.ts";
+import { registryStore, type RegistrySnapshot } from "./store.ts";
 
-export type RegistryStatus = "loading" | "done" | "error";
+export type { RegistryStatus } from "./store.ts";
 
-export type Registry = {
-  packages: readonly Package[];
-  status: RegistryStatus;
-  error: unknown;
-  /** Resolves with every package once the whole registry has loaded; rejects on a load error. */
-  complete: Promise<readonly Package[]>;
+export type Registry = RegistrySnapshot & {
   retry: () => void;
 };
 
 const RegistryContext = createContext<Registry | null>(null);
 
-type Attempt = PromiseWithResolvers<readonly Package[]>;
-
-function newAttempt(): Attempt {
-  const attempt = Promise.withResolvers<readonly Package[]>();
-  // Rejections are surfaced through `status`; don't report them as unhandled.
-  attempt.promise.catch(() => {});
-  return attempt;
-}
-
 export function RegistryProvider({ children }: { children: ReactNode }) {
-  const [attempt, setAttempt] = useState(newAttempt);
-  const [packages, setPackages] = useState<readonly Package[]>([]);
-  const [status, setStatus] = useState<RegistryStatus>("loading");
-  const [error, setError] = useState<unknown>(null);
+  const [snapshot, setSnapshot] = useState(registryStore.getSnapshot);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    setPackages([]);
-    setStatus("loading");
-    setError(null);
+    // Not useSyncExternalStore: its updates are synchronous. Arriving data is a transition, so
+    // typing stays responsive and React decides how many batches to commit at once.
+    const sync = () => startTransition(() => setSnapshot(registryStore.getSnapshot()));
+    const unsubscribe = registryStore.subscribe(sync);
+    // Catch up on anything that changed between the render and this subscription.
+    sync();
+    return unsubscribe;
+  }, []);
 
-    loadRegistry({
-      signal,
-      onBatch: (batch) => startTransition(() => setPackages((prev) => [...prev, ...batch])),
-    }).then(
-      (all) => {
-        if (!all) return;
-        startTransition(() => setStatus("done"));
-        attempt.resolve(all);
-      },
-      (e: unknown) => {
-        if (signal.aborted) return;
-        setError(e);
-        setStatus("error");
-        attempt.reject(e);
-      },
-    );
-
-    return () => controller.abort();
-  }, [attempt]);
-
-  const value: Registry = {
-    packages,
-    status,
-    error,
-    complete: attempt.promise,
-    retry: () => setAttempt(newAttempt()),
-  };
+  const value: Registry = { ...snapshot, retry: registryStore.retry };
   return <RegistryContext value={value}>{children}</RegistryContext>;
 }
 
