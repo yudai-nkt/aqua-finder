@@ -40,7 +40,8 @@
   color: var(--color-code-fg);
   overflow-wrap: anywhere;
 }
-.prompt {
+/* The prompt is decoration: never selected or copied, and hidden from screen readers. */
+.command::before {
+  content: "$ " / "";
   color: #71717a;
-  user-select: none;
 }

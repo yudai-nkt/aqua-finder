@@ -30,10 +30,7 @@ export function GenerateCommand({ name }: { name: string }) {
         </label>
       </div>
       <div className={styles.block}>
-        <code className={styles.command}>
-          <span className={styles.prompt}>$ </span>
-          {command}
-        </code>
+        <code className={styles.command}>{command}</code>
         <CopyButton text={command} ariaLabel={`Copy aqua generate command for ${name}`} tone="dark">
           Copy
         </CopyButton>
