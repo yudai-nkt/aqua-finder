@@ -63,10 +63,15 @@
       ]
     },
     {
-      "description": "pnpm is pinned in packageManager, devEngines.packageManager and aqua.yaml. Wait for every source to pass the same release age so they move together.",
-      "matchPackageNames": ["pnpm", "pnpm/pnpm"],
-      "groupName": "pnpm",
-      "minimumReleaseAge": "3 days"
+      "description": "pnpm's version is decided by packageManager and devEngines.packageManager (npm), which move together.",
+      "matchPackageNames": ["pnpm"],
+      "groupName": "pnpm"
+    },
+    {
+      "description": "aqua's pnpm is only a launcher: devEngines.packageManager (onFail: download) switches it to the pinned version. Its GitHub releases run ahead of npm's latest tag, so updating it would open PRs out of step with the real pin.",
+      "matchFileNames": ["aqua.yaml"],
+      "matchPackageNames": ["pnpm/pnpm"],
+      "enabled": false
     },
     {
       "description": "@vitejs/plugin-react 6.4 peers on oxc-transform-react >=0.152.0 <0.165.0. Raise this bound when a plugin release widens that peer range.",
