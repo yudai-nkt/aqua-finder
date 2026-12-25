@@ -1,0 +1,10 @@
+/* Shared by the server-rendered NotFoundPage and PackagePage's client-side not-found state.
+   Kept out of PackagePage.module.css so the server CSS chunk doesn't duplicate that file. */
+.notFound {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
