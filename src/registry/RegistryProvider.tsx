@@ -1,13 +1,11 @@
 "use client";
 
 import { createContext, startTransition, use, useEffect, useState, type ReactNode } from "react";
-import { registryStore, type RegistrySnapshot } from "./store.ts";
+import { registryStore, type RegistrySnapshot, type RegistryStore } from "./store.ts";
 
 export type { RegistryStatus } from "./store.ts";
 
-export type Registry = RegistrySnapshot & {
-  retry: () => void;
-};
+export type Registry = RegistrySnapshot & Pick<RegistryStore, "retry" | "isLoadFailure">;
 
 const RegistryContext = createContext<Registry | null>(null);
 
@@ -24,7 +22,11 @@ export function RegistryProvider({ children }: { children: ReactNode }) {
     return unsubscribe;
   }, []);
 
-  const value: Registry = { ...snapshot, retry: registryStore.retry };
+  const value: Registry = {
+    ...snapshot,
+    retry: registryStore.retry,
+    isLoadFailure: registryStore.isLoadFailure,
+  };
   return <RegistryContext value={value}>{children}</RegistryContext>;
 }
 

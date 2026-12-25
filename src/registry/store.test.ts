@@ -130,3 +130,24 @@ test("retry while loading drops the abandoned attempt's batches", async () => {
   expect(fetch).toHaveBeenCalledTimes(2);
   expect(store.getSnapshot().packages.map((p) => p.name)).toEqual(expectedNames);
 });
+
+test("recognises the current attempt's load failure, and nothing else", async () => {
+  let calls = 0;
+  const store = createRegistryStore({
+    fetch: async () =>
+      ++calls === 1
+        ? new Response("nope", { status: 503 })
+        : new Response(byteStream(sampleText), { status: 200 }),
+  });
+  record(store);
+  expect(store.isLoadFailure(new HttpError(503))).toBe(false);
+  const reason: unknown = await store.getSnapshot().complete.catch((e: unknown) => e);
+  expect(store.isLoadFailure(reason)).toBe(true);
+  expect(store.isLoadFailure(new HttpError(503))).toBe(false);
+  expect(store.isLoadFailure(new Error("render bug"))).toBe(false);
+
+  store.retry();
+  expect(store.isLoadFailure(reason)).toBe(false);
+  await store.getSnapshot().complete;
+  expect(store.isLoadFailure(reason)).toBe(false);
+});

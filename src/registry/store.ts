@@ -18,9 +18,14 @@ export type RegistryStore = {
   subscribe: (listener: () => void) => () => void;
   /** Abandons the current attempt and starts again from an empty list. */
   retry: () => void;
+  /**
+   * Whether `error` is what the current attempt's `complete` rejected with. A render can see that
+   * rejection (through `use`) before the "error" snapshot reaches React, so boundaries need this.
+   */
+  isLoadFailure: (error: unknown) => boolean;
 };
 
-type Attempt = PromiseWithResolvers<readonly Package[]>;
+type Attempt = PromiseWithResolvers<readonly Package[]> & { failure?: { error: unknown } };
 
 function newAttempt(): Attempt {
   const attempt = Promise.withResolvers<readonly Package[]>();
@@ -67,6 +72,7 @@ export function createRegistryStore({
       },
       (error: unknown) => {
         if (signal.aborted) return;
+        current.failure = { error };
         update({ status: "error", error });
         current.reject(error);
       },
@@ -75,6 +81,8 @@ export function createRegistryStore({
 
   return {
     getSnapshot: () => snapshot,
+    isLoadFailure: (error) =>
+      attempt.failure !== undefined && Object.is(attempt.failure.error, error),
     subscribe(listener) {
       listeners.add(listener);
       if (!controller) start(attempt);
