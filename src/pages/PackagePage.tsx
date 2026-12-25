@@ -106,7 +106,7 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
 }
 
 /** Supported OS/arch combinations as a matrix; every cell says supported or not in text too. */
-function SupportMatrix({ envs }: { envs: string[] | null }) {
+export function SupportMatrix({ envs }: { envs: string[] | null }) {
   return (
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>Supported environments</h2>
