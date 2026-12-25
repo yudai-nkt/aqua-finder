@@ -19,6 +19,10 @@
   --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --radius: 10px;
+  /* Column widths (including the gutter on each side). */
+  --content-width: 760px;
+  --shell-width: 960px;
+  --gutter: 24px;
 }
 
 body {

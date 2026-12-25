@@ -1,6 +1,6 @@
 .root {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 .toggles {
@@ -27,7 +27,8 @@
   color: var(--color-muted);
 }
 .block {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 6px 6px 6px 16px;
@@ -35,8 +36,6 @@
   background: var(--color-code-bg);
 }
 .command {
-  flex-grow: 1;
-  min-width: 0;
   font-size: 14px;
   color: var(--color-code-fg);
   overflow-wrap: anywhere;

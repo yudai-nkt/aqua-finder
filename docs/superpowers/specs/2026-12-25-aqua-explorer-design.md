@@ -237,7 +237,9 @@ chosen detail layout).
   - Colors: ground `#FAFAF9`, surface `#FFFFFF`, ink `#18181B`, secondary text
     `#52525B`, borders `#E4E4E7`, accent `#0E7490` (hover `#155E75`). Command
     blocks use `#F4F4F5` text on `#18181B`.
-  - Content column max 760px. Touch targets at least 44px.
+  - Body column max 760px. Header and footer bars run full width, with their
+    content in a wider 960px column (CSS variables `--content-width`,
+    `--shell-width`, `--gutter`). Touch targets at least 44px.
 - **The command:** always `aqua generate -i [-g] [--detail] <name>`, with the
   full subcommand name, never `g`.
   - Two toggles: "Include description and link" (`--detail`) and "Global

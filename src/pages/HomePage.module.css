@@ -1,6 +1,6 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .label {
@@ -27,8 +27,6 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
@@ -38,7 +36,8 @@
   opacity: 0.6;
 }
 .row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
   padding: 14px 16px;
@@ -47,10 +46,7 @@
   border-top: 1px solid var(--color-subtle);
 }
 .rowText {
-  flex-grow: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 2px;
 }
 .name {
@@ -64,8 +60,7 @@
   font-size: 14px;
 }
 .empty {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 4px;
   padding: 16px;
   border: 1px dashed var(--color-border-strong);
