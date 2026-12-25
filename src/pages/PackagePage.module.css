@@ -22,6 +22,28 @@
   font-weight: 600;
   color: var(--color-accent);
 }
+/* The name with the latest-version badge; the badge wraps under a long name. */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+/* Versions can be long tags (jq-1.8.2, cli-v2.3.0) and must not widen the page on a phone. */
+.versionBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink-strong);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
 .title {
   margin: 0;
   font-family: var(--font-mono);
@@ -97,14 +119,6 @@
 .cellStack {
   display: grid;
   gap: 4px;
-}
-/* Versions can be long tags (jq-1.8.2, cli-v2.3.0) and must not widen the table on a phone. */
-.version {
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.pending {
-  color: var(--color-muted);
 }
 .pill {
   display: inline-flex;
@@ -233,17 +247,21 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+  /* One line per fact: the label in a fixed column, the value beside it. */
   .factsTable tbody tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    padding: 14px 16px;
   }
   .factsTable td {
     display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: center;
     justify-items: start;
-    gap: 6px;
-    padding: 0;
+    gap: 12px;
+    padding: 10px 16px;
+  }
+  .factsTable td + td {
+    border-top: 1px solid var(--color-border);
   }
   .factsTable td::before {
     /* Safari < 17.4 drops a content declaration with alt text whole; it falls back to this one. */

@@ -2,18 +2,14 @@ import { expect, test } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { testPackage } from "../packages/testPackage.ts";
-import { Aliases, RegistryFacts, Verification } from "./PackagePage.tsx";
+import { Aliases, PackageTitle, RegistryFacts, Verification } from "./PackagePage.tsx";
 
-const facts = (
-  commands: string[],
-  latestVersion: Promise<string | null> = Promise.resolve("16.0.0"),
-) => (
+const facts = (commands: string[]) => (
   <RegistryFacts
     pkg={testPackage("BurntSushi/ripgrep", {
       repo: { owner: "BurntSushi", name: "ripgrep" },
       latestCommands: commands,
     })}
-    latestVersion={latestVersion}
   />
 );
 
@@ -21,16 +17,11 @@ test("the facts table has a Commands column with the newest version's commands a
   await page.viewport(1024, 800);
   const screen = await render(facts(["rg", "rg-helper"]));
   const headers = screen.getByRole("columnheader").elements();
-  expect(headers.map((th) => th.textContent)).toEqual([
-    "Repository",
-    "Latest version",
-    "Install type",
-    "Commands",
-  ]);
-  const items = screen.getByRole("cell").nth(3).getByRole("listitem").elements();
+  expect(headers.map((th) => th.textContent)).toEqual(["Repository", "Install type", "Commands"]);
+  const items = screen.getByRole("cell").nth(2).getByRole("listitem").elements();
   expect(items.map((li) => li.textContent)).toEqual(["rg", "rg-helper"]);
   expect(items.every((li) => li.querySelector("code"))).toBe(true);
-  // One row of four cells, side by side.
+  // One row of three cells, side by side.
   const tops = screen
     .getByRole("cell")
     .elements()
@@ -38,7 +29,7 @@ test("the facts table has a Commands column with the newest version's commands a
   expect(new Set(tops).size).toBe(1);
 });
 
-test("at 375px the facts stack, keep their labels and never scroll sideways", async () => {
+test("at 375px each fact is one line, its label beside its value, and nothing scrolls sideways", async () => {
   await page.viewport(375, 800);
   const screen = await render(
     <div style={{ padding: "0 16px" }}>
@@ -46,15 +37,23 @@ test("at 375px the facts stack, keep their labels and never scroll sideways", as
     </div>,
   );
   const cells = screen.getByRole("cell").elements();
-  expect(cells).toHaveLength(4);
+  expect(cells).toHaveLength(3);
   const lefts = cells.map((td) => Math.round(td.getBoundingClientRect().left));
   expect(new Set(lefts).size).toBe(1);
+  // Label and value share a row: two grid tracks, and the value starts right of the label.
+  for (const td of cells) {
+    expect(getComputedStyle(td).gridTemplateColumns.split(" ")).toHaveLength(2);
+    const value = td.firstElementChild!.getBoundingClientRect();
+    expect(value.left - td.getBoundingClientRect().left).toBeGreaterThan(80);
+  }
+  // A one-line fact (Install type) stays about one pill high.
+  expect(cells[1]!.getBoundingClientRect().height).toBeLessThan(56);
   const table = screen.getByRole("table").element();
   const box = table.parentElement!;
   expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
   // The column headers stay in the accessibility tree.
-  expect(screen.getByRole("columnheader").elements()).toHaveLength(4);
+  expect(screen.getByRole("columnheader").elements()).toHaveLength(3);
 });
 
 test("the facts table states its roles explicitly, so WebKit keeps them when display changes", async () => {
@@ -65,35 +64,44 @@ test("the facts table states its roles explicitly, so WebKit keeps them when dis
     [...table.querySelectorAll(selector)].map((el) => el.getAttribute("role"));
   expect(roles("thead, tbody")).toEqual(["rowgroup", "rowgroup"]);
   expect(roles("tr")).toEqual(["row", "row"]);
-  expect(roles("th")).toEqual(["columnheader", "columnheader", "columnheader", "columnheader"]);
-  expect(roles("td")).toEqual(["cell", "cell", "cell", "cell"]);
+  expect(roles("th")).toEqual(["columnheader", "columnheader", "columnheader"]);
+  expect(roles("td")).toEqual(["cell", "cell", "cell"]);
 });
 
-test("the Latest version cell shows the version from pkg.yaml as code", async () => {
-  const screen = await render(facts(["rg"], Promise.resolve("16.0.0")));
-  const cell = screen.getByRole("cell").nth(1);
-  await expect.element(cell).toHaveTextContent("16.0.0");
-  expect(cell.getByText("16.0.0", { exact: true }).element().tagName).toBe("CODE");
+const title = (latestVersion: Promise<string | null>) => (
+  <PackageTitle name="BurntSushi/ripgrep" latestVersion={latestVersion} />
+);
+
+test("the latest version sits beside the name as a badge, read as 'Latest version'", async () => {
+  await page.viewport(1024, 800);
+  const screen = await render(title(Promise.resolve("16.0.0")));
+  const heading = screen.getByRole("heading", { level: 1 });
+  const version = screen.getByText("16.0.0", { exact: true });
+  await expect.element(version).toBeVisible();
+  expect(heading.element().textContent).toBe("BurntSushi/ripgrep");
+  expect(version.element().tagName).toBe("CODE");
+  await expect.element(version.element().parentElement!).toHaveTextContent("Latest version 16.0.0");
+  // Outside the heading, on the same line at desktop width.
+  expect(heading.element().contains(version.element())).toBe(false);
+  const mid = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.top + r.height / 2;
+  };
+  expect(Math.abs(mid(version.element()) - mid(heading.element()))).toBeLessThan(8);
 });
 
-test("the Latest version cell shows a dash when pkg.yaml gives no version", async () => {
-  const screen = await render(facts(["rg"], Promise.resolve(null)));
-  const cell = screen.getByRole("cell").nth(1);
-  // Seen as a dash; heard as "Unknown" (the accessible name itself is checked in e2e: this
-  // environment folds the stacked layout's ::before label into it).
-  await expect.element(cell.getByText("Unknown", { exact: true })).toBeInTheDocument();
-  expect(cell.getByText("—", { exact: true }).element().getAttribute("aria-hidden")).toBe("true");
+test("without a version from pkg.yaml there is no badge", async () => {
+  const screen = await render(title(Promise.resolve(null)));
+  await expect.element(screen.getByRole("heading", { level: 1 })).toBeVisible();
+  // Let the resolved promise render.
+  await new Promise((r) => setTimeout(r, 50));
+  expect(screen.container.textContent).toBe("BurntSushi/ripgrep");
 });
 
-test("while pkg.yaml loads, only the Latest version cell waits", async () => {
-  const screen = await render(facts(["rg"], new Promise<string | null>(() => {})));
-  const cell = screen.getByRole("cell").nth(1);
-  await expect.element(cell.getByText("Checking", { exact: true })).toBeInTheDocument();
-  expect(cell.element().querySelector("[aria-busy='true']")).not.toBeNull();
-  // Distinct from the page-level "Loading…" that tests use to tell the page is still loading.
-  expect(cell.element().textContent).not.toContain("Loading…");
-  await expect.element(screen.getByRole("link", { name: "BurntSushi/ripgrep" })).toBeVisible();
-  await expect.element(screen.getByText("rg", { exact: true })).toBeVisible();
+test("while pkg.yaml loads, the name shows alone and nothing stands in for the badge", async () => {
+  const screen = await render(title(new Promise<string | null>(() => {})));
+  await expect.element(screen.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(screen.container.textContent).toBe("BurntSushi/ripgrep");
 });
 
 test("Aliases reads 'Also known as' with each alias, and renders nothing without any", async () => {

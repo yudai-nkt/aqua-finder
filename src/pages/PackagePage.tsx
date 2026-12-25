@@ -111,7 +111,7 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
     <article className={styles.page}>
       <div className={styles.heading}>
         {fromRandom && <span className={styles.eyebrow}>Random pick</span>}
-        <h1 className={styles.title}>{pkg.name}</h1>
+        <PackageTitle name={pkg.name} latestVersion={latestVersions.get(pkg.name)} />
         {pkg.description && <p className={styles.description}>{pkg.description}</p>}
         <Aliases aliases={pkg.aliases} />
         {fromRandom && (
@@ -122,7 +122,7 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
         )}
       </div>
       <div className={styles.facts}>
-        <RegistryFacts pkg={pkg} latestVersion={latestVersions.get(pkg.name)} />
+        <RegistryFacts pkg={pkg} />
         <a href={registryFileUrl(pkg.name)} className={styles.definition}>
           <Icon name="fileCode" size={15} />
           <span>
@@ -254,17 +254,7 @@ export function SupportMatrix({ envs }: { envs: string[] | null }) {
   );
 }
 
-/**
- * `latestVersion` is the version from the package's pkg.yaml (see `parseLatestVersion`). Only its
- * cell suspends on it, so the rest of the page never waits for that request.
- */
-export function RegistryFacts({
-  pkg,
-  latestVersion,
-}: {
-  pkg: Package;
-  latestVersion: Promise<string | null>;
-}) {
+export function RegistryFacts({ pkg }: { pkg: Package }) {
   const install = installTypeInfo(pkg.type);
   return (
     <div className={styles.tableBox}>
@@ -275,9 +265,6 @@ export function RegistryFacts({
           <tr role="row">
             <th scope="col" role="columnheader">
               Repository
-            </th>
-            <th scope="col" role="columnheader">
-              Latest version
             </th>
             <th scope="col" role="columnheader">
               Install type
@@ -304,19 +291,6 @@ export function RegistryFacts({
                 {pkg.link && <a href={pkg.link}>{linkText(pkg.link)}</a>}
               </div>
             </td>
-            <td data-label="Latest version" role="cell">
-              {/* Not "Loading…": that is the page-level fallback, which tests look for. */}
-              <Suspense
-                fallback={
-                  <span className={styles.pending} aria-busy="true">
-                    <span aria-hidden="true">…</span>
-                    <span className={styles.srOnly}>Checking</span>
-                  </span>
-                }
-              >
-                <LatestVersion version={latestVersion} />
-              </Suspense>
-            </td>
             <td data-label="Install type" role="cell">
               <span className={styles.pill}>
                 <Icon name={install.icon} size={16} />
@@ -341,13 +315,36 @@ export function RegistryFacts({
   );
 }
 
-function LatestVersion({ version }: { version: Promise<string | null> }) {
-  const latest = use(version);
-  if (latest) return <code className={styles.version}>{latest}</code>;
+/**
+ * The name, with the latest version from the package's pkg.yaml (see `parseLatestVersion`) beside
+ * it. Only the badge waits for that request, and shows nothing until it answers or when it has no
+ * version: a placeholder there would shift the heading.
+ */
+export function PackageTitle({
+  name,
+  latestVersion,
+}: {
+  name: string;
+  latestVersion: Promise<string | null>;
+}) {
   return (
-    <span>
-      <span aria-hidden="true">—</span>
-      <span className={styles.srOnly}>Unknown</span>
+    <div className={styles.titleRow}>
+      <h1 className={styles.title}>{name}</h1>
+      <Suspense fallback={null}>
+        <LatestVersionBadge version={latestVersion} />
+      </Suspense>
+    </div>
+  );
+}
+
+function LatestVersionBadge({ version }: { version: Promise<string | null> }) {
+  const latest = use(version);
+  if (!latest) return null;
+  return (
+    <span className={styles.versionBadge}>
+      <Icon name="versions" size={16} />
+      <span className={styles.srOnly}>Latest version </span>
+      <code>{latest}</code>
     </span>
   );
 }

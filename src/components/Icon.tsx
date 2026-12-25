@@ -13,6 +13,7 @@ import {
   IconShieldLock,
   IconTag,
   IconTerminal,
+  IconVersions,
   IconX,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
@@ -34,6 +35,7 @@ const ICONS = {
   shieldLock: IconShieldLock,
   shieldCheck: IconShieldCheck,
   shieldOff: IconShieldOff,
+  versions: IconVersions,
 } satisfies Record<string, TablerIcon>;
 
 export type IconName = keyof typeof ICONS;
