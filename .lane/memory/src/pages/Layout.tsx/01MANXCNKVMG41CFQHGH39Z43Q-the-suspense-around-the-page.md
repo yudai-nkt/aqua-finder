@@ -4,8 +4,9 @@ anchor: function Layout
 created: 2026-12-25T06:14:40Z
 norm: '1'
 sig: 99da35c58bb3a493
-body_hash: ba57ddc8c1d4d78a
-raw_hash: 9d8e05ffddd28715
+body_hash: 77075807da0e8c67
+raw_hash: e32d933f197fa073
+vouched: 2026-12-25T08:11:41Z
 lines: 16-70
 ---
 

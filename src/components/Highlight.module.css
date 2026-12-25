@@ -1,0 +1,7 @@
+/* A matched run: bold, in the accent color, on a light cyan tint so it reads at a glance. */
+.mark {
+  border-radius: 2px;
+  background: var(--color-highlight);
+  color: var(--color-accent);
+  font-weight: 700;
+}
