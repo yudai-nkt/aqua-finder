@@ -250,7 +250,7 @@ chosen detail layout).
   for <name>". After copying, it shows "Copied" briefly. "Copy command" was
   rejected because it reads as copying the CLI's own command.
 - **Detail page, layout B:** a table with a header row (Repository, Install
-  type, Supported environments) and one value row. It has horizontal rules
+  type) and one value row. It has horizontal rules
   only (no vertical rules) and sits in a rounded, bordered box that scrolls
   horizontally on narrow screens.
   - Repository: a GitHub icon and `owner/name`, linking to the repo. The
@@ -269,13 +269,17 @@ chosen detail layout).
 
     These seven are every type in the registry today (verified). Unknown
     types fall back to the type text.
-  - Supported environments: only supported OSes are shown, as icons (macOS,
-    Linux, Windows) with accessible names.
+  - Below the table: a link to the package's definition file,
+    `pkgs/<name>/registry.yaml` on GitHub.
+  - Supported environments: a section of its own below that, holding a
+    matrix with columns macOS / Linux / Windows and rows amd64 / arm64. Each
+    cell shows a check or a cross, plus hidden text ("supported" / "not
+    supported") for screen readers. No OS logos.
     - `supported_envs` entries are an OS (`darwin`), an arch (`amd64`,
       meaning every OS on that arch), or an `os/arch` pair.
-    - When an OS is limited to some arches, its arches follow it, e.g.
-      "Windows (amd64)".
     - `null` means all three OSes on both amd64 and arm64.
+- **Icons:** Tabler Icons (`@tabler/icons-react`, MIT). Random uses `dice-5`;
+  GitHub uses `brand-github`.
 - **Random arrival:** a "Random pick" eyebrow above the name, and a primary
   "Pull again" button beside the title.
 - **States:** the empty-result messages, the load error box with Retry, and

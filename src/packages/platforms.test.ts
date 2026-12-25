@@ -41,3 +41,13 @@ test("order is always darwin, linux, windows", () => {
     "linux",
   ]);
 });
+
+test("isSupported answers per OS/arch cell, including unsupported ones", async () => {
+  const { isSupported } = await import("./platforms.ts");
+  const envs = ["darwin", "linux", "amd64"];
+  expect(isSupported(envs, "windows", "amd64")).toBe(true);
+  expect(isSupported(envs, "windows", "arm64")).toBe(false);
+  expect(isSupported(envs, "darwin", "arm64")).toBe(true);
+  expect(isSupported(null, "windows", "arm64")).toBe(true);
+  expect(isSupported(["linux/amd64"], "linux", "arm64")).toBe(false);
+});

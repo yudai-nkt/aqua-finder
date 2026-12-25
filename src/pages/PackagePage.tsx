@@ -3,10 +3,10 @@
 import type { RouteComponentProps } from "@funstack/router";
 import { Suspense, use } from "react";
 import { GenerateCommand } from "../components/GenerateCommand.tsx";
-import { Icon, type IconName } from "../components/Icon.tsx";
+import { Icon } from "../components/Icon.tsx";
 import { installTypeInfo } from "../packages/installType.ts";
 import { decodePackageName } from "../packages/packageName.ts";
-import { supportedPlatforms, type Os } from "../packages/platforms.ts";
+import { ALL_ARCHES, ALL_OSES, isSupported, type Os } from "../packages/platforms.ts";
 import { resolvePackage } from "../packages/resolve.ts";
 import { registryFileUrl } from "../registry/config.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
@@ -16,11 +16,7 @@ import styles from "./PackagePage.module.css";
 /** Set by the /random route when it navigates here. */
 export type PackageRouteState = { arrivedVia?: "random" };
 
-const OS_INFO: Record<Os, { label: string; icon: IconName }> = {
-  darwin: { label: "macOS", icon: "apple" },
-  linux: { label: "Linux", icon: "linux" },
-  windows: { label: "Windows", icon: "windows" },
-};
+const OS_LABEL: Record<Os, string> = { darwin: "macOS", linux: "Linux", windows: "Windows" };
 
 function linkText(link: string): string {
   try {
@@ -97,6 +93,7 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
           </span>
         </a>
       </div>
+      <SupportMatrix envs={pkg.supportedEnvs} />
       {/* A future GitHub-derived section goes here, in its own Suspense boundary (spec §7.4). */}
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Add it to your project</h2>
@@ -106,10 +103,55 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
   );
 }
 
+/** Supported OS/arch combinations as a matrix; every cell says supported or not in text too. */
+function SupportMatrix({ envs }: { envs: string[] | null }) {
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.sectionTitle}>Supported environments</h2>
+      <div className={styles.tableBox}>
+        <table className={`${styles.table} ${styles.matrix}`}>
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className={styles.srOnly}>Architecture</span>
+              </th>
+              {ALL_OSES.map((os) => (
+                <th key={os} scope="col">
+                  {OS_LABEL[os]}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ALL_ARCHES.map((arch) => (
+              <tr key={arch}>
+                <th scope="row">
+                  <code>{arch}</code>
+                </th>
+                {ALL_OSES.map((os) =>
+                  isSupported(envs, os, arch) ? (
+                    <td key={os} className={styles.yes}>
+                      <Icon name="check" />
+                      <span className={styles.srOnly}>supported</span>
+                    </td>
+                  ) : (
+                    <td key={os} className={styles.no}>
+                      <Icon name="cross" />
+                      <span className={styles.srOnly}>not supported</span>
+                    </td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 function RegistryFacts({ pkg }: { pkg: Package }) {
   const install = installTypeInfo(pkg.type);
-  const platforms = supportedPlatforms(pkg.supportedEnvs);
-  const allBothArches = platforms.every((p) => p.arches.length === 2);
   return (
     <div className={styles.tableBox}>
       <table className={styles.table}>
@@ -117,7 +159,6 @@ function RegistryFacts({ pkg }: { pkg: Package }) {
           <tr>
             <th scope="col">Repository</th>
             <th scope="col">Install type</th>
-            <th scope="col">Supported environments</th>
           </tr>
         </thead>
         <tbody>
@@ -141,23 +182,6 @@ function RegistryFacts({ pkg }: { pkg: Package }) {
               <span className={styles.pill}>
                 <Icon name={install.icon} size={16} />
                 {install.label}
-              </span>
-            </td>
-            <td>
-              <span className={styles.platforms}>
-                {platforms.map(({ os, arches }) => {
-                  const limited = arches.length < 2;
-                  const label = limited
-                    ? `${OS_INFO[os].label} (${arches.join(", ")})`
-                    : OS_INFO[os].label;
-                  return (
-                    <span key={os} className={styles.platform} title={label}>
-                      <Icon name={OS_INFO[os].icon} size={20} label={label} />
-                      {limited && <span className={styles.arches}>{arches.join(", ")}</span>}
-                    </span>
-                  );
-                })}
-                {allBothArches && <span className={styles.arches}>amd64 · arm64</span>}
               </span>
             </td>
           </tr>

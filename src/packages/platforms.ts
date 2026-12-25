@@ -27,3 +27,11 @@ export function supportedPlatforms(envs: string[] | null): { os: Os; arches: Arc
     arches: ARCHES.filter((arch) => supported.has(`${os}/${arch}`)),
   })).filter((p) => p.arches.length > 0);
 }
+
+export const ALL_OSES = OSES;
+export const ALL_ARCHES = ARCHES;
+
+/** Whether `supported_envs` covers one OS/arch combination. */
+export function isSupported(envs: string[] | null, os: Os, arch: Arch): boolean {
+  return supportedPlatforms(envs).some((p) => p.os === os && p.arches.includes(arch));
+}

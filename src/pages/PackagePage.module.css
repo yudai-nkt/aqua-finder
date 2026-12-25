@@ -98,23 +98,6 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.platforms {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  color: var(--color-accent-hover);
-}
-.platform {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.arches {
-  font-size: 13px;
-  color: var(--color-muted);
-  white-space: nowrap;
-}
 .section {
   display: flex;
   flex-direction: column;
@@ -150,4 +133,39 @@
   min-height: 32px;
   font-size: 13px;
   overflow-wrap: anywhere;
+}
+.matrix th,
+.matrix td {
+  text-align: center;
+}
+.matrix thead th:first-child,
+.matrix tbody th {
+  text-align: left;
+}
+.matrix tbody th {
+  font-weight: 500;
+  font-size: 13px;
+  background: none;
+  border-bottom: none;
+  color: var(--color-ink);
+}
+.matrix tbody tr + tr > * {
+  border-top: 1px solid var(--color-subtle);
+}
+.matrix td {
+  padding: 10px 16px;
+}
+.yes {
+  color: var(--color-accent);
+}
+.no {
+  color: #a1a1aa;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
