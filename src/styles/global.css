@@ -1,0 +1,47 @@
+:root {
+  --color-ground: #fafaf9;
+  --color-surface: #ffffff;
+  --color-ink: #18181b;
+  --color-ink-strong: #3f3f46;
+  --color-muted: #52525b;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d4d4d8;
+  --color-subtle: #f4f4f5;
+  --color-accent: #0e7490;
+  --color-accent-hover: #155e75;
+  --color-accent-soft: #ecfeff;
+  --color-code-bg: #18181b;
+  --color-code-fg: #f4f4f5;
+  --color-danger: #991b1b;
+  --color-danger-text: #7f1d1d;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --radius: 10px;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--color-accent);
+}
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+code,
+.mono {
+  font-family: var(--font-mono);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

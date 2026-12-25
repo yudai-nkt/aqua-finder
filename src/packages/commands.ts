@@ -1,10 +1,17 @@
-export function aquaGenerateCommand(name: string): string {
-  return `aqua g -i ${name}`;
-}
+export type GenerateFlags = { global: boolean; detail: boolean };
 
-/** The aqua.yaml `packages` line. The version is omitted because it is unknown without GitHub API. */
-export function aquaYamlLine(name: string): string {
-  return `- name: ${name}`;
+export const DEFAULT_GENERATE_FLAGS: GenerateFlags = { global: false, detail: false };
+
+/** `aqua generate -i [-g] [--detail] <name>` */
+export function aquaGenerateCommand(
+  name: string,
+  flags: GenerateFlags = DEFAULT_GENERATE_FLAGS,
+): string {
+  const parts = ["aqua", "generate", "-i"];
+  if (flags.global) parts.push("-g");
+  if (flags.detail) parts.push("--detail");
+  parts.push(name);
+  return parts.join(" ");
 }
 
 export function packageUrl(name: string): string {

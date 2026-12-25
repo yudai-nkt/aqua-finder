@@ -1,12 +1,20 @@
 import { expect, test } from "vitest";
-import { aquaGenerateCommand, aquaYamlLine, packageUrl } from "./commands.ts";
+import { aquaGenerateCommand, packageUrl } from "./commands.ts";
 
-test("aquaGenerateCommand", () => {
-  expect(aquaGenerateCommand("BurntSushi/ripgrep")).toBe("aqua g -i BurntSushi/ripgrep");
+test("aquaGenerateCommand defaults to -i only", () => {
+  expect(aquaGenerateCommand("BurntSushi/ripgrep")).toBe("aqua generate -i BurntSushi/ripgrep");
 });
 
-test("aquaYamlLine omits the unknown version", () => {
-  expect(aquaYamlLine("BurntSushi/ripgrep")).toBe("- name: BurntSushi/ripgrep");
+test("aquaGenerateCommand orders flags -i, -g, --detail", () => {
+  expect(aquaGenerateCommand("x/y", { global: true, detail: true })).toBe(
+    "aqua generate -i -g --detail x/y",
+  );
+  expect(aquaGenerateCommand("x/y", { global: false, detail: true })).toBe(
+    "aqua generate -i --detail x/y",
+  );
+  expect(aquaGenerateCommand("x/y", { global: true, detail: false })).toBe(
+    "aqua generate -i -g x/y",
+  );
 });
 
 test("packageUrl encodes each segment but keeps slashes", () => {
