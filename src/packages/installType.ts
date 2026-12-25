@@ -2,7 +2,7 @@ import type { IconName } from "../components/Icon.tsx";
 
 const INSTALL_TYPES: Record<string, { label: string; icon: IconName }> = {
   github_release: { label: "GitHub Release", icon: "tag" },
-  github_content: { label: "File in a GitHub repo", icon: "fileCode" },
+  github_content: { label: "Checked into a repo", icon: "fileCode" },
   github_archive: { label: "GitHub archive", icon: "archive" },
   http: { label: "HTTP download", icon: "download" },
   go_install: { label: "go install", icon: "terminal" },

@@ -134,3 +134,20 @@
   border-radius: var(--radius);
   background: var(--color-surface);
 }
+.facts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.facts > :first-child {
+  align-self: stretch;
+}
+.definition {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

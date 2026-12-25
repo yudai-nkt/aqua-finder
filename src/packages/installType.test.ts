@@ -3,7 +3,7 @@ import { installTypeInfo } from "./installType.ts";
 
 test.each([
   ["github_release", "GitHub Release"],
-  ["github_content", "File in a GitHub repo"],
+  ["github_content", "Checked into a repo"],
   ["github_archive", "GitHub archive"],
   ["http", "HTTP download"],
   ["go_install", "go install"],

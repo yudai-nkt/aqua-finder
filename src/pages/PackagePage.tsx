@@ -8,6 +8,7 @@ import { installTypeInfo } from "../packages/installType.ts";
 import { decodePackageName } from "../packages/packageName.ts";
 import { supportedPlatforms, type Os } from "../packages/platforms.ts";
 import { resolvePackage } from "../packages/resolve.ts";
+import { registryFileUrl } from "../registry/config.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import type { Package } from "../registry/types.ts";
 import styles from "./PackagePage.module.css";
@@ -87,7 +88,15 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
           </a>
         )}
       </div>
-      <RegistryFacts pkg={pkg} />
+      <div className={styles.facts}>
+        <RegistryFacts pkg={pkg} />
+        <a href={registryFileUrl(pkg.name)} className={styles.definition}>
+          <Icon name="fileCode" size={15} />
+          <span>
+            Registry definition: <code>pkgs/{pkg.name}/registry.yaml</code>
+          </span>
+        </a>
+      </div>
       {/* A future GitHub-derived section goes here, in its own Suspense boundary (spec §7.4). */}
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Add it to your project</h2>
