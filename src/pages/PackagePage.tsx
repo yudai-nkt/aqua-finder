@@ -72,11 +72,9 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
   return (
     <article className={styles.page}>
       <div className={styles.heading}>
-        <div className={styles.titleBlock}>
-          {fromRandom && <span className={styles.eyebrow}>Random pick</span>}
-          <h1 className={styles.title}>{pkg.name}</h1>
-          {pkg.description && <p className={styles.description}>{pkg.description}</p>}
-        </div>
+        {fromRandom && <span className={styles.eyebrow}>Random pick</span>}
+        <h1 className={styles.title}>{pkg.name}</h1>
+        {pkg.description && <p className={styles.description}>{pkg.description}</p>}
         {fromRandom && (
           <a href="/random" className={styles.pullAgain}>
             <Icon name="dice" />

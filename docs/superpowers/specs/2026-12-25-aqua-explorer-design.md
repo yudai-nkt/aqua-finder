@@ -283,7 +283,9 @@ chosen detail layout).
 - **Icons:** Tabler Icons (`@tabler/icons-react`, MIT). Random uses `dice-5`;
   GitHub uses `brand-github`.
 - **Random arrival:** a "Random pick" eyebrow above the name, and a primary
-  "Pull again" button beside the title.
+  "Pull again" button beside the eyebrow and name only; the description
+  below spans the full width. Chosen for desktop users; on a phone the name
+  wraps beside the button.
 - **States:** the empty-result messages, the load error box with Retry, and
   the footer (registry ref, plus the package count or "Loading… N packages")
   follow the mockups.

@@ -4,17 +4,18 @@
   gap: 28px;
 }
 .heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-.titleBlock {
-  flex: 1 1 360px;
-  min-width: 0;
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 8px;
+}
+/* Arrived via Random: "Pull again" sits beside the label and name only, so the
+   description below still gets the full width. */
+.heading:has(.pullAgain) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.heading:has(.pullAgain) .description {
+  grid-column: 1 / -1;
 }
 .eyebrow {
   font-size: 13px;
@@ -36,6 +37,9 @@
   white-space: pre-line;
 }
 .pullAgain {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   gap: 8px;
