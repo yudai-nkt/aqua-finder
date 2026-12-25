@@ -172,7 +172,7 @@ substituting it.
   benchmarked missed obvious hits (`terraform` → `hashicorp/terraform`,
   `gh` → `cli/cli`).
 - Each result shows the package name, description, and a copy button for the
-  `aqua g -i <name>` command. Clicking a result opens its detail page.
+  `aqua generate` command (§6.5). Clicking a result opens its detail page.
 - The number of rendered results is capped (a UI choice that also keeps
   renders cheap; see §7.2). Later: a way to see more results (for example,
   "show more" or pagination) may be added.
@@ -199,9 +199,8 @@ substituting it.
     latest version is unknown without GitHub API. Later: may become
     version-aware.
   - aliases, if any
-  - copy targets: `aqua g -i <name>` and the `aqua.yaml` line
-    (`- name: <name>@<version>`; since the version is unknown, the builder
-    decides whether to show a placeholder or omit the version)
+  - the `aqua generate` command with its flag toggles and a copy button
+    (§6.5). No `aqua.yaml` snippet.
 - No network request beyond the shared registry stream.
 - If the registry is still loading and the package has not arrived yet,
   show a loading state (Suspense). Show "not found" only after the load
@@ -224,6 +223,64 @@ substituting it.
 - Waits for the registry to load fully before picking, so the choice is not
   biased toward early entries (which are alphabetical). While waiting, it
   shows a loading state.
+
+### 6.5 UI decisions (from mockup review, 2026-12-25)
+
+Mockups: https://claude.ai/artifact/UwU6KJJRQCmFxqzLfbCjf2 (layout B is the
+chosen detail layout).
+
+- **Fonts:** Geist (UI text) and Geist Mono (package names, logo, commands,
+  registry ref), self-hosted via `@fontsource-variable/geist` and
+  `@fontsource-variable/geist-mono`. No Google Fonts requests. Counts use
+  `font-variant-numeric: tabular-nums`.
+- **Look:** a light, quiet developer-tool style.
+  - Colors: ground `#FAFAF9`, surface `#FFFFFF`, ink `#18181B`, secondary text
+    `#52525B`, borders `#E4E4E7`, accent `#0E7490` (hover `#155E75`). Command
+    blocks use `#F4F4F5` text on `#18181B`.
+  - Content column max 760px. Touch targets at least 44px.
+- **The command:** always `aqua generate -i [-g] [--detail] <name>`, with the
+  full subcommand name, never `g`.
+  - Two toggles: "Include description and link" (`--detail`) and "Global
+    configuration" (`-g`).
+  - Their state persists in `localStorage` and applies to every copy button
+    (search rows and detail).
+  - Flag order: `-i`, then `-g`, then `--detail`.
+- **Search result copy button:** a clipboard icon plus the monospace text
+  `aqua generate`. Its `aria-label` is the full "Copy aqua generate command
+  for <name>". After copying, it shows "Copied" briefly. "Copy command" was
+  rejected because it reads as copying the CLI's own command.
+- **Detail page, layout B:** a table with a header row (Repository, Install
+  type, Supported environments) and one value row. It has horizontal rules
+  only (no vertical rules) and sits in a rounded, bordered box that scrolls
+  horizontally on narrow screens.
+  - Repository: a GitHub icon and `owner/name`, linking to the repo. The
+    `link` field is shown too when present.
+  - Install type: an icon and a friendly label only, never the raw value.
+
+    | `type` | Label |
+    |---|---|
+    | `github_release` | GitHub Release |
+    | `github_content` | File in a GitHub repo |
+    | `github_archive` | GitHub archive |
+    | `http` | HTTP download |
+    | `go_install` | go install |
+    | `go_build` | Go build |
+    | `cargo` | cargo install |
+
+    These seven are every type in the registry today (verified). Unknown
+    types fall back to the type text.
+  - Supported environments: only supported OSes are shown, as icons (macOS,
+    Linux, Windows) with accessible names.
+    - `supported_envs` entries are an OS (`darwin`), an arch (`amd64`,
+      meaning every OS on that arch), or an `os/arch` pair.
+    - When an OS is limited to some arches, its arches follow it, e.g.
+      "Windows (amd64)".
+    - `null` means all three OSes on both amd64 and arm64.
+- **Random arrival:** a "Random pick" eyebrow above the name, and a primary
+  "Pull again" button beside the title.
+- **States:** the empty-result messages, the load error box with Retry, and
+  the footer (registry ref, plus the package count or "Loading… N packages")
+  follow the mockups.
 
 ## 7. Data loading and rendering
 
