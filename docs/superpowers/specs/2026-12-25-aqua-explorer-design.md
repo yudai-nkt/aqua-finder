@@ -92,7 +92,10 @@ debouncing, throttling, or batching parameters.
   ```
 
   Every package entry starts with a line matching `^  - ` (2,444 entries).
-  Entry keys are at 4-space indent.
+  Entry keys are at 4-space indent. The first key is not always `type`
+  (some entries start with `  - aliases:` or `  - name:`). A few comment
+  lines at 2-space indent (`  # TODO: ...`) sit between entries, and some
+  descriptions are block scalars (`description: |-`).
 - Relevant fields per entry:
   - `type` (`github_release`, `http`, `go_install`, `cargo`,
     `github_content`, `go_build`, ...)
@@ -102,6 +105,8 @@ debouncing, throttling, or batching parameters.
   - `aliases` (list of `{ name }`), `search_words` (list of strings)
   - `supported_envs` (absent means all environments)
   - `link` (docs URL, a few entries)
+  - `files` (list of `{ name, ... }`: the command names the package
+    installs; when absent, the command is `repo_name`)
   - `version_overrides` (per-version overrides that may change `type`,
     `supported_envs`, etc.)
 - **Package name** (what users write in `aqua.yaml`): `name` if present,
@@ -158,8 +163,14 @@ substituting it.
 
 - Search box focused on load and usable immediately, even before any data
   has arrived.
-- Fuzzy matching over package name, `aliases[].name`, `search_words`, and
-  `description` (name matches should rank above description matches).
+- Fuzzy matching over package name, command names (`files[].name`, else
+  `repo_name`), `aliases[].name`, `search_words`, and `description`. Name,
+  command and alias matches rank above description matches.
+- **Exact tier first:** packages for which the query equals (case-insensitive)
+  the last segment of the name, the last segment of an alias, or a command
+  name come before all fuzzy results. Without this tier, every library
+  benchmarked missed obvious hits (`terraform` → `hashicorp/terraform`,
+  `gh` → `cli/cli`).
 - Each result shows the package name, description, and a copy button for the
   `aqua g -i <name>` command. Clicking a result opens its detail page.
 - The number of rendered results is capped (a UI choice that also keeps
@@ -223,12 +234,12 @@ substituting it.
 3. Accumulate lines into the current entry. A line matching `^  - ` starts
    a new entry and closes the previous one. Lines before the first entry
    (`---`, comments, `packages:`) are skipped.
-4. Parse each closed entry independently with a standard (non-streaming)
-   YAML parser: de-indent the entry text into a single mapping first. The
-   library choice is the builder's; `yaml` is a reasonable default. A
-   streaming YAML parser is **not** needed.
+4. Parse each closed entry independently with **`js-yaml`** (non-streaming).
+   Parse the entry text as-is, as a one-element sequence, and take `[0]`.
+   Do not de-indent: the 2-space comment lines break that. A streaming YAML
+   parser is **not** needed.
 5. Normalize into an app-level `Package` type containing only what the UI
-   needs (name, description, repo, type, aliases, search words,
+   needs (name, description, repo, type, aliases, search words, commands,
    supported envs, link).
 6. At stream end, flush the last entry and mark the load as complete.
 
@@ -267,9 +278,9 @@ call).
 
 - Runs on the main thread during render, over the current snapshot of
   `packages`, driven by `useDeferredValue(query)`.
-- The fuzzy matching library (for example `fuzzysort` or `@leeoniya/ufuzzy`)
-  or a hand-rolled matcher is the builder's call, judged by ranking quality
-  on package names and per-keystroke cost at ~2.4k items.
+- Fuzzy library: **`@leeoniya/ufuzzy`** with single-error typo tolerance
+  (`intraMode: 1`). It is a pure function over an array (no mutable index),
+  so it fits `useDeferredValue` over the current `packages` snapshot.
 
 ### 7.4 Room for later GitHub metadata
 
@@ -304,10 +315,36 @@ rest.
   possible. The pick is made at deploy time and only affects the host's
   rewrite config.
 
-## 10. Left to the builder
+## 10. Library selection (benchmarked 2026-12-25)
+
+Node 26 on the real `registry.yaml` (2,444 entries). Sizes are esbuild
+minified + gzip -9.
+
+| YAML | gzip | parse all entries | per entry median / p99 |
+|---|---|---|---|
+| `yaml` | 31.6 KB | 476 ms | 131 µs / 945 µs |
+| **`js-yaml`** (chosen) | 14.5 KB | 51 ms | 14 µs / 100 µs |
+
+Both parsed every entry identically to a whole-file parse. `yaml` excels at
+comment-preserving round-trips, which this app does not need.
+
+Fuzzy search (typo-tolerant only):
+
+| Library | gzip | index build | query | typo cases hit (of 5) | Notes |
+|---|---|---|---|---|---|
+| `fuse.js` | 9.7 KB | 3 ms | 9–14 ms | 4 | too slow per keystroke |
+| **`@leeoniya/ufuzzy`** (chosen) | 4.4 KB | none | 0.1–0.3 ms | 3 | pure function, no index |
+| `minisearch` | 6.3 KB | 13 ms | 0.01–0.13 ms | 4 | mutable index outside React |
+| `@orama/orama` | 22.3 KB | 22 ms | 0.1–0.2 ms | 2 | worst ranking |
+
+The typo cases were `ripgerp`, `kubctl`, `terrafrom`, `golangci-lnt` and
+`shelchek`. `ufuzzy` was chosen for its declarative fit and size. Its weaker
+typo tolerance is accepted because the exact tier (§6.2) covers the primary
+use case.
+
+## 11. Left to the builder
 
 - Visual design and styling (`@funstack/ui` is headless; CSS Modules).
-- YAML library and fuzzy-search library.
 - State holder design (§7.2) and exact component structure.
 - Result cap value (a UI decision).
 - Whether to mirror the search query in the URL (recommended).
