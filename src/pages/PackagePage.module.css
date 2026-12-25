@@ -36,6 +36,16 @@
   color: var(--color-ink-strong);
   white-space: pre-line;
 }
+.aliases {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+.aliases code {
+  color: var(--color-ink-strong);
+}
 .pullAgain {
   grid-column: 2;
   grid-row: 1 / span 2;
@@ -110,6 +120,44 @@
   font-size: 15px;
   font-weight: 600;
 }
+/* A wrapping row of chips or pills. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.command {
+  padding: 3px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+/* Verification badges: a border on both states keeps their sizes equal. */
+.pillLink {
+  border: 1px solid transparent;
+  text-decoration: none;
+}
+.pillLink:hover {
+  background: var(--color-highlight);
+  color: var(--color-accent-hover);
+}
+/* Not configured: neutral and muted (#52525b on #f4f4f5 is 7.0:1; configured is 7.0:1 too). */
+.pillOff {
+  border-color: var(--color-border);
+  background: var(--color-subtle);
+  color: var(--color-muted);
+  font-weight: 500;
+}
+.pillOff:hover {
+  background: var(--color-border);
+  color: var(--color-ink);
+}
 .facts {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -161,4 +209,40 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+/* Phones: the facts row stacks, each cell under its own label. The header row stays in the
+   accessibility tree (visually hidden); the labels are hidden from it (alt text ""). */
+@media (max-width: 559px) {
+  .factsTable,
+  .factsTable tbody {
+    display: block;
+  }
+  .factsTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .factsTable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 16px;
+  }
+  .factsTable td {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    padding: 0;
+  }
+  .factsTable td::before {
+    /* Safari < 17.4 drops a content declaration with alt text whole; it falls back to this one. */
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
 }

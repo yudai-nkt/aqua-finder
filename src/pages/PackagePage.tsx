@@ -13,7 +13,7 @@ import { isFromRandom } from "../random/navigateFromRandom.ts";
 import { registryFileUrl } from "../registry/config.ts";
 import { packageFiles } from "../registry/packageFile.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
-import type { Package } from "../registry/types.ts";
+import { VERIFICATION_METHODS, type Package, type VerificationMethod } from "../registry/types.ts";
 import notFoundStyles from "./NotFound.module.css";
 import styles from "./PackagePage.module.css";
 
@@ -112,6 +112,7 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
         {fromRandom && <span className={styles.eyebrow}>Random pick</span>}
         <h1 className={styles.title}>{pkg.name}</h1>
         {pkg.description && <p className={styles.description}>{pkg.description}</p>}
+        <Aliases aliases={pkg.aliases} />
         {fromRandom && (
           <a href="/random" className={styles.pullAgain}>
             <Icon name="dice" />
@@ -128,6 +129,7 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
           </span>
         </a>
       </div>
+      <Verification methods={pkg.verification} />
       <SupportMatrix envs={pkg.supportedEnvs} />
       {/* A future GitHub-derived section goes here, in its own Suspense boundary (spec §7.4). */}
       <section className={styles.section}>
@@ -135,6 +137,72 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
         <GenerateCommand name={pkg.name} />
       </section>
     </article>
+  );
+}
+
+/** Other names the package answers to in aqua.yaml. Renders nothing when there are none. */
+export function Aliases({ aliases }: { aliases: string[] }) {
+  if (aliases.length === 0) return null;
+  return (
+    <p className={styles.aliases}>
+      Also known as{" "}
+      {aliases.map((alias, i) => (
+        <span key={alias}>
+          {i > 0 && ", "}
+          <code>{alias}</code>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+const SECURITY_DOCS = "https://aquaproj.github.io/docs/reference/security";
+
+const VERIFICATION: Record<VerificationMethod, { label: string; href: string }> = {
+  checksum: { label: "Checksum", href: `${SECURITY_DOCS}/checksum/` },
+  cosign: { label: "Cosign", href: `${SECURITY_DOCS}/cosign-slsa/#verify-packages-with-cosign` },
+  slsa_provenance: {
+    label: "SLSA provenance",
+    href: `${SECURITY_DOCS}/cosign-slsa/#verify-packages-with-slsa-verifier`,
+  },
+  github_artifact_attestations: {
+    label: "Artifact Attestations",
+    href: `${SECURITY_DOCS}/github-artifact-attestations/`,
+  },
+  minisign: { label: "Minisign", href: `${SECURITY_DOCS}/minisign/` },
+};
+
+/**
+ * Every verification method aqua supports, each marked configured (enabled in the newest
+ * version's settings) or not, and linked to aqua's docs on it either way. The state is in the
+ * text (visually hidden) and the icon, not only the color.
+ */
+export function Verification({ methods }: { methods: VerificationMethod[] }) {
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.sectionTitle}>Verification</h2>
+      <ul className={styles.chips}>
+        {VERIFICATION_METHODS.map((method) => {
+          const configured = methods.includes(method);
+          return (
+            <li key={method}>
+              <a
+                href={VERIFICATION[method].href}
+                className={`${styles.pill} ${styles.pillLink} ${configured ? "" : styles.pillOff}`}
+              >
+                <Icon name={configured ? "shieldCheck" : "shieldOff"} size={16} />
+                {/* The whole name in one hidden span: a hidden span after the visible label
+                    gets a space before it in Chromium's name ("Cosign : configured"). */}
+                <span aria-hidden="true">{VERIFICATION[method].label}</span>
+                <span className={styles.srOnly}>
+                  {`${VERIFICATION[method].label}: ${configured ? "configured" : "not configured"}`}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -185,20 +253,29 @@ export function SupportMatrix({ envs }: { envs: string[] | null }) {
   );
 }
 
-function RegistryFacts({ pkg }: { pkg: Package }) {
+export function RegistryFacts({ pkg }: { pkg: Package }) {
   const install = installTypeInfo(pkg.type);
   return (
     <div className={styles.tableBox}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">Repository</th>
-            <th scope="col">Install type</th>
+      {/* Explicit roles: below 560px the table's display changes, which can drop table semantics
+          in WebKit (VoiceOver on iPhone). */}
+      <table className={`${styles.table} ${styles.factsTable}`} role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">
+              Repository
+            </th>
+            <th scope="col" role="columnheader">
+              Install type
+            </th>
+            <th scope="col" role="columnheader">
+              Commands
+            </th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <td data-label="Repository" role="cell">
               <div className={styles.cellStack}>
                 {pkg.repo ? (
                   <span className={styles.cellRow}>
@@ -213,11 +290,22 @@ function RegistryFacts({ pkg }: { pkg: Package }) {
                 {pkg.link && <a href={pkg.link}>{linkText(pkg.link)}</a>}
               </div>
             </td>
-            <td>
+            <td data-label="Install type" role="cell">
               <span className={styles.pill}>
                 <Icon name={install.icon} size={16} />
                 {install.label}
               </span>
+            </td>
+            {/* The newest version's commands (version_overrides can change them); search uses the
+                union across versions. */}
+            <td data-label="Commands" role="cell">
+              <ul className={styles.chips}>
+                {pkg.latestCommands.map((command) => (
+                  <li key={command} className={styles.command}>
+                    <code>{command}</code>
+                  </li>
+                ))}
+              </ul>
             </td>
           </tr>
         </tbody>

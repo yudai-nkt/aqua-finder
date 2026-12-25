@@ -187,3 +187,130 @@ test.describe("the package's own file", () => {
     await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
   });
 });
+
+test.describe("the newest version's settings", () => {
+  const matrixRows = async (page: import("@playwright/test").Page) => {
+    const matrix = page
+      .getByRole("table")
+      .filter({ has: page.getByRole("columnheader", { name: "Windows" }) });
+    const row = (arch: string) =>
+      matrix.getByRole("row").filter({ has: page.getByRole("rowheader", { name: arch }) });
+    return { amd64: row("amd64").getByRole("cell"), arm64: row("arm64").getByRole("cell") };
+  };
+  /** Each link's accessible name, in order. */
+  const expectNames = async (links: import("@playwright/test").Locator, names: string[]) => {
+    await expect(links).toHaveCount(names.length);
+    for (const [i, name] of names.entries()) await expect(links.nth(i)).toHaveAccessibleName(name);
+  };
+  const section = (page: import("@playwright/test").Page, title: string) =>
+    page.locator("section").filter({ has: page.getByRole("heading", { name: title }) });
+
+  // NetApp/trident/tridentctl: no top-level supported_envs; its "true" override has
+  // [darwin, linux/amd64].
+  for (const source of ["registry", "own file"] as const) {
+    test(`the matrix follows the newest version's supported_envs (${source})`, async ({
+      page,
+      registry,
+    }) => {
+      if (source === "own file") await registry.holdAfter(20_000);
+      await page.goto("/packages/NetApp/trident/tridentctl");
+      if (source === "registry") await waitForRegistry(page);
+      await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
+      const rows = await matrixRows(page);
+      await expect(rows.amd64).toHaveText(["supported", "supported", "not supported"]);
+      await expect(rows.arm64).toHaveText(["supported", "not supported", "not supported"]);
+      if (source === "own file") expect(registry.packageFileRequests).toHaveLength(1);
+    });
+  }
+
+  test("commands and verification for BurntSushi/ripgrep", async ({ page }) => {
+    await page.goto("/packages/BurntSushi/ripgrep");
+    await expect(title(page)).toHaveText("BurntSushi/ripgrep");
+    const facts = page
+      .getByRole("table")
+      .filter({ has: page.getByRole("columnheader", { name: "Repository" }) });
+    await expect(facts.getByRole("columnheader")).toHaveText([
+      "Repository",
+      "Install type",
+      "Commands",
+    ]);
+    await expect(facts.getByRole("cell").nth(2).getByRole("listitem")).toHaveText(["rg"]);
+    await expect(page.getByRole("heading", { name: /^Commands/ })).toHaveCount(0);
+    const links = section(page, "Verification").getByRole("link");
+    await expectNames(links, [
+      "Checksum: configured",
+      "Cosign: not configured",
+      "SLSA provenance: not configured",
+      "Artifact Attestations: configured",
+      "Minisign: not configured",
+    ]);
+    await expect(links.nth(0)).toHaveAttribute(
+      "href",
+      "https://aquaproj.github.io/docs/reference/security/checksum/",
+    );
+    await expect(links.nth(4)).toHaveAttribute(
+      "href",
+      "https://aquaproj.github.io/docs/reference/security/minisign/",
+    );
+  });
+
+  test("cosign is configured when the newest version signs with it (terraform-linters/tflint)", async ({
+    page,
+  }) => {
+    await page.goto("/packages/terraform-linters/tflint");
+    await expect(
+      section(page, "Verification").getByRole("link", { name: "Cosign: configured" }),
+    ).toBeVisible();
+  });
+
+  test("a package without verification shows every method as not configured (sharkdp/bat)", async ({
+    page,
+  }) => {
+    await page.goto("/packages/sharkdp/bat");
+    const verification = section(page, "Verification");
+    await expectNames(verification.getByRole("link"), [
+      "Checksum: not configured",
+      "Cosign: not configured",
+      "SLSA provenance: not configured",
+      "Artifact Attestations: not configured",
+      "Minisign: not configured",
+    ]);
+    await expect(verification).not.toContainText("No checksum");
+  });
+
+  // anthropics/claude-code: type http at the top level, github_release in its "true" override.
+  for (const source of ["registry", "own file"] as const) {
+    test(`the install type is the newest version's (${source})`, async ({ page, registry }) => {
+      if (source === "own file") await registry.holdAfter(20_000);
+      await page.goto("/packages/anthropics/claude-code");
+      if (source === "registry") await waitForRegistry(page);
+      await expect(title(page)).toHaveText("anthropics/claude-code");
+      const facts = page
+        .getByRole("table")
+        .filter({ has: page.getByRole("columnheader", { name: "Install type" }) });
+      await expect(facts.getByRole("cell").nth(1)).toHaveText("GitHub Release");
+      if (source === "own file") expect(registry.packageFileRequests).toHaveLength(1);
+    });
+  }
+
+  test("at 375px the stacked facts' labels stay out of the cells' names (BurntSushi/ripgrep)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/packages/BurntSushi/ripgrep");
+    const facts = page
+      .getByRole("table")
+      .filter({ has: page.getByRole("columnheader", { name: "Install type" }) });
+    // The labels are ::before content with empty alt text (content: attr(data-label) / "").
+    await expect(facts.getByRole("cell")).toHaveCount(3);
+    await expect(facts.getByRole("cell").nth(1)).toHaveAccessibleName("GitHub Release");
+    await expect(facts.getByRole("cell").nth(2)).toHaveAccessibleName("rg");
+  });
+
+  test("aliases are listed under the name (jqlang/jq)", async ({ page }) => {
+    await page.goto("/packages/jqlang/jq");
+    await expect(page.getByRole("main").getByText(/^Also known as/)).toHaveText(
+      "Also known as stedolan/jq",
+    );
+  });
+});
