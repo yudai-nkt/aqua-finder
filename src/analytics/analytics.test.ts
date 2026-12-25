@@ -8,11 +8,12 @@ describe("analyticsRoute", () => {
     ["/packages/NetApp/trident/tridentctl/", "/packages/[...name]"],
     ["/packages/a%20b/c", "/packages/[...name]"],
     ["/privacy", "/privacy"],
+    ["/privacy/", "/privacy"],
   ])("%s → %s", (path, route) => {
     expect(analyticsRoute(path)).toBe(route);
   });
 
-  test.each(["/packages/", "/random", "/pakages/x"])("%s is not tracked", (path) => {
+  test.each(["/packages/", "/random", "/random/", "/pakages/x"])("%s is not tracked", (path) => {
     expect(analyticsRoute(path)).toBeNull();
   });
 });
