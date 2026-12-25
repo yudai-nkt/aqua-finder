@@ -13,7 +13,7 @@
   background: var(--color-surface);
 }
 .logo {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 17px;
   color: var(--color-ink);
