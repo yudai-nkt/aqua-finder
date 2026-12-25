@@ -33,6 +33,9 @@ export function searchPackages(
   query: string,
   limit: number = RESULT_LIMIT,
 ): Package[] {
+  // One User Timing mark per call (cheap, harmless in production): the E2E suite counts them to
+  // prove the search runs only in the deferred render of a keystroke, never the urgent one.
+  performance.mark("aqua:search");
   const needle = query.trim();
   if (!needle) return [];
 
