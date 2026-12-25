@@ -33,3 +33,16 @@ test("an unknown path says Page not found", async ({ page }) => {
   await page.goto("/no/such/page");
   await expect(page.getByRole("main").getByRole("status")).toContainText("Page not found.");
 });
+
+// Link previews read the served HTML without running scripts, so check the raw response.
+test("every route serves the same description and Open Graph tags", async ({ request }) => {
+  for (const path of ["/", "/privacy", "/packages/BurntSushi/ripgrep"]) {
+    const html = await (await request.get(path, { headers: { Accept: "text/html" } })).text();
+    const description = "Search and discover the CLI tools in aqua-registry.";
+    expect(html, path).toContain(`<meta name="description" content="${description}"/>`);
+    expect(html, path).toContain(`<meta property="og:description" content="${description}"/>`);
+    expect(html, path).toContain(`<meta property="og:title" content="Aqua Finder"/>`);
+    expect(html, path).toContain(`<meta property="og:site_name" content="Aqua Finder"/>`);
+    expect(html, path).toContain(`<meta property="og:type" content="website"/>`);
+  }
+});
