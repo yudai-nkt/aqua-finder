@@ -123,6 +123,24 @@ const DROPPED_BY_TYPE: Record<string, readonly string[]> = {
   gitlab_release: ["slsa_provenance", "github_artifact_attestations"],
 };
 
+/**
+ * Override fields aqua holds as plain strings (overrideVersion's `!= ""` checks), so "" means
+ * "not set". Pointer fields (version_prefix, version_filter, error_message, ...) take "" as a value.
+ */
+const PLAIN_STRING_FIELDS: ReadonlySet<string> = new Set([
+  "type",
+  "repo_owner",
+  "repo_name",
+  "host",
+  "asset",
+  "crate",
+  "path",
+  "format",
+  "url",
+  "version_source",
+  "windows_ext",
+]);
+
 /** The entry's top level overlaid by the override that applies to its newest versions. */
 export function newestSettings<T extends Settings>(entry: T): T {
   // aqua's SetVersion returns the top level as-is when version_constraint is "" (Go's zero value,
@@ -139,8 +157,11 @@ export function newestSettings<T extends Settings>(entry: T): T {
     for (const field of DROPPED_BY_TYPE[override["type"]] ?? []) delete merged[field];
   }
   for (const [field, value] of Object.entries(override)) {
-    // A field the override leaves out (or sets to null) is inherited, as with aqua's nil checks.
-    if (value !== null && value !== undefined) merged[field] = value;
+    // A field the override leaves out (or sets to null) is inherited, as with aqua's nil checks;
+    // so is "" in a plain string field (aqua's `if child.X != ""`).
+    if (value === null || value === undefined) continue;
+    if (value === "" && PLAIN_STRING_FIELDS.has(field)) continue;
+    merged[field] = value;
   }
   return merged as T;
 }

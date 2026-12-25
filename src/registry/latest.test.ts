@@ -133,6 +133,25 @@ describe("newestSettings", () => {
     expect(s.cosign).toEqual({ opts: ["--x"] });
   });
 
+  test('an empty string in a plain string field is inherited, as aqua\'s `!= ""` checks do', () => {
+    const e = {
+      type: "github_release",
+      asset: "tool-{{.OS}}",
+      format: "tar.gz",
+      version_prefix: "v",
+      version_constraint: "false",
+      version_overrides: [
+        { version_constraint: "true", type: "", asset: "", format: "zip", version_prefix: "" },
+      ],
+    };
+    const s = newestSettings(e);
+    expect(s.type).toBe("github_release");
+    expect(s.asset).toBe("tool-{{.OS}}");
+    expect(s.format).toBe("zip");
+    // version_prefix is a pointer in aqua (*string): "" does override it.
+    expect(s.version_prefix).toBe("");
+  });
+
   test("a type change drops what that type cannot use (aqua's resetByPkgType)", () => {
     const e = {
       type: "github_release",

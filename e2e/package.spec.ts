@@ -293,6 +293,20 @@ test.describe("the newest version's settings", () => {
     });
   }
 
+  test("at 375px the stacked facts' labels stay out of the cells' names (BurntSushi/ripgrep)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/packages/BurntSushi/ripgrep");
+    const facts = page
+      .getByRole("table")
+      .filter({ has: page.getByRole("columnheader", { name: "Install type" }) });
+    // The labels are ::before content with empty alt text (content: attr(data-label) / "").
+    await expect(facts.getByRole("cell")).toHaveCount(3);
+    await expect(facts.getByRole("cell").nth(1)).toHaveAccessibleName("GitHub Release");
+    await expect(facts.getByRole("cell").nth(2)).toHaveAccessibleName("rg");
+  });
+
   test("aliases are listed under the name (jqlang/jq)", async ({ page }) => {
     await page.goto("/packages/jqlang/jq");
     await expect(page.getByRole("main").getByText(/^Also known as/)).toHaveText(

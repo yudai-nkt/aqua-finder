@@ -48,6 +48,18 @@ test("at 375px the facts stack, keep their labels and never scroll sideways", as
   expect(screen.getByRole("columnheader").elements()).toHaveLength(3);
 });
 
+test("the facts table states its roles explicitly, so WebKit keeps them when display changes", async () => {
+  const screen = await render(facts(["rg"]));
+  const table = screen.getByRole("table").element();
+  expect(table.getAttribute("role")).toBe("table");
+  const roles = (selector: string) =>
+    [...table.querySelectorAll(selector)].map((el) => el.getAttribute("role"));
+  expect(roles("thead, tbody")).toEqual(["rowgroup", "rowgroup"]);
+  expect(roles("tr")).toEqual(["row", "row"]);
+  expect(roles("th")).toEqual(["columnheader", "columnheader", "columnheader"]);
+  expect(roles("td")).toEqual(["cell", "cell", "cell"]);
+});
+
 test("Aliases reads 'Also known as' with each alias, and renders nothing without any", async () => {
   const screen = await render(<Aliases aliases={["stedolan/jq"]} />);
   await expect
@@ -103,7 +115,9 @@ test("Verification text passes WCAG AA contrast in both states", async () => {
     const style = getComputedStyle(a);
     expect(contrast(style.color, style.backgroundColor)).toBeGreaterThanOrEqual(4.5);
   }
-  expect(getComputedStyle(on!).backgroundColor).not.toBe(getComputedStyle(off!).backgroundColor);
+  // Configured: accent-soft teal (#ecfeff); not configured: neutral grey (#f4f4f5).
+  expect(getComputedStyle(on!).backgroundColor).toBe("rgb(236, 254, 255)");
+  expect(getComputedStyle(off!).backgroundColor).toBe("rgb(244, 244, 245)");
 });
 
 /** WCAG 2 contrast ratio of two opaque rgb() colors. */

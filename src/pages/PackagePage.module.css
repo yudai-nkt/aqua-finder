@@ -238,6 +238,8 @@
     padding: 0;
   }
   .factsTable td::before {
+    /* Safari < 17.4 drops a content declaration with alt text whole; it falls back to this one. */
+    content: attr(data-label);
     content: attr(data-label) / "";
     font-size: 13px;
     font-weight: 600;

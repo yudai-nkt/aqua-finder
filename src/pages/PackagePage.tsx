@@ -257,17 +257,25 @@ export function RegistryFacts({ pkg }: { pkg: Package }) {
   const install = installTypeInfo(pkg.type);
   return (
     <div className={styles.tableBox}>
-      <table className={`${styles.table} ${styles.factsTable}`}>
-        <thead>
-          <tr>
-            <th scope="col">Repository</th>
-            <th scope="col">Install type</th>
-            <th scope="col">Commands</th>
+      {/* Explicit roles: below 560px the table's display changes, which can drop table semantics
+          in WebKit (VoiceOver on iPhone). */}
+      <table className={`${styles.table} ${styles.factsTable}`} role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">
+              Repository
+            </th>
+            <th scope="col" role="columnheader">
+              Install type
+            </th>
+            <th scope="col" role="columnheader">
+              Commands
+            </th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td data-label="Repository">
+        <tbody role="rowgroup">
+          <tr role="row">
+            <td data-label="Repository" role="cell">
               <div className={styles.cellStack}>
                 {pkg.repo ? (
                   <span className={styles.cellRow}>
@@ -282,7 +290,7 @@ export function RegistryFacts({ pkg }: { pkg: Package }) {
                 {pkg.link && <a href={pkg.link}>{linkText(pkg.link)}</a>}
               </div>
             </td>
-            <td data-label="Install type">
+            <td data-label="Install type" role="cell">
               <span className={styles.pill}>
                 <Icon name={install.icon} size={16} />
                 {install.label}
@@ -290,7 +298,7 @@ export function RegistryFacts({ pkg }: { pkg: Package }) {
             </td>
             {/* The newest version's commands (version_overrides can change them); search uses the
                 union across versions. */}
-            <td data-label="Commands">
+            <td data-label="Commands" role="cell">
               <ul className={styles.chips}>
                 {pkg.latestCommands.map((command) => (
                   <li key={command} className={styles.command}>
