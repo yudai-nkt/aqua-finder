@@ -5,9 +5,27 @@ export function registryUrl(ref: string = REGISTRY_REF): string {
   return `https://raw.githubusercontent.com/aquaproj/aqua-registry/${ref}/registry.yaml`;
 }
 
+/**
+ * The package's directory under aqua-registry's pkgs/, as segments. aqua-registry stores a name
+ * with `#` (some go_install names, e.g. `_go/sigsum.org/sigsum-go#cmd/sigsum-key`) under `/`.
+ */
+export function packageDirSegments(name: string): string[] {
+  return name.replaceAll("#", "/").split("/");
+}
+
+/**
+ * The raw text of the package's own definition file, for loading one package without the whole
+ * registry. Each segment is escaped, so a `?` stays in the path. It does not guard against `..`
+ * segments; see `loadPackageFile`.
+ */
+export function packageFileUrl(name: string, ref: string = REGISTRY_REF): string {
+  const path = packageDirSegments(name).map(encodeURIComponent).join("/");
+  return `https://raw.githubusercontent.com/aquaproj/aqua-registry/${ref}/pkgs/${path}/registry.yaml`;
+}
+
 /** The package's own definition file in aqua-registry, on GitHub. */
 export function registryFileUrl(name: string, ref: string = REGISTRY_REF): string {
-  return `https://github.com/aquaproj/aqua-registry/blob/${ref}/pkgs/${name}/registry.yaml`;
+  return `https://github.com/aquaproj/aqua-registry/blob/${ref}/pkgs/${packageDirSegments(name).join("/")}/registry.yaml`;
 }
 
 /** How to add a package to aqua-registry; shown when a search finds nothing. */

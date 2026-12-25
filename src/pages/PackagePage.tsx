@@ -10,6 +10,7 @@ import { decodePackageName } from "../packages/packageName.ts";
 import { ALL_ARCHES, ALL_OSES, isSupported, type Os } from "../packages/platforms.ts";
 import { resolvePackage } from "../packages/resolve.ts";
 import { registryFileUrl } from "../registry/config.ts";
+import { packageFiles } from "../registry/packageFile.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import type { Package } from "../registry/types.ts";
 import notFoundStyles from "./NotFound.module.css";
@@ -42,18 +43,26 @@ export function PackagePage({
   );
 }
 
+/**
+ * Renders the package from whichever source has it first. With each streamed snapshot this
+ * re-renders, so the list wins as soon as it contains the package. Until then it suspends on the
+ * package's own (small) file and, if that misses, on the whole registry. PackageDetail stays at one
+ * position in the tree whichever source rendered it, so it is not remounted (focus, "Copied")
+ * when the stream catches up.
+ *
+ * Intended, not reconciled further: the two sources are fetched separately from the same ref. If
+ * the completed registry does not list a name its own file had (the ref moved in between), the
+ * registry is authoritative and the page turns to "not in aqua-registry".
+ */
 function PackageResolver({ name, fromRandom }: { name: string; fromRandom: boolean }) {
-  const { packages, status } = useRegistry();
-  const resolved = resolvePackage(packages, status === "done", name);
-  if (resolved.kind === "found")
-    return <PackageDetail pkg={resolved.pkg} fromRandom={fromRandom} />;
-  if (resolved.kind === "pending") return <ResolveAfterLoad name={name} fromRandom={fromRandom} />;
-  return <NotFound name={name} />;
-}
-
-/** Not streamed in yet: suspend until the whole registry has loaded, then decide. */
-function ResolveAfterLoad({ name, fromRandom }: { name: string; fromRandom: boolean }) {
-  const resolved = resolvePackage(use(useRegistry().complete), true, name);
+  const { packages, status, complete } = useRegistry();
+  let resolved = resolvePackage(packages, status === "done", name);
+  if (resolved.kind === "pending") {
+    const own = use(packageFiles.get(name));
+    // A miss (404, network error, no matching entry) is not "not found": aliases and some names
+    // have no file of their own, so the whole registry decides, as before.
+    resolved = own ? { kind: "found", pkg: own } : resolvePackage(use(complete), true, name);
+  }
   if (resolved.kind === "found")
     return <PackageDetail pkg={resolved.pkg} fromRandom={fromRandom} />;
   return <NotFound name={name} />;
