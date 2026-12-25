@@ -95,11 +95,15 @@
   align-items: center;
   gap: 16px;
 }
+.footerNav {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+}
 .footerLink {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
   color: var(--color-muted);
 }
 .footerLink:hover {

@@ -16,3 +16,6 @@ export const REGISTRY_CONTRIBUTING_URL =
 
 /** This site's own source repository. */
 export const SOURCE_REPO_URL = "https://github.com/yudai-nkt/aqua-finder";
+
+/** Where visitors can ask questions about the site, including privacy. */
+export const ISSUES_URL = "https://github.com/yudai-nkt/aqua-finder/issues";
