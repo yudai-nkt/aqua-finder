@@ -148,3 +148,35 @@ test("going Back from a Random pick before it settles keeps Home's query", async
   await expect(page).toHaveURL(/\/$/);
   await expect(searchBox(page)).toHaveValue("ripgrep");
 });
+
+test("each Random arrival writes its mark to history exactly once", async ({ page }) => {
+  // State-only entry updates (updateCurrentEntry, i.e. setStateSync) have no navigation type.
+  await page.addInitScript(() => {
+    const g = globalThis as typeof globalThis & { __stateWrites: number };
+    g.__stateWrites = 0;
+    navigation.addEventListener("currententrychange", (e) => {
+      if (e.navigationType === null) g.__stateWrites++;
+    });
+  });
+  const stateWrites = async () => {
+    // Let any follow-up render and effect run before counting.
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 100))),
+    );
+    return page.evaluate(
+      () => (globalThis as typeof globalThis & { __stateWrites: number }).__stateWrites,
+    );
+  };
+  await page.goto("/");
+  await waitForRegistry(page);
+  const pullAgain = page.getByRole("link", { name: "Pull again" });
+
+  await page.getByRole("banner").getByRole("link", { name: "Random" }).click();
+  await expect(pullAgain).toBeVisible();
+  expect(await stateWrites()).toBe(1);
+
+  await pullAgain.click();
+  await expect.poll(() => page.evaluate(() => navigation.entries().length)).toBe(3);
+  await expect(pullAgain).toBeVisible();
+  expect(await stateWrites()).toBe(2);
+});

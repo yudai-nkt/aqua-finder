@@ -55,6 +55,15 @@ test("revisiting an entry marked in its state offers Pull again without writing 
   expect(setStateSync).not.toHaveBeenCalled();
 });
 
+test("an entry marked in its state and by info writes nothing more", async () => {
+  const { screen, setStateSync } = await renderPage({
+    state: { arrivedVia: "random" },
+    info: { arrivedVia: "random" },
+  });
+  await expect.element(screen.getByRole("link", { name: "Pull again" })).toBeVisible();
+  expect(setStateSync).not.toHaveBeenCalled();
+});
+
 test.for([
   ["no info", undefined],
   ["another info", { arrivedVia: "search" }],
