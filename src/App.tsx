@@ -20,7 +20,6 @@ const routes = [
     component: Layout,
     children: [
       routeState<HomeState>()({ path: ROUTE_PATHS.home, component: HomePage }),
-      // Match index 1 under the layout: /random writes PackageRouteState at that index.
       routeState<PackageRouteState>()({ path: ROUTE_PATHS.package, component: PackagePage }),
       route({ path: ROUTE_PATHS.random, component: RandomPage }),
       route({

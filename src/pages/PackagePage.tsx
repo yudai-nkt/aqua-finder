@@ -1,7 +1,7 @@
 "use client";
 
 import type { RouteComponentProps } from "@funstack/router";
-import { Suspense, use } from "react";
+import { Suspense, use, useEffect } from "react";
 import { GenerateCommand } from "../components/GenerateCommand.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { RegistryGate } from "../components/RegistryGate.tsx";
@@ -9,6 +9,7 @@ import { installTypeInfo } from "../packages/installType.ts";
 import { decodePackageName } from "../packages/packageName.ts";
 import { ALL_ARCHES, ALL_OSES, isSupported, type Os } from "../packages/platforms.ts";
 import { resolvePackage } from "../packages/resolve.ts";
+import { isFromRandom } from "../random/navigateFromRandom.ts";
 import { registryFileUrl } from "../registry/config.ts";
 import { packageFiles } from "../registry/packageFile.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
@@ -16,7 +17,7 @@ import type { Package } from "../registry/types.ts";
 import notFoundStyles from "./NotFound.module.css";
 import styles from "./PackagePage.module.css";
 
-/** Set by the /random route when it navigates here. */
+/** This entry was opened by Random: kept in history so Back to it still offers "Pull again". */
 export type PackageRouteState = { arrivedVia?: "random" };
 
 const OS_LABEL: Record<Os, string> = { darwin: "macOS", linux: "Linux", windows: "Windows" };
@@ -32,12 +33,25 @@ function linkText(link: string): string {
 export function PackagePage({
   params,
   state,
+  setStateSync,
+  info,
 }: RouteComponentProps<{ name: string }, PackageRouteState>) {
   const name = decodePackageName(params.name);
+  const persisted = state?.arrivedVia === "random";
+  const viaRandom = isFromRandom(info);
+  // Random marks its navigation with ephemeral `info`, which is gone when this history entry is
+  // revisited (Back/Forward, reload). Sync the mark into the entry's own state, the external
+  // system here, so it outlives the navigation. Rendering already reads `info`, so this commit
+  // shows "Pull again" without waiting for the write. Idempotent: a re-run (StrictMode) rewrites
+  // the same mark, and once the state holds it the effect does nothing.
+  useEffect(() => {
+    if (viaRandom && !persisted) setStateSync({ arrivedVia: "random" });
+  }, [viaRandom, persisted, setStateSync]);
+  const fromRandom = persisted || viaRandom;
   return (
     <RegistryGate>
       <Suspense fallback={<p>Loading…</p>}>
-        <PackageResolver name={name} fromRandom={state?.arrivedVia === "random"} />
+        <PackageResolver name={name} fromRandom={fromRandom} />
       </Suspense>
     </RegistryGate>
   );
