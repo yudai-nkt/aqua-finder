@@ -32,11 +32,14 @@ export type RegistryControl = {
   failing: boolean;
   /**
    * How per-package file requests are answered, read at request time: "fixture" serves
-   * e2e/fixtures/pkgs (404 for other names), "network-error" fails them like a dropped connection.
+   * e2e/fixtures/pkgs (404 for other names), "network-error" fails them like a dropped connection,
+   * "pending" never answers.
    */
-  packageFiles: "fixture" | "network-error";
+  packageFiles: "fixture" | "network-error" | "pending";
   /** Per-package file requests seen so far, as URL paths. */
   packageFileRequests: string[];
+  /** Any other raw.githubusercontent.com requests seen so far (all aborted), as URL paths. */
+  otherRequests: string[];
   /**
    * Makes the registry body stall after its first `bytes` bytes until `release()` is called.
    * Call before the page loads.
@@ -100,6 +103,7 @@ export const test = base.extend<{ registry: RegistryControl }>({
         failing: false,
         packageFiles: "fixture",
         packageFileRequests: [],
+        otherRequests: [],
         holdAfter: async (bytes) => {
           await context.addInitScript(installRegistryHold, bytes);
         },
@@ -119,11 +123,13 @@ export const test = base.extend<{ registry: RegistryControl }>({
         if (escapedName !== undefined) {
           control.packageFileRequests.push(path);
           if (control.packageFiles === "network-error") return route.abort("failed");
+          if (control.packageFiles === "pending") return new Promise<void>(() => {});
           const body = packageFile(escapedName);
           return body === null
             ? route.fulfill({ status: 404, ...plainText, body: "404: Not Found" })
             : route.fulfill({ status: 200, ...plainText, body });
         }
+        control.otherRequests.push(path);
         return route.abort("blockedbyclient");
       });
       // Vercel Web Analytics: the script and its beacons.

@@ -104,3 +104,29 @@ test("the cache fetches each name once and hands back the same promise", async (
   expect(cache.get("x/y")).toBe(miss);
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+test("never fetches outside aqua-registry's pkgs/ for a name with '.', '..' or empty segments", async () => {
+  const fetch = respond(packageFile("golang/go"));
+  for (const name of [
+    "../../../../evil/repo/main/x",
+    "a/../../b",
+    "./a/b",
+    "a//b",
+    "/a/b",
+    "a/b/",
+    "a#../../b",
+    "a#.#b",
+    "a/b#",
+  ]) {
+    expect(await loadPackageFile(name, { fetch })).toBeNull();
+  }
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test("maps a '#' name to its pkgs/ path", async () => {
+  const fetch = respond("404: Not Found", 404);
+  await loadPackageFile("_go/sigsum.org/sigsum-go#cmd/sigsum-key", { fetch });
+  expect(fetch).toHaveBeenCalledWith(
+    "https://raw.githubusercontent.com/aquaproj/aqua-registry/main/pkgs/_go/sigsum.org/sigsum-go/cmd/sigsum-key/registry.yaml",
+  );
+});

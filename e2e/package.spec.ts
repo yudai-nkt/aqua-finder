@@ -141,4 +141,35 @@ test.describe("the package's own file", () => {
     await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
     expect(registry.packageFileRequests).toEqual([]);
   });
+
+  test("a name that climbs out of pkgs/ is never requested and waits for the registry", async ({
+    page,
+    registry,
+  }) => {
+    await registry.holdAfter(20_000);
+    // Decoded, this is ../../../../evil/repo/main/x: escaped naively it would leave pkgs/ and fetch
+    // https://raw.githubusercontent.com/evil/repo/main/x/registry.yaml.
+    await page.goto("/packages/..%2F..%2F..%2F..%2Fevil/repo/main/x");
+    const main = page.getByRole("main");
+    await expect(main.getByText("Loading…", { exact: true })).toBeVisible();
+
+    await registry.release(page);
+    await expect(main.getByRole("status")).toContainText("is not in aqua-registry.");
+    expect(registry.packageFileRequests).toEqual([]);
+    expect(registry.otherRequests).toEqual([]);
+  });
+
+  test("the registry wins while the package's own file is still pending", async ({
+    page,
+    registry,
+  }) => {
+    registry.packageFiles = "pending";
+    await registry.holdAfter(20_000);
+    await page.goto("/packages/NetApp/trident/tridentctl");
+    await expect.poll(() => registry.packageFileRequests).toHaveLength(1);
+    await expect(page.getByRole("main").getByText("Loading…", { exact: true })).toBeVisible();
+
+    await registry.release(page);
+    await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
+  });
 });
