@@ -13,6 +13,7 @@ import { useRegistry } from "../registry/RegistryProvider.tsx";
 import type { Package } from "../registry/types.ts";
 import { highlightNameRanges, highlightRanges, type Range } from "../search/highlight.ts";
 import { searchPackages } from "../search/search.ts";
+import { RandomMarquee } from "./RandomMarquee.tsx";
 import styles from "./HomePage.module.css";
 
 const numberFormat = new Intl.NumberFormat("en-US");
@@ -90,6 +91,9 @@ export function HomePage({
         >
           <SearchResults query={deferredQuery} />
         </div>
+        {/* Random picks while nothing is typed. It goes by the deferred query, like the results,
+            so the first keystroke's urgent render doesn't tear down thousands of cards. */}
+        {deferredQuery.trim() === "" && <RandomMarquee />}
       </div>
     </RegistryGate>
   );
