@@ -105,7 +105,8 @@ test("Roll again is told apart by a soft accent, Roll the dice is not", async ()
   await expect.element(dice).toBeVisible();
   const diceStyle = getComputedStyle(dice.element());
 
-  // The soft accent: a tinted background, not the solid accent with white text.
+  // The soft accent: tinted background, accent text and border, where Roll the dice has none.
   expect(againStyle.backgroundColor).not.toBe(diceStyle.backgroundColor);
-  expect(againStyle.color).not.toBe("rgb(255, 255, 255)");
+  expect(againStyle.color).not.toBe(diceStyle.color);
+  expect(againStyle.borderTopColor).not.toBe(diceStyle.borderTopColor);
 });
