@@ -1,0 +1,180 @@
+.section {
+  /* A card's width and the gap between cards: together, how far the row moves per card time. */
+  --card-width: 240px;
+  --card-gap: 8px;
+  --card-pitch: calc(var(--card-width) + var(--card-gap));
+  /* A UI speed: one card's place every six seconds. */
+  --card-time: 6s;
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.toggle {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.toggle:hover {
+  border-color: var(--color-accent);
+}
+.toggleWords {
+  display: grid;
+}
+.toggleWords > span {
+  /* Overrides [hidden]'s display: none, which would drop the idle word's width. */
+  display: block;
+  grid-area: 1 / 1;
+  justify-self: center;
+}
+/* Kept in the layout (unlike display: none) so the cell is as wide as the wider word. */
+.toggleWords > [hidden] {
+  visibility: hidden;
+}
+.viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  padding: 4px 0;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+}
+.track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--card-width);
+  gap: var(--card-gap);
+  width: max-content;
+  margin: 0;
+  padding: 0 24px;
+  list-style: none;
+  /* Every card passes once; after about four hours for the whole registry it starts over. */
+  animation: marquee calc(var(--count, 1) * var(--card-time)) linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(calc(var(--count, 1) * var(--card-pitch) * -1));
+  }
+}
+/* Hovering, touching (:active) or focusing a card stops the row, and so does Pause. */
+.viewport:hover .track,
+.viewport:active .track,
+.viewport:focus-within .track,
+.viewport[data-paused] .track {
+  animation-play-state: paused;
+}
+.card {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  position: relative;
+  min-height: 76px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  /* Thousands of cards, a few on screen: skip rendering the rest. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--card-width) auto 76px;
+}
+.name {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+/* The whole card is the name's link, as in "More from" on the package page. */
+.name::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 8px;
+}
+.name:focus-visible {
+  outline: none;
+}
+.card:has(.name:hover) {
+  border-color: var(--color-accent);
+}
+/* Inside the card: the viewport clips anything drawn outside it. */
+.card:has(.name:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 13px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.placeholderTrack {
+  /* The placeholders are identical, so one card's place per card time loops seamlessly. */
+  animation: placeholders var(--card-time) linear infinite;
+}
+@keyframes placeholders {
+  to {
+    transform: translateX(calc(var(--card-pitch) * -1));
+  }
+}
+.placeholder {
+  gap: 8px;
+  align-content: center;
+}
+.bar {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--color-subtle);
+}
+.barShort {
+  width: 60%;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* Nothing moves by itself: the row scrolls by hand, a card at a time. */
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+  .viewport {
+    scroll-snap-type: x mandatory;
+  }
+  .card {
+    scroll-snap-align: start;
+  }
+}
