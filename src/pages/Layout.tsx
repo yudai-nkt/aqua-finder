@@ -3,18 +3,49 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
-import { Outlet, useLocation } from "@funstack/router";
+import { Outlet, useLocation, type RouteComponentProps } from "@funstack/router";
 import { Analytics } from "@vercel/analytics/react";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { analyticsRoute, stripUrl } from "../analytics/analytics.ts";
 import { Icon } from "../components/Icon.tsx";
 import { LoadStatus } from "../components/LoadStatus.tsx";
 import { PageErrorBoundary } from "../components/PageErrorBoundary.tsx";
+import { ArrivedViaRandomContext } from "../random/arrivedViaRandom.ts";
+import { isFromRandom } from "../random/navigateFromRandom.ts";
 import { REGISTRY_REF, SOURCE_REPO_URL } from "../registry/config.ts";
 import styles from "./Layout.module.css";
 
-export function Layout() {
+/** This entry was opened by Random: kept in history so Back to it still offers "Roll again". */
+export type LayoutState = { arrivedVia?: "random" };
+
+export function Layout({
+  state,
+  setStateSync,
+  info,
+}: RouteComponentProps<Record<string, never>, LayoutState>) {
   const location = useLocation();
+  const { entryId } = location;
+  const persisted = state?.arrivedVia === "random";
+  const viaRandom = isFromRandom(info);
+  // Random marks its navigation with ephemeral `info`, which is gone when this history entry is
+  // revisited (Back/Forward, reload). Sync the mark into the entry's own state, the external
+  // system here, so it outlives the navigation. Rendering already reads `info`, so this commit
+  // shows "Roll again" without waiting for the write. The layout keeps it, not the page, so the
+  // header can read it: a route sees only its own and its ancestors' state.
+  // - setStateSync writes to whatever entry is current. A navigation that starts between this
+  //   commit and the effect would get the mark (and lose its own state), so write only while the
+  //   entry rendered here is still current; otherwise this entry simply goes unmarked.
+  // - Without the `persisted` check the write re-renders with new state and loops forever. A
+  //   re-run (StrictMode) rewrites the same mark.
+  // - The router's docs say `info` lasts "only during the navigation", but the router keeps it
+  //   until the next navigate event, through this write and any suspension. This relies on that;
+  //   e2e/random.spec.ts guards it.
+  useEffect(() => {
+    if (viaRandom && !persisted && navigation.currentEntry?.id === entryId) {
+      setStateSync({ arrivedVia: "random" });
+    }
+  }, [viaRandom, persisted, entryId, setStateSync]);
+  const fromRandom = persisted || viaRandom;
   return (
     <div className={styles.shell}>
       {/* route/path drive page views: the router uses the Navigation API, which the
@@ -28,9 +59,12 @@ export function Layout() {
         <a href="/" className={styles.logo}>
           Aqua Finder
         </a>
-        <a href="/random" className={styles.randomLink}>
+        <a
+          href="/random"
+          className={fromRandom ? `${styles.randomLink} ${styles.rollAgain}` : styles.randomLink}
+        >
           <Icon name="dice" />
-          Random
+          {fromRandom ? "Roll again" : "Roll the dice"}
         </a>
       </header>
       <main className={styles.main}>
@@ -38,11 +72,13 @@ export function Layout() {
             It must stay mounted across navigations, so it sits outside the keyed boundary: a
             boundary that is already showing content lets a navigation transition keep the
             previous page up while the next one loads, instead of blanking <main>. */}
-        <Suspense fallback={null}>
-          <PageErrorBoundary key={location.pathname}>
-            <Outlet />
-          </PageErrorBoundary>
-        </Suspense>
+        <ArrivedViaRandomContext value={fromRandom}>
+          <Suspense fallback={null}>
+            <PageErrorBoundary key={location.pathname}>
+              <Outlet />
+            </PageErrorBoundary>
+          </Suspense>
+        </ArrivedViaRandomContext>
       </main>
       <footer className={styles.footer}>
         <div className={styles.footerRow}>

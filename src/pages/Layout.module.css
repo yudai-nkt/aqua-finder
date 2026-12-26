@@ -41,6 +41,12 @@
 .randomLink:hover {
   border-color: var(--color-accent);
 }
+/* Arrived via Random: the same button, offering another roll in a soft accent. */
+.rollAgain {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+}
 .main {
   width: 100%;
   max-width: var(--content-width);

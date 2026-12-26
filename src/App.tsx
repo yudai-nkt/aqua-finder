@@ -2,9 +2,9 @@ import { Router } from "@funstack/router";
 import { route, routeState } from "@funstack/router/server";
 import { defer } from "@funstack/static/server";
 import { HomePage, type HomeState } from "./pages/HomePage.tsx";
-import { Layout } from "./pages/Layout.tsx";
+import { Layout, type LayoutState } from "./pages/Layout.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
-import { PackagePage, type PackageRouteState } from "./pages/PackagePage.tsx";
+import { PackagePage } from "./pages/PackagePage.tsx";
 import { PrivacyPage } from "./pages/PrivacyPage.tsx";
 import { RandomPage } from "./pages/RandomPage.tsx";
 import { RegistryProvider } from "./registry/RegistryProvider.tsx";
@@ -16,11 +16,11 @@ import { ROUTE_PATHS } from "./routePaths.ts";
 // Static pages are server components passed as elements: rendered at build time into the
 // RSC payload, their code never reaches the client bundle (they get no route props).
 const routes = [
-  route({
+  routeState<LayoutState>()({
     component: Layout,
     children: [
       routeState<HomeState>()({ path: ROUTE_PATHS.home, component: HomePage }),
-      routeState<PackageRouteState>()({ path: ROUTE_PATHS.package, component: PackagePage }),
+      route({ path: ROUTE_PATHS.package, component: PackagePage }),
       route({ path: ROUTE_PATHS.random, component: RandomPage }),
       route({
         path: ROUTE_PATHS.privacy,

@@ -6,16 +6,7 @@
 .heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  column-gap: 16px;
-  row-gap: 8px;
-}
-/* Arrived via Random: "Pull again" sits beside the label and name only, so the
-   description below still gets the full width. */
-.heading:has(.pullAgain) {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-.heading:has(.pullAgain) .description {
-  grid-column: 1 / -1;
+  gap: 8px;
 }
 .eyebrow {
   font-size: 13px;
@@ -72,25 +63,6 @@
 }
 .aliases code {
   color: var(--color-ink-strong);
-}
-.pullAgain {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: var(--radius);
-  background: var(--color-accent);
-  color: #ffffff;
-  text-decoration: none;
-  font-weight: 600;
-}
-.pullAgain:hover {
-  background: var(--color-accent-hover);
-  color: #ffffff;
 }
 .tableBox {
   overflow-x: auto;
