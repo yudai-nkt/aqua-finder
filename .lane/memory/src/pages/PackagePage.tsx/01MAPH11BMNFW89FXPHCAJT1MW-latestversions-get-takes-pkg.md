@@ -4,9 +4,9 @@ anchor: function PackageDetail
 created: 2026-12-25T11:57:50Z
 norm: '1'
 sig: b0653f1bf59e5d00
-body_hash: 74cf4abb546b42a4
-raw_hash: efa69bbfceb819d9
-vouched: 2026-12-26T08:07:41Z
+body_hash: 041e56c6cedf3687
+raw_hash: a598134ff912f423
+vouched: 2026-12-26T20:50:53Z
 lines: 109-142
 ---
 

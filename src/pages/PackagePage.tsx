@@ -3,7 +3,7 @@
 import type { RouteComponentProps } from "@funstack/router";
 import { Suspense, use, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@funstack/ui/button";
-import { GenerateCommand } from "../components/GenerateCommand.tsx";
+import { InstallCommand } from "../components/InstallCommand.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { RegistryGate } from "../components/RegistryGate.tsx";
 import { packageUrl } from "../packages/commands.ts";
@@ -103,7 +103,7 @@ function PackageDetail({ pkg }: { pkg: Package }) {
       {/* A future GitHub-derived section goes here, in its own Suspense boundary (spec §7.4). */}
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Add it to your project</h2>
-        <GenerateCommand name={pkg.name} />
+        <InstallCommand pkg={pkg} />
       </section>
       <Suspense fallback={null}>
         <MoreFromOwner name={pkg.name} />
