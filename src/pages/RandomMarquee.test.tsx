@@ -104,9 +104,7 @@ test("Pause stops the cards and becomes Play, keeping its width and its icon's p
 
   await play.click();
   await expect.element(screen.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
-  // Its own focus would pause the cards; move it away to see them run again.
-  (document.activeElement as HTMLElement).blur();
-  await vi.waitFor(() => expect(animation(track()).playState).toBe("running"));
+  expect(animation(track()).playState).toBe("running");
 });
 
 test("the marquee is one Tab stop, and the arrow keys move between cards", async () => {
@@ -142,7 +140,17 @@ test("the marquee is one Tab stop, and the arrow keys move between cards", async
   await expect.element(last).toHaveFocus();
 });
 
-test("a focused card stops the cards and is scrolled into view", async () => {
+/** Whether `card` lies wholly inside the viewport, clear of its faded edges (scroll-padding). */
+function inClearView(card: Element): boolean {
+  const viewport = card.closest("ul")!.parentElement!;
+  const v = viewport.getBoundingClientRect();
+  const pad = parseFloat(getComputedStyle(viewport).scrollPaddingLeft);
+  const c = card.getBoundingClientRect();
+  return c.left >= v.left + pad - 0.5 && c.right <= v.right - pad + 0.5;
+}
+const cardOf = (link: { element(): Element }) => link.element().closest("li")!;
+
+test("a focused card stops the cards and is moved clear of the edges", async () => {
   vi.spyOn(Math, "random").mockReturnValue(0.999);
   const screen = await renderMarquee(Promise.resolve(registry));
   const region = screen.getByRole("region", { name: "Random picks" });
@@ -151,12 +159,85 @@ test("a focused card stops the cards and is scrolled into view", async () => {
   first.element().focus();
   expect(animation(track()).playState).toBe("paused");
 
-  await userEvent.keyboard("{End}");
-  const card = region.getByRole("link", { name: "owner-30/tool-30" }).element().closest("li")!;
-  const viewport = card.closest("ul")!.parentElement!.getBoundingClientRect();
-  const box = card.getBoundingClientRect();
-  expect(box.left).toBeGreaterThanOrEqual(viewport.left);
-  expect(box.right).toBeLessThanOrEqual(viewport.right);
+  for (const key of ["{ArrowRight}", "{ArrowRight}", "{ArrowRight}", "{ArrowRight}", "{End}"]) {
+    await userEvent.keyboard(key);
+    const card = document.activeElement!.closest("li")!;
+    expect(inClearView(card), `${document.activeElement?.textContent} in clear view`).toBe(true);
+  }
+});
+
+test("after the row has moved, Tab lands on a card in view, and Home brings the first back", async () => {
+  vi.spyOn(Math, "random").mockReturnValue(0.999);
+  const screen = await renderMarquee(Promise.resolve(registry));
+  const region = screen.getByRole("region", { name: "Random picks" });
+  await expect.element(region.getByRole("link").first()).toBeInTheDocument();
+  // Ten cards' time in: the first cards have left the viewport on the left.
+  animation(track()).currentTime = 10 * 6000 + 1000;
+  expect(inClearView(cardOf(region.getByRole("link", { name: "owner-1/tool-1" })))).toBe(false);
+
+  screen.getByRole("button", { name: "Pause", exact: true }).element().focus();
+  await userEvent.tab();
+  const focused = document.activeElement!;
+  expect(focused.closest("ul")).not.toBeNull();
+  expect(inClearView(focused.closest("li")!)).toBe(true);
+  // The first card wholly in view: the 12th, since the 11th is partly past the left edge.
+  expect(focused.textContent).toBe("owner-12/tool-12");
+
+  await userEvent.keyboard("{Home}");
+  const firstCard = region.getByRole("link", { name: "owner-1/tool-1" });
+  await expect.element(firstCard).toHaveFocus();
+  expect(inClearView(cardOf(firstCard))).toBe(true);
+});
+
+test("arrow keys with a modifier are left to the browser", async () => {
+  vi.spyOn(Math, "random").mockReturnValue(0.999);
+  const screen = await renderMarquee(Promise.resolve(registry));
+  const first = screen.getByRole("link", { name: "owner-1/tool-1" });
+  await expect.element(first).toBeInTheDocument();
+  first.element().focus();
+  for (const mod of ["altKey", "ctrlKey", "metaKey"] as const) {
+    const event = new KeyboardEvent("keydown", {
+      key: "ArrowRight",
+      bubbles: true,
+      cancelable: true,
+      [mod]: true,
+    });
+    first.element().dispatchEvent(event);
+    expect(event.defaultPrevented, mod).toBe(false);
+    await expect.element(first).toHaveFocus();
+  }
+});
+
+test("Pause stops the placeholders too", async () => {
+  const screen = await renderMarquee(new Promise(() => {}));
+  await expect.element(screen.getByRole("status")).toBeInTheDocument();
+  expect(animation(track()).playState).toBe("running");
+  await screen.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect.element(screen.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+  expect(animation(track()).playState).toBe("paused");
+});
+
+test("the row keeps one height as cards of different lengths pass", async () => {
+  const mixed = registry.map((p, i) =>
+    i % 3 === 0
+      ? testPackage(`kubernetes-sigs/a-very-long-package-name-${i}/that-wraps`, {
+          description: "A long description ".repeat(10),
+        })
+      : i % 3 === 1
+        ? testPackage(`o/t${i}`)
+        : p,
+  );
+  const screen = await renderMarquee(Promise.resolve(mixed));
+  await expect.element(screen.getByRole("link").first()).toBeInTheDocument();
+  const list = track();
+  const anim = animation(list);
+  const heights = new Set<number>();
+  for (let t = 0; t <= 30 * 6000; t += 3000) {
+    anim.currentTime = t;
+    await new Promise(requestAnimationFrame);
+    heights.add(Math.round(list.getBoundingClientRect().height));
+  }
+  expect([...heights]).toHaveLength(1);
 });
 
 test("hovering the cards stops them", async () => {
@@ -165,4 +246,24 @@ test("hovering the cards stops them", async () => {
   await expect.element(link).toBeInTheDocument();
   await userEvent.hover(track().parentElement!);
   expect(animation(track()).playState).toBe("paused");
+});
+
+test("the whole card is its link, corners and description included", async () => {
+  vi.spyOn(Math, "random").mockReturnValue(0.999);
+  const screen = await renderMarquee(Promise.resolve(registry));
+  const link = screen.getByRole("link", { name: "owner-2/tool-2" });
+  await expect.element(link).toBeInTheDocument();
+  animation(track()).pause();
+  const card = link.element().closest("li")!;
+  card.scrollIntoView({ block: "center" });
+  const c = card.getBoundingClientRect();
+  const d = screen.getByText("Tool number 2", { exact: true }).element().getBoundingClientRect();
+  for (const [x, y] of [
+    [d.left + d.width / 2, d.top + d.height / 2],
+    [c.right - 3, c.bottom - 3],
+    [c.left + 3, c.top + 3],
+  ] as const) {
+    const hit = document.elementFromPoint(x, y);
+    expect(hit?.closest("a"), `${x},${y} hit ${hit?.outerHTML.slice(0, 80)}`).toBe(link.element());
+  }
 });
