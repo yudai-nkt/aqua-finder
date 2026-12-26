@@ -3,9 +3,10 @@ id: 01MAP0AXAFENR53RNK5W41PMPK
 anchor: function PackageResolver
 created: 2026-12-25T07:06:08Z
 norm: '1'
-sig: ffbf093cec310202
-body_hash: 90f9d190ff3e67f5
-raw_hash: 336368d2b442fde5
+sig: 578c6d59ed35beb9
+body_hash: 3958eea7db6c3c43
+raw_hash: 5eb53c1331129f13
+vouched: 2026-12-26T04:26:55Z
 lines: 57-69
 ---
 

@@ -1,0 +1,111 @@
+import { route, RouteDisplay, type RouteComponentProps } from "@funstack/router";
+import { expect, test, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { useArrivedViaRandom } from "../random/arrivedViaRandom.ts";
+import { FakeRegistryProvider, fakeRegistry } from "../test/fakeRegistry.tsx";
+import { Layout, type LayoutState } from "./Layout.tsx";
+
+vi.mock("../registry/RegistryProvider.tsx", () => import("../test/fakeRegistry.tsx"));
+
+type Props = RouteComponentProps<Record<string, never>, LayoutState>;
+
+function Page() {
+  return <p>{useArrivedViaRandom() ? "Page sees Random" : "Page sees no Random"}</p>;
+}
+
+/** Renders the layout around a page reporting what it reads, with the given route props. */
+async function renderLayout({ state, info }: Pick<Props, "state" | "info">) {
+  const setStateSync = vi.fn<Props["setStateSync"]>();
+  const props: Props = {
+    route: {} as Props["route"],
+    params: {},
+    state,
+    setState: async () => {},
+    setStateSync,
+    resetState: async () => {},
+    resetStateSync: () => {},
+    info,
+    isPending: false,
+  };
+  // A router supplies the location (useLocation's entryId is the current entry); the route props
+  // are the test's own, so each case controls state and info directly.
+  const routes = [
+    route({
+      path: "/*",
+      component: () => <Layout {...props} />,
+      children: [route({ path: "/*", component: Page })],
+    }),
+  ];
+  const screen = await render(
+    <FakeRegistryProvider value={fakeRegistry()}>
+      <RouteDisplay routes={routes} />
+    </FakeRegistryProvider>,
+  );
+  return { screen, setStateSync };
+}
+
+const header = (screen: Awaited<ReturnType<typeof renderLayout>>["screen"]) =>
+  screen.getByRole("banner");
+
+test("arriving from Random offers Roll again and keeps the mark in the entry's state", async () => {
+  const { screen, setStateSync } = await renderLayout({
+    state: undefined,
+    info: { arrivedVia: "random" },
+  });
+  const roll = header(screen).getByRole("link", { name: "Roll again" });
+  await expect.element(roll).toBeVisible();
+  await expect.element(roll).toHaveAttribute("href", "/random");
+  await expect.element(screen.getByText("Page sees Random")).toBeVisible();
+  expect(setStateSync).toHaveBeenCalledExactlyOnceWith({ arrivedVia: "random" });
+});
+
+test("revisiting an entry marked in its state offers Roll again without writing it again", async () => {
+  const { screen, setStateSync } = await renderLayout({
+    state: { arrivedVia: "random" },
+    info: undefined,
+  });
+  await expect.element(header(screen).getByRole("link", { name: "Roll again" })).toBeVisible();
+  await expect.element(screen.getByText("Page sees Random")).toBeVisible();
+  expect(setStateSync).not.toHaveBeenCalled();
+});
+
+test("an entry marked in its state and by info writes nothing more", async () => {
+  const { screen, setStateSync } = await renderLayout({
+    state: { arrivedVia: "random" },
+    info: { arrivedVia: "random" },
+  });
+  await expect.element(header(screen).getByRole("link", { name: "Roll again" })).toBeVisible();
+  expect(setStateSync).not.toHaveBeenCalled();
+});
+
+test.for([
+  ["no info", undefined],
+  ["another info", { arrivedVia: "search" }],
+  ["a bare string", "random"],
+  ["null", null],
+] as const)("%s offers Roll the dice and writes nothing", async ([, info]) => {
+  const { screen, setStateSync } = await renderLayout({ state: undefined, info });
+  const roll = header(screen).getByRole("link", { name: "Roll the dice" });
+  await expect.element(roll).toBeVisible();
+  await expect.element(roll).toHaveAttribute("href", "/random");
+  await expect.element(screen.getByText("Roll again")).not.toBeInTheDocument();
+  await expect.element(screen.getByText("Page sees no Random")).toBeVisible();
+  expect(setStateSync).not.toHaveBeenCalled();
+});
+
+test("Roll again is told apart by a soft accent, Roll the dice is not", async () => {
+  const marked = await renderLayout({ state: { arrivedVia: "random" }, info: undefined });
+  const again = marked.screen.getByRole("link", { name: "Roll again" });
+  await expect.element(again).toBeVisible();
+  const againStyle = getComputedStyle(again.element());
+  marked.screen.unmount();
+
+  const plain = await renderLayout({ state: undefined, info: undefined });
+  const dice = plain.screen.getByRole("link", { name: "Roll the dice" });
+  await expect.element(dice).toBeVisible();
+  const diceStyle = getComputedStyle(dice.element());
+
+  // The soft accent: a tinted background, not the solid accent with white text.
+  expect(againStyle.backgroundColor).not.toBe(diceStyle.backgroundColor);
+  expect(againStyle.color).not.toBe("rgb(255, 255, 255)");
+});
