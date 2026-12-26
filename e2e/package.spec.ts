@@ -359,3 +359,45 @@ test.describe("the newest version's settings", () => {
     );
   });
 });
+
+test.describe("more from the same owner", () => {
+  const moreFrom = (page: import("@playwright/test").Page, owner: string) =>
+    page.getByRole("main").getByRole("region", { name: `More from ${owner}` });
+
+  test("lists the owner's other packages below the install command (hashicorp/terraform)", async ({
+    page,
+  }) => {
+    await page.goto("/packages/hashicorp/terraform");
+    const section = moreFrom(page, "hashicorp");
+    await expect(section.getByRole("link")).toHaveText(["packer", "terraform-ls", "vault"]);
+    // Last on the page, after "Add it to your project".
+    const install = page.getByRole("heading", { name: "Add it to your project" });
+    const [installBox, sectionBox] = [await install.boundingBox(), await section.boundingBox()];
+    expect(sectionBox!.y).toBeGreaterThan(installBox!.y);
+
+    // The whole card opens it: click its corner, away from the name.
+    const card = section
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { name: "vault" }) });
+    await card.scrollIntoViewIfNeeded();
+    const box = (await card.boundingBox())!;
+    await page.mouse.click(box.x + box.width - 6, box.y + box.height - 6);
+    await expect(title(page)).toHaveText("hashicorp/vault");
+    await expect(moreFrom(page, "hashicorp").getByRole("link")).toHaveText([
+      "packer",
+      "terraform",
+      "terraform-ls",
+    ]);
+  });
+
+  test("a package alone under its owner has no such section (BurntSushi/ripgrep)", async ({
+    page,
+  }) => {
+    await page.goto("/packages/BurntSushi/ripgrep");
+    await waitForRegistry(page);
+    await expect(page.getByRole("heading", { name: "Add it to your project" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("heading", { name: /^More from/ })).toHaveCount(
+      0,
+    );
+  });
+});

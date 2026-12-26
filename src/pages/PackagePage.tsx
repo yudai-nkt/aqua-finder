@@ -1,11 +1,14 @@
 "use client";
 
 import type { RouteComponentProps } from "@funstack/router";
-import { Suspense, use } from "react";
+import { Suspense, use, useEffect, useRef, useState } from "react";
+import { Button } from "@funstack/ui/button";
 import { GenerateCommand } from "../components/GenerateCommand.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { RegistryGate } from "../components/RegistryGate.tsx";
+import { packageUrl } from "../packages/commands.ts";
 import { installTypeInfo } from "../packages/installType.ts";
+import { ownerIndex, ownerOf } from "../packages/owner.ts";
 import { decodePackageName } from "../packages/packageName.ts";
 import { ALL_ARCHES, ALL_OSES, isSupported, type Os } from "../packages/platforms.ts";
 import { resolvePackage } from "../packages/resolve.ts";
@@ -102,6 +105,9 @@ function PackageDetail({ pkg }: { pkg: Package }) {
         <h2 className={styles.sectionTitle}>Add it to your project</h2>
         <GenerateCommand name={pkg.name} />
       </section>
+      <Suspense fallback={null}>
+        <MoreFromOwner name={pkg.name} />
+      </Suspense>
     </article>
   );
 }
@@ -315,5 +321,65 @@ function LatestVersionBadge({ version }: { version: Promise<string | null> }) {
       <span className={styles.srOnly}>Latest version </span>
       <code>{latest}</code>
     </span>
+  );
+}
+
+/**
+ * An owner's other packages show in full up to this many (three rows of two on desktop). Beyond
+ * it, the last place goes to "Show all", so the grid stays whole and the button adds no row.
+ */
+const RELATED_SHOWN = 6;
+
+/**
+ * The other packages whose names share this one's owner (see `ownerOf`), last on the page. It
+ * needs the whole registry, so on a direct load it appears once the registry has finished; being
+ * last, nothing below it moves when it does. Descriptions stay, since they are what invites a
+ * click; the names drop the owner, which the heading already says.
+ */
+export function MoreFromOwner({ name }: { name: string }) {
+  const { complete } = useRegistry();
+  const others = ownerIndex.others(use(complete), name);
+  const [expanded, setExpanded] = useState(false);
+  const firstRevealed = useRef<HTMLAnchorElement>(null);
+  // Showing all removes the button; hand focus to the first card it revealed, not the page.
+  useEffect(() => {
+    if (expanded) firstRevealed.current?.focus();
+  }, [expanded]);
+  const owner = ownerOf(name);
+  if (others.length === 0 || owner === null) return null;
+  const collapsed = !expanded && others.length > RELATED_SHOWN;
+  const shown = collapsed ? others.slice(0, RELATED_SHOWN - 1) : others;
+  return (
+    <section className={styles.section} aria-labelledby="more-from-owner">
+      <h2 id="more-from-owner" className={styles.sectionTitle}>
+        More from <code>{owner}</code>
+      </h2>
+      <ul className={styles.related}>
+        {shown.map((pkg, i) => (
+          <li key={pkg.name} className={styles.relatedItem}>
+            <a
+              ref={i === RELATED_SHOWN - 1 ? firstRevealed : undefined}
+              href={packageUrl(pkg.name)}
+              className={styles.relatedName}
+            >
+              {pkg.name.slice(owner.length + 1)}
+            </a>
+            {pkg.description && (
+              <span className={styles.relatedDescription}>{pkg.description}</span>
+            )}
+          </li>
+        ))}
+        {collapsed && (
+          <li className={styles.relatedMore}>
+            <Button className={styles.showAll} action={() => setExpanded(true)}>
+              <span>Show all {others.length}</span>
+              {/* Two lines on screen; one phrase when read aloud. */}
+              <span className={styles.srOnly}>, </span>
+              <span className={styles.relatedDescription}>{others.length - shown.length} more</span>
+            </Button>
+          </li>
+        )}
+      </ul>
+    </section>
   );
 }
