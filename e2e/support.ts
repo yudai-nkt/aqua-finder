@@ -10,16 +10,19 @@ export const FIXTURE_PACKAGE_COUNT = FIXTURE.split("\n").filter((l) => l.startsW
 const REGISTRY_PATH = /^\/aquaproj\/aqua-registry\/[^/]+\/registry\.yaml$/;
 /** One package's own file, at any ref; the capture is the URL-escaped package name. */
 const PACKAGE_FILE_PATH = /^\/aquaproj\/aqua-registry\/[^/]+\/pkgs\/(.+)\/registry\.yaml$/;
+/** One package's pkg.yaml (its CI version list), at any ref; the capture is the escaped name. */
+const PKG_YAML_PATH = /^\/aquaproj\/aqua-registry\/[^/]+\/pkgs\/(.+)\/pkg\.yaml$/;
 
 /**
- * Per-package files for a few fixture packages, laid out as aqua-registry's pkgs/ (each holds the
- * fixture's entry verbatim). Other names answer 404, as GitHub does for aliases.
+ * Per-package files for a few fixture packages, laid out as aqua-registry's pkgs/ (registry.yaml
+ * holds the fixture's entry verbatim; pkg.yaml is upstream's). Other names answer 404, as GitHub
+ * does for aliases.
  */
-function packageFile(escapedName: string): string | null {
+function packageFile(escapedName: string, file = "registry.yaml"): string | null {
   const name = escapedName.split("/").map(decodeURIComponent).join("/");
   if (name.split("/").some((segment) => segment === ".." || segment === "")) return null;
-  const file = new URL(`./fixtures/pkgs/${name}/registry.yaml`, import.meta.url);
-  return existsSync(file) ? readFileSync(file, "utf-8") : null;
+  const url = new URL(`./fixtures/pkgs/${name}/${file}`, import.meta.url);
+  return existsSync(url) ? readFileSync(url, "utf-8") : null;
 }
 
 const plainText = {
@@ -38,6 +41,8 @@ export type RegistryControl = {
   packageFiles: "fixture" | "network-error" | "pending";
   /** Per-package file requests seen so far, as URL paths. */
   packageFileRequests: string[];
+  /** pkg.yaml requests seen so far, as URL paths; always answered from e2e/fixtures/pkgs or 404. */
+  pkgYamlRequests: string[];
   /** Any other raw.githubusercontent.com requests seen so far (all aborted), as URL paths. */
   otherRequests: string[];
   /**
@@ -103,6 +108,7 @@ export const test = base.extend<{ registry: RegistryControl }>({
         failing: false,
         packageFiles: "fixture",
         packageFileRequests: [],
+        pkgYamlRequests: [],
         otherRequests: [],
         holdAfter: async (bytes) => {
           await context.addInitScript(installRegistryHold, bytes);
@@ -111,7 +117,7 @@ export const test = base.extend<{ registry: RegistryControl }>({
           page.evaluate(() => (globalThis as GlobalWithRelease).__aquaReleaseRegistry?.()),
       };
       // Everything on raw.githubusercontent.com, so no request can reach the real host: the whole
-      // registry, a package's own file, and an abort for anything else.
+      // registry, a package's own file, its pkg.yaml, and an abort for anything else.
       await context.route("https://raw.githubusercontent.com/**", (route) => {
         const path = new URL(route.request().url()).pathname;
         if (REGISTRY_PATH.test(path)) {
@@ -125,6 +131,14 @@ export const test = base.extend<{ registry: RegistryControl }>({
           if (control.packageFiles === "network-error") return route.abort("failed");
           if (control.packageFiles === "pending") return new Promise<void>(() => {});
           const body = packageFile(escapedName);
+          return body === null
+            ? route.fulfill({ status: 404, ...plainText, body: "404: Not Found" })
+            : route.fulfill({ status: 200, ...plainText, body });
+        }
+        const pkgYamlName = PKG_YAML_PATH.exec(path)?.[1];
+        if (pkgYamlName !== undefined) {
+          control.pkgYamlRequests.push(path);
+          const body = packageFile(pkgYamlName, "pkg.yaml");
           return body === null
             ? route.fulfill({ status: 404, ...plainText, body: "404: Not Found" })
             : route.fulfill({ status: 200, ...plainText, body });

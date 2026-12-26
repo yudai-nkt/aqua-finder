@@ -19,8 +19,20 @@ export function packageDirSegments(name: string): string[] {
  * segments; see `loadPackageFile`.
  */
 export function packageFileUrl(name: string, ref: string = REGISTRY_REF): string {
+  return rawPkgsUrl(name, ref, "registry.yaml");
+}
+
+/**
+ * The raw text of the package's pkg.yaml: the versions aqua-registry's CI installs, newest first.
+ * Like `packageFileUrl`, it does not guard against `..` segments.
+ */
+export function pkgYamlUrl(name: string, ref: string = REGISTRY_REF): string {
+  return rawPkgsUrl(name, ref, "pkg.yaml");
+}
+
+function rawPkgsUrl(name: string, ref: string, file: string): string {
   const path = packageDirSegments(name).map(encodeURIComponent).join("/");
-  return `https://raw.githubusercontent.com/aquaproj/aqua-registry/${ref}/pkgs/${path}/registry.yaml`;
+  return `https://raw.githubusercontent.com/aquaproj/aqua-registry/${ref}/pkgs/${path}/${file}`;
 }
 
 /** The package's own definition file in aqua-registry, on GitHub. */

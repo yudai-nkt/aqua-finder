@@ -3,6 +3,10 @@ import { expect, resultNames, searchBox, test, waitForRegistry } from "./support
 const title = (page: import("@playwright/test").Page) =>
   page.getByRole("main").getByRole("heading", { level: 1 });
 
+/** The badge beside the name: "Latest version" is visually hidden, the version shows. */
+const latestVersion = (page: import("@playwright/test").Page) =>
+  page.getByRole("main").getByText(/^Latest version \S/);
+
 test("a three-segment name opens its detail page", async ({ page }) => {
   await page.goto("/packages/NetApp/trident/tridentctl");
   await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
@@ -289,6 +293,7 @@ test.describe("the newest version's settings", () => {
         .getByRole("table")
         .filter({ has: page.getByRole("columnheader", { name: "Install type" }) });
       await expect(facts.getByRole("cell").nth(1)).toHaveText("GitHub Release");
+      await expect(latestVersion(page)).toHaveText("Latest version v2.1.357");
       if (source === "own file") expect(registry.packageFileRequests).toHaveLength(1);
     });
   }
@@ -305,6 +310,46 @@ test.describe("the newest version's settings", () => {
     await expect(facts.getByRole("cell")).toHaveCount(3);
     await expect(facts.getByRole("cell").nth(1)).toHaveAccessibleName("GitHub Release");
     await expect(facts.getByRole("cell").nth(2)).toHaveAccessibleName("rg");
+  });
+
+  test("the latest version comes from the package's pkg.yaml, one request per page", async ({
+    page,
+    registry,
+  }) => {
+    await page.goto("/packages/BurntSushi/ripgrep");
+    await expect(title(page)).toHaveText("BurntSushi/ripgrep");
+    await expect(latestVersion(page)).toHaveText("Latest version 16.0.0");
+    expect(registry.pkgYamlRequests).toEqual([
+      "/aquaproj/aqua-registry/main/pkgs/BurntSushi/ripgrep/pkg.yaml",
+    ]);
+  });
+
+  test("without a pkg.yaml version there is no badge and the page is otherwise whole (sharkdp/bat)", async ({
+    page,
+    registry,
+  }) => {
+    const answered = page.waitForResponse(/\/pkgs\/sharkdp\/bat\/pkg\.yaml$/);
+    await page.goto("/packages/sharkdp/bat");
+    expect((await answered).status()).toBe(404);
+    const facts = page
+      .getByRole("table")
+      .filter({ has: page.getByRole("columnheader", { name: "Install type" }) });
+    await expect(facts.getByRole("cell").nth(1)).toHaveText("GitHub Release");
+    await expect(latestVersion(page)).toHaveCount(0);
+    expect(registry.pkgYamlRequests).toEqual([
+      "/aquaproj/aqua-registry/main/pkgs/sharkdp/bat/pkg.yaml",
+    ]);
+    expect(registry.otherRequests).toEqual([]);
+  });
+
+  test("an alias URL asks for the canonical package's pkg.yaml", async ({ page, registry }) => {
+    const answered = page.waitForResponse(/\/pkg\.yaml$/);
+    await page.goto("/packages/aelsabbahy/goss/dcgoss");
+    await expect(title(page)).toHaveText("goss-org/goss/dcgoss");
+    await answered;
+    expect(registry.pkgYamlRequests).toEqual([
+      "/aquaproj/aqua-registry/main/pkgs/goss-org/goss/dcgoss/pkg.yaml",
+    ]);
   });
 
   test("aliases are listed under the name (jqlang/jq)", async ({ page }) => {

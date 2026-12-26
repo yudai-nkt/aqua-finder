@@ -11,6 +11,7 @@ import { ALL_ARCHES, ALL_OSES, isSupported, type Os } from "../packages/platform
 import { resolvePackage } from "../packages/resolve.ts";
 import { isFromRandom } from "../random/navigateFromRandom.ts";
 import { registryFileUrl } from "../registry/config.ts";
+import { latestVersions } from "../registry/latestVersion.ts";
 import { packageFiles } from "../registry/packageFile.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import { VERIFICATION_METHODS, type Package, type VerificationMethod } from "../registry/types.ts";
@@ -110,7 +111,7 @@ function PackageDetail({ pkg, fromRandom }: { pkg: Package; fromRandom: boolean 
     <article className={styles.page}>
       <div className={styles.heading}>
         {fromRandom && <span className={styles.eyebrow}>Random pick</span>}
-        <h1 className={styles.title}>{pkg.name}</h1>
+        <PackageTitle name={pkg.name} latestVersion={latestVersions.get(pkg.name)} />
         {pkg.description && <p className={styles.description}>{pkg.description}</p>}
         <Aliases aliases={pkg.aliases} />
         {fromRandom && (
@@ -311,5 +312,43 @@ export function RegistryFacts({ pkg }: { pkg: Package }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/**
+ * The name, with the latest version from the package's pkg.yaml (see `parseLatestVersion`) beside
+ * it. Only the badge waits for that request; it shows nothing until it answers, or when there is
+ * no version. On phones the badge gets its own line, kept empty until then, so the page below does
+ * not shift when it arrives. On wider screens it sits beside the name and shifts nothing unless a
+ * long name makes it wrap.
+ */
+export function PackageTitle({
+  name,
+  latestVersion,
+}: {
+  name: string;
+  latestVersion: Promise<string | null>;
+}) {
+  return (
+    <div className={styles.titleRow}>
+      <h1 className={styles.title}>{name}</h1>
+      <span className={styles.badgeSlot}>
+        <Suspense fallback={null}>
+          <LatestVersionBadge version={latestVersion} />
+        </Suspense>
+      </span>
+    </div>
+  );
+}
+
+function LatestVersionBadge({ version }: { version: Promise<string | null> }) {
+  const latest = use(version);
+  if (!latest) return null;
+  return (
+    <span className={styles.versionBadge}>
+      <Icon name="versions" size={16} />
+      <span className={styles.srOnly}>Latest version </span>
+      <code>{latest}</code>
+    </span>
   );
 }

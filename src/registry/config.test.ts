@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { packageFileUrl, registryFileUrl } from "./config.ts";
+import { packageFileUrl, pkgYamlUrl, registryFileUrl } from "./config.ts";
 
 test("registryFileUrl points at the package's file under pkgs/ on GitHub", () => {
   expect(registryFileUrl("BurntSushi/ripgrep")).toBe(
@@ -34,5 +34,14 @@ test("packageFileUrl escapes each segment, so a '?' stays in the path", () => {
 test("registryFileUrl stores a '#' name under '/', so the link does not stop at a fragment", () => {
   expect(registryFileUrl("_go/sigsum.org/sigsum-go#cmd/sigsum-key")).toBe(
     "https://github.com/aquaproj/aqua-registry/blob/main/pkgs/_go/sigsum.org/sigsum-go/cmd/sigsum-key/registry.yaml",
+  );
+});
+
+test("pkgYamlUrl points at the package's raw pkg.yaml, with '#' stored under '/'", () => {
+  expect(pkgYamlUrl("BurntSushi/ripgrep")).toBe(
+    "https://raw.githubusercontent.com/aquaproj/aqua-registry/main/pkgs/BurntSushi/ripgrep/pkg.yaml",
+  );
+  expect(pkgYamlUrl("_go/sigsum.org/sigsum-go#cmd/sigsum-key", "v4.610.0")).toBe(
+    "https://raw.githubusercontent.com/aquaproj/aqua-registry/v4.610.0/pkgs/_go/sigsum.org/sigsum-go/cmd/sigsum-key/pkg.yaml",
   );
 });

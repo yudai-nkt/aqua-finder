@@ -4,8 +4,9 @@ anchor: function loadPackageFile
 created: 2026-12-25T06:56:42Z
 norm: '1'
 sig: 4806b7ce47fd1a0c
-body_hash: fbccca304de7a872
-raw_hash: 25e038f849d54ca2
+body_hash: f27e31ae0cb1bcc7
+raw_hash: b18a2994b0fd89f0
+vouched: 2026-12-25T12:08:33Z
 lines: 15-29
 ---
 
