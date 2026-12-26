@@ -74,10 +74,17 @@ describe("createOwnerIndex", () => {
 
   test("builds the grouping once per package list", () => {
     const index = createOwnerIndex();
-    const first = index.others(packages, "hashicorp/terraform");
-    expect(index.others(packages, "hashicorp/vault")[0]).toBe(first[0]);
-    // The returned lists are fresh, so a caller can't corrupt the index.
-    first.length = 0;
+    const list = [...packages];
+    expect(index.others(list, "hashicorp/terraform")).toHaveLength(2);
+    // The same list is not regrouped, so a later push to it goes unseen; a new list is grouped.
+    list.push(testPackage("hashicorp/consul"));
+    expect(index.others(list, "hashicorp/terraform")).toHaveLength(2);
+    expect(index.others([...list], "hashicorp/terraform")).toHaveLength(3);
+  });
+
+  test("returns a fresh list, so a caller can't corrupt the index", () => {
+    const index = createOwnerIndex();
+    index.others(packages, "hashicorp/terraform").length = 0;
     expect(index.others(packages, "hashicorp/terraform")).toHaveLength(2);
   });
 });

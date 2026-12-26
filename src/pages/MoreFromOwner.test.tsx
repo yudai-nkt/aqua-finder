@@ -114,3 +114,27 @@ test("the whole card is the link, while its name stays the package's", async () 
     expect(hit?.closest("a"), `${x},${y} hit ${hit?.outerHTML.slice(0, 80)}`).toBe(link.element());
   }
 });
+
+test("another owner's page starts collapsed again", async () => {
+  const both = [
+    ...many,
+    ...many.map((p) => testPackage(p.name.replace("suzuki-shunsuke", "k1LoW"))),
+  ];
+  const complete = Promise.resolve(both);
+  const screen = await renderSection("suzuki-shunsuke/tool-1", complete);
+  await screen.getByRole("button", { name: /^Show all 8/ }).click();
+  await expect.element(screen.getByRole("link", { name: "tool-9" })).toBeVisible();
+
+  // The page keeps this component mounted across packages; a new owner must not inherit "all".
+  await screen.rerender(
+    <FakeRegistryProvider value={fakeRegistry({ complete })}>
+      <Suspense fallback={<p>Waiting</p>}>
+        <MoreFromOwner name="k1LoW/tool-1" />
+        <p>Settled</p>
+      </Suspense>
+    </FakeRegistryProvider>,
+  );
+  const section = screen.getByRole("region", { name: "More from k1LoW" });
+  await expect.element(section.getByRole("button", { name: /^Show all 8/ })).toBeVisible();
+  expect(section.getByRole("link").elements()).toHaveLength(5);
+});

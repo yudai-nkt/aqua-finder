@@ -1,7 +1,7 @@
 "use client";
 
 import type { RouteComponentProps } from "@funstack/router";
-import { Suspense, use, useEffect, useRef, useState } from "react";
+import { Suspense, use, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@funstack/ui/button";
 import { GenerateCommand } from "../components/GenerateCommand.tsx";
 import { Icon } from "../components/Icon.tsx";
@@ -339,19 +339,26 @@ const RELATED_SHOWN = 6;
 export function MoreFromOwner({ name }: { name: string }) {
   const { complete } = useRegistry();
   const others = ownerIndex.others(use(complete), name);
+  const owner = ownerOf(name);
+  if (others.length === 0 || owner === null) return null;
+  // Keyed by owner, so another owner's list always starts collapsed. Layout already remounts each
+  // page by path; this keeps that true here even if the page is ever reused across packages.
+  return <OwnerPackages key={owner} owner={owner} others={others} />;
+}
+
+function OwnerPackages({ owner, others }: { owner: string; others: Package[] }) {
   const [expanded, setExpanded] = useState(false);
   const firstRevealed = useRef<HTMLAnchorElement>(null);
+  const headingId = useId();
   // Showing all removes the button; hand focus to the first card it revealed, not the page.
   useEffect(() => {
     if (expanded) firstRevealed.current?.focus();
   }, [expanded]);
-  const owner = ownerOf(name);
-  if (others.length === 0 || owner === null) return null;
   const collapsed = !expanded && others.length > RELATED_SHOWN;
   const shown = collapsed ? others.slice(0, RELATED_SHOWN - 1) : others;
   return (
-    <section className={styles.section} aria-labelledby="more-from-owner">
-      <h2 id="more-from-owner" className={styles.sectionTitle}>
+    <section className={styles.section} aria-labelledby={headingId}>
+      <h2 id={headingId} className={styles.sectionTitle}>
         More from <code>{owner}</code>
       </h2>
       <ul className={styles.related}>
