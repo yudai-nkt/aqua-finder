@@ -168,6 +168,7 @@ function renderedLines(el: Element): string[] {
   return [...lines.entries()].sort(([a], [b]) => a - b).map(([, text]) => text);
 }
 
+// Both names are 22 characters, longer than the 343px line at 28px Geist Mono (about 20 fit).
 test.each([
   // Breaking at the owner's hyphen would leave "suzuki-" alone on the first line.
   ["suzuki-shunsuke/pinact", ["suzuki-shunsuke/", "pinact"]],
@@ -183,14 +184,15 @@ test.each([
   const heading = screen.getByRole("heading", { level: 1 });
   await expect.element(heading).toBeVisible();
   expect(renderedLines(heading.element())).toEqual(lines);
-  // Still one name to copy, find in the page and read aloud.
+  // Still one name to copy and read aloud. (Find in page can't match across the parts.)
   expect(heading.element().textContent).toBe(name);
+  expect((heading.element() as HTMLElement).innerText).toBe(name);
   await expect.element(heading).toHaveAccessibleName(name);
 });
 
 test("at 375px a part longer than a line still wraps instead of scrolling sideways", async () => {
   await page.viewport(375, 800);
-  const name = "GoogleCloudPlatform/kubernetes-engine-cluster-autoscaler-operator";
+  const name = "example/kubernetes-engine-cluster-autoscaler-operator";
   const screen = await render(
     <div style={{ padding: "0 16px" }}>
       <PackageTitle name={name} latestVersion={new Promise(() => {})} />
@@ -199,7 +201,8 @@ test("at 375px a part longer than a line still wraps instead of scrolling sidewa
   const heading = screen.getByRole("heading", { level: 1 });
   await expect.element(heading).toBeVisible();
   const lines = renderedLines(heading.element());
-  expect(lines[0]).toBe("GoogleCloudPlatform/");
+  expect(lines[0]).toBe("example/");
+  expect(lines.length).toBeGreaterThan(2);
   expect(lines.join("")).toBe(name);
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
 });
