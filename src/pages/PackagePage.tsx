@@ -302,7 +302,17 @@ export function PackageTitle({
 }) {
   return (
     <div className={styles.titleRow}>
-      <h1 className={styles.title}>{name}</h1>
+      {/* The parts are inline-blocks, which Chrome joins with a space when it names the heading
+          ("owner/ name"), so the label gives the name as it is written. */}
+      <h1 className={styles.title} aria-label={name}>
+        {name.split("/").map((part, i, parts) => (
+          // Each part moves to the next line whole, so a narrow screen breaks after a slash, not at
+          // a hyphen inside the owner or the name.
+          <span key={i} className={styles.titlePart}>
+            {i < parts.length - 1 ? `${part}/` : part}
+          </span>
+        ))}
+      </h1>
       <span className={styles.badgeSlot}>
         <Suspense fallback={null}>
           <LatestVersionBadge version={latestVersion} />

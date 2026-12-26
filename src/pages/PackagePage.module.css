@@ -48,6 +48,10 @@
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+/* A part longer than a line still wraps inside, through the title's overflow-wrap. */
+.titlePart {
+  display: inline-block;
+}
 .description {
   margin: 0;
   font-size: 17px;

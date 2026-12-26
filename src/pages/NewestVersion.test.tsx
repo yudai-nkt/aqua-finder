@@ -152,6 +152,58 @@ test("at 375px the badge's line is kept while pkg.yaml loads, so the page doesn'
   expect(top()).toBe(before);
 });
 
+/** The heading's text, one string per rendered line. */
+function renderedLines(el: Element): string[] {
+  const lines = new Map<number, string>();
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (let i = 0; i < node.textContent!.length; i++) {
+      const range = document.createRange();
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const top = Math.round(range.getBoundingClientRect().top);
+      lines.set(top, (lines.get(top) ?? "") + node.textContent![i]);
+    }
+  }
+  return [...lines.entries()].sort(([a], [b]) => a - b).map(([, text]) => text);
+}
+
+test.each([
+  // Breaking at the owner's hyphen would leave "suzuki-" alone on the first line.
+  ["suzuki-shunsuke/pinact", ["suzuki-shunsuke/", "pinact"]],
+  // A hyphen after the slash is no break either while the name's part fits a line.
+  ["hashicorp/terraform-ls", ["hashicorp/", "terraform-ls"]],
+])("at 375px %s breaks after the slash, not at a hyphen", async (name, lines) => {
+  await page.viewport(375, 800);
+  const screen = await render(
+    <div style={{ padding: "0 16px" }}>
+      <PackageTitle name={name} latestVersion={new Promise(() => {})} />
+    </div>,
+  );
+  const heading = screen.getByRole("heading", { level: 1 });
+  await expect.element(heading).toBeVisible();
+  expect(renderedLines(heading.element())).toEqual(lines);
+  // Still one name to copy, find in the page and read aloud.
+  expect(heading.element().textContent).toBe(name);
+  await expect.element(heading).toHaveAccessibleName(name);
+});
+
+test("at 375px a part longer than a line still wraps instead of scrolling sideways", async () => {
+  await page.viewport(375, 800);
+  const name = "GoogleCloudPlatform/kubernetes-engine-cluster-autoscaler-operator";
+  const screen = await render(
+    <div style={{ padding: "0 16px" }}>
+      <PackageTitle name={name} latestVersion={new Promise(() => {})} />
+    </div>,
+  );
+  const heading = screen.getByRole("heading", { level: 1 });
+  await expect.element(heading).toBeVisible();
+  const lines = renderedLines(heading.element());
+  expect(lines[0]).toBe("GoogleCloudPlatform/");
+  expect(lines.join("")).toBe(name);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
+});
+
 test("Aliases reads 'Also known as' with each alias, and renders nothing without any", async () => {
   const screen = await render(<Aliases aliases={["stedolan/jq"]} />);
   await expect
