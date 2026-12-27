@@ -240,7 +240,7 @@ test.describe("the newest version's settings", () => {
     ]);
     await expect(facts.getByRole("cell").nth(2).getByRole("listitem")).toHaveText(["rg"]);
     await expect(page.getByRole("heading", { name: /^Commands/ })).toHaveCount(0);
-    const links = section(page, "Verification").getByRole("link");
+    const links = section(page, "Supply chain security").getByRole("link");
     await expectNames(links, [
       "Checksum: configured",
       "Cosign: not configured",
@@ -263,7 +263,7 @@ test.describe("the newest version's settings", () => {
   }) => {
     await page.goto("/packages/terraform-linters/tflint");
     await expect(
-      section(page, "Verification").getByRole("link", { name: "Cosign: configured" }),
+      section(page, "Supply chain security").getByRole("link", { name: "Cosign: configured" }),
     ).toBeVisible();
   });
 
@@ -271,7 +271,7 @@ test.describe("the newest version's settings", () => {
     page,
   }) => {
     await page.goto("/packages/sharkdp/bat");
-    const verification = section(page, "Verification");
+    const verification = section(page, "Supply chain security");
     await expectNames(verification.getByRole("link"), [
       "Checksum: not configured",
       "Cosign: not configured",

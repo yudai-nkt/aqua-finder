@@ -152,7 +152,7 @@ const VERIFICATION: Record<VerificationMethod, { label: string; href: string }> 
 export function Verification({ methods }: { methods: VerificationMethod[] }) {
   return (
     <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Verification</h2>
+      <h2 className={styles.sectionTitle}>Supply chain security</h2>
       <ul className={styles.chips}>
         {VERIFICATION_METHODS.map((method) => {
           const configured = methods.includes(method);

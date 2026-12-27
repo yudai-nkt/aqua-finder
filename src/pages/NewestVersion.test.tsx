@@ -224,7 +224,9 @@ test("Verification shows all five methods in a fixed order, each linked to aqua'
   const screen = await render(
     <Verification methods={["checksum", "github_artifact_attestations"]} />,
   );
-  await expect.element(screen.getByRole("heading", { name: "Verification" })).toBeVisible();
+  await expect
+    .element(screen.getByRole("heading", { name: "Supply chain security" }))
+    .toBeVisible();
   expect(screen.getByRole("list").elements()).toHaveLength(1);
   const links = screen.getByRole("link").elements() as HTMLAnchorElement[];
   const names = [
