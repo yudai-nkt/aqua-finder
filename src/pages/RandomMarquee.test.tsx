@@ -166,7 +166,29 @@ test("a focused card stops the cards and is moved clear of the edges", async () 
   }
 });
 
-test("after the row has moved, Tab lands on a card in view, and Home brings the first back", async () => {
+test.each([
+  // [time into the animation, the card Tab should land on]
+  { ms: 500, name: "owner-1/tool-1" }, // a few pixels past the edge: still the first card
+  { ms: 10 * 6000 + 1000, name: "owner-11/tool-11" }, // a sixth of the 11th card past the edge
+  { ms: 10 * 6000 + 4000, name: "owner-12/tool-12" }, // two thirds of it past: the next card
+])(
+  "after the row has moved ($ms ms), Tab lands on the card nearest the left edge, moved clear",
+  async ({ ms, name }) => {
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const screen = await renderMarquee(Promise.resolve(registry));
+    const region = screen.getByRole("region", { name: "Random picks" });
+    await expect.element(region.getByRole("link").first()).toBeInTheDocument();
+    animation(track()).currentTime = ms;
+
+    screen.getByRole("button", { name: "Pause", exact: true }).element().focus();
+    await userEvent.tab();
+    const focused = document.activeElement!;
+    expect(focused.textContent).toBe(name);
+    expect(inClearView(focused.closest("li")!)).toBe(true);
+  },
+);
+
+test("after the row has moved, Home brings the first card back", async () => {
   vi.spyOn(Math, "random").mockReturnValue(0.999);
   const screen = await renderMarquee(Promise.resolve(registry));
   const region = screen.getByRole("region", { name: "Random picks" });
@@ -177,12 +199,6 @@ test("after the row has moved, Tab lands on a card in view, and Home brings the 
 
   screen.getByRole("button", { name: "Pause", exact: true }).element().focus();
   await userEvent.tab();
-  const focused = document.activeElement!;
-  expect(focused.closest("ul")).not.toBeNull();
-  expect(inClearView(focused.closest("li")!)).toBe(true);
-  // The first card wholly in view: the 12th, since the 11th is partly past the left edge.
-  expect(focused.textContent).toBe("owner-12/tool-12");
-
   await userEvent.keyboard("{Home}");
   const firstCard = region.getByRole("link", { name: "owner-1/tool-1" });
   await expect.element(firstCard).toHaveFocus();
