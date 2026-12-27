@@ -48,12 +48,12 @@ export function Layout({
   }, [viaRandom, persisted, entryId, setStateSync]);
   const fromRandom = persisted || viaRandom;
   return (
-    // Home has a faint teardrop pattern behind <main>; pages with running text keep it plain.
+    // A faint teardrop pattern sits behind <main>; Privacy, a page of running text, keeps it plain.
     <div
       className={
-        location.pathname === ROUTE_PATHS.home
-          ? `${styles.shell} ${styles.patterned}`
-          : styles.shell
+        location.pathname === ROUTE_PATHS.privacy
+          ? styles.shell
+          : `${styles.shell} ${styles.patterned}`
       }
     >
       {/* route/path drive page views: the router uses the Navigation API, which the

@@ -50,7 +50,7 @@ test("every route serves the description and Open Graph tags in its HTML, before
   }
 });
 
-test("only Home has the teardrop pattern, behind <main> and full-bleed between header and footer", async ({
+test("Home and package pages have the teardrop pattern, full-bleed between header and footer; Privacy stays plain", async ({
   page,
 }) => {
   const look = async () => {
@@ -76,8 +76,11 @@ test("only Home has the teardrop pattern, behind <main> and full-bleed between h
   expect(home.footer).toBe("rgb(250, 250, 249)");
   expect(home.footerImage).toBe("none");
 
-  for (const path of ["/privacy", "/packages/BurntSushi/ripgrep"]) {
-    await page.goto(path);
-    expect((await look()).pattern).toBe("none");
-  }
+  await page.goto("/packages/BurntSushi/ripgrep");
+  await page.getByRole("heading", { level: 1, name: "BurntSushi/ripgrep" }).waitFor();
+  expect((await look()).pattern).toBe(home.pattern);
+
+  // Running text reads better on a plain ground.
+  await page.goto("/privacy");
+  expect((await look()).pattern).toBe("none");
 });
