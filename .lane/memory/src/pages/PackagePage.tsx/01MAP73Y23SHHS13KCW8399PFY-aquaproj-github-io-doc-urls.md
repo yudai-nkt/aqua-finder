@@ -3,9 +3,10 @@ id: 01MAP73Y23SHHS13KCW8399PFY
 anchor: const VERIFICATION
 created: 2026-12-25T09:04:40Z
 norm: '1'
-sig: 77ebc69fb744c7bb
-body_hash: c4972e7831cff899
-raw_hash: d5657bbac3c4f2e4
+sig: b8836572f51dfe5b
+body_hash: ab43d525f383f24c
+raw_hash: 6e966ee38e7aa195
+vouched: 2026-12-27T04:50:16Z
 lines: 161-173
 ---
 

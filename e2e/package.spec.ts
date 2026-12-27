@@ -240,22 +240,25 @@ test.describe("the newest version's settings", () => {
     ]);
     await expect(facts.getByRole("cell").nth(2).getByRole("listitem")).toHaveText(["rg"]);
     await expect(page.getByRole("heading", { name: /^Commands/ })).toHaveCount(0);
-    const links = section(page, "Supply chain security").getByRole("link");
-    await expectNames(links, [
+    const badges = section(page, "Supply chain security").getByRole("button");
+    await expectNames(badges, [
       "Checksum: configured",
       "Cosign: not configured",
       "SLSA provenance: not configured",
       "Artifact Attestations: configured",
       "Minisign: not configured",
     ]);
-    await expect(links.nth(0)).toHaveAttribute(
-      "href",
-      "https://aquaproj.github.io/docs/reference/security/checksum/",
-    );
-    await expect(links.nth(4)).toHaveAttribute(
+    // Each badge opens its popover, which links to aqua's docs; Escape closes it.
+    await badges.nth(4).click();
+    const minisign = page.getByRole("dialog", { name: "Minisign" });
+    await expect(minisign).toContainText("Not configured for this package.");
+    await expect(minisign.getByRole("link", { name: "aqua's docs on Minisign" })).toHaveAttribute(
       "href",
       "https://aquaproj.github.io/docs/reference/security/minisign/",
     );
+    await page.keyboard.press("Escape");
+    await expect(minisign).toBeHidden();
+    await expect(badges.nth(4)).toBeFocused();
   });
 
   test("cosign is configured when the newest version signs with it (terraform-linters/tflint)", async ({
@@ -263,7 +266,7 @@ test.describe("the newest version's settings", () => {
   }) => {
     await page.goto("/packages/terraform-linters/tflint");
     await expect(
-      section(page, "Supply chain security").getByRole("link", { name: "Cosign: configured" }),
+      section(page, "Supply chain security").getByRole("button", { name: "Cosign: configured" }),
     ).toBeVisible();
   });
 
@@ -272,7 +275,7 @@ test.describe("the newest version's settings", () => {
   }) => {
     await page.goto("/packages/sharkdp/bat");
     const verification = section(page, "Supply chain security");
-    await expectNames(verification.getByRole("link"), [
+    await expectNames(verification.getByRole("button"), [
       "Checksum: not configured",
       "Cosign: not configured",
       "SLSA provenance: not configured",
