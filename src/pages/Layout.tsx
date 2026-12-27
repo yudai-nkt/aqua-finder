@@ -13,6 +13,7 @@ import { PageErrorBoundary } from "../components/PageErrorBoundary.tsx";
 import { ArrivedViaRandomContext } from "../random/arrivedViaRandom.ts";
 import { isFromRandom } from "../random/navigateFromRandom.ts";
 import { REGISTRY_REF, SOURCE_REPO_URL } from "../registry/config.ts";
+import { ROUTE_PATHS } from "../routePaths.ts";
 import styles from "./Layout.module.css";
 
 /** This entry was opened by Random: kept in history so Back to it still offers "Roll again". */
@@ -47,7 +48,14 @@ export function Layout({
   }, [viaRandom, persisted, entryId, setStateSync]);
   const fromRandom = persisted || viaRandom;
   return (
-    <div className={styles.shell}>
+    // Home has a faint teardrop pattern behind <main>; pages with running text keep it plain.
+    <div
+      className={
+        location.pathname === ROUTE_PATHS.home
+          ? `${styles.shell} ${styles.patterned}`
+          : styles.shell
+      }
+    >
       {/* route/path drive page views: the router uses the Navigation API, which the
           package's History-API auto-tracking does not see. */}
       <Analytics
