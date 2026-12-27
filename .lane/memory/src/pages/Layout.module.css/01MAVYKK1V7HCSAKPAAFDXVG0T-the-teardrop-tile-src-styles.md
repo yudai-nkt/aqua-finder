@@ -3,6 +3,10 @@ id: 01MAVYKK1V7HCSAKPAAFDXVG0T
 anchor: '@file'
 created: 2026-12-27T14:31:22Z
 norm: '1'
+sig: c6e259bab043bcfa
+body_hash: 57e7c9121e26ff20
+raw_hash: 68ce680025afa468
+lines: 1-131
 supersedes: 01MAVK6Z4CFYE3TQP4F4FYZ85Y
 ---
 
