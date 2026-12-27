@@ -91,8 +91,11 @@ test("in forced colors the switch keeps an outline and its two states look diffe
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/packages/BurntSushi/ripgrep");
   const globalSwitch = page.getByRole("switch", { name: "Install globally" });
+  // The track's background-color transition starts on check(); read the colors once it and the
+  // thumb's have finished, or the track can still show the off color.
   const look = () =>
-    globalSwitch.evaluate((el) => {
+    globalSwitch.evaluate(async (el) => {
+      await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished));
       const s = getComputedStyle(el);
       const thumb = getComputedStyle(el, "::before");
       return {
