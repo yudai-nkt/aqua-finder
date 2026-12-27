@@ -1,4 +1,11 @@
-import { expect, resultNames, searchBox, test, waitForRegistry } from "./support.ts";
+import {
+  expect,
+  FIXTURE_PACKAGE_COUNT,
+  resultNames,
+  searchBox,
+  test,
+  waitForRegistry,
+} from "./support.ts";
 
 test("a failed registry load offers Retry, and Retry recovers", async ({ page, registry }) => {
   registry.failing = true;
@@ -83,4 +90,44 @@ test("Home and package pages have the teardrop pattern, full-bleed between heade
   // Running text reads better on a plain ground.
   await page.goto("/privacy");
   expect((await look()).pattern).toBe("none");
+});
+
+test("Home asks the question in its hero, with the package count beside it instead of in the footer", async ({
+  page,
+  registry,
+}) => {
+  await registry.holdAfter(20_000);
+  await page.goto("/");
+  const main = page.getByRole("main");
+  const footer = page.getByRole("contentinfo");
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Is it in aqua?");
+  await expect(
+    page.getByRole("searchbox", { name: "Search by name, command or keyword." }),
+  ).toBeFocused();
+  // The count alone shows the progress: it stays short of the total while the registry is held.
+  const count = main.getByText(/^[\d,]+ packages$/);
+  await expect(count).toBeVisible();
+  await expect(count).not.toHaveText(`${FIXTURE_PACKAGE_COUNT} packages`);
+  await expect(main.getByText(/Loading… [\d,]+ packages/)).toHaveCount(0);
+  await expect(footer).not.toContainText("packages");
+
+  await registry.release(page);
+  await expect(main.getByText(`${FIXTURE_PACKAGE_COUNT} packages`, { exact: true })).toBeVisible();
+  await expect(footer).toContainText("registry: main");
+  await expect(footer).not.toContainText("packages");
+});
+
+test("pages other than Home show no package count, while loading or after", async ({
+  page,
+  registry,
+}) => {
+  await registry.holdAfter(20_000);
+  await page.goto("/packages/BurntSushi/ripgrep");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("BurntSushi/ripgrep");
+  await expect(page.locator("body")).not.toContainText("packages");
+
+  await registry.release(page);
+  await waitForRegistry(page);
+  await expect(page.getByRole("contentinfo")).toContainText("registry: main");
+  await expect(page.locator("body")).not.toContainText("packages");
 });

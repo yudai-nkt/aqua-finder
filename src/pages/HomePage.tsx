@@ -4,6 +4,8 @@ import { useSearchParams, type RouteComponentProps } from "@funstack/router";
 import { useDeferredValue, useState } from "react";
 import { CopyButton } from "../components/CopyButton.tsx";
 import { Highlight } from "../components/Highlight.tsx";
+import { Icon } from "../components/Icon.tsx";
+import { LoadStatus } from "../components/LoadStatus.tsx";
 import { RegistryGate } from "../components/RegistryGate.tsx";
 import { aquaGenerateCommand, packageUrl } from "../packages/commands.ts";
 import { emptyResultMessage } from "../packages/emptyResultMessage.ts";
@@ -65,23 +67,39 @@ export function HomePage({
   return (
     <RegistryGate>
       <div className={styles.page}>
-        <label htmlFor="q" className={styles.label}>
-          Is it in aqua? Search by name, command or keyword
-        </label>
-        <input
-          id="q"
-          type="search"
-          className={styles.search}
-          autoFocus
-          autoComplete="off"
-          spellCheck={false}
-          value={query}
-          onChange={(e) => {
-            const q = e.target.value;
-            setQuery(q);
-            setStateSync({ q });
-          }}
-        />
+        <div className={styles.hero}>
+          {/* The count rises as the registry streams in; no other page shows it. */}
+          <div className={styles.titleRow}>
+            <h1 className={styles.title}>
+              Is it in <span className={styles.aqua}>aqua</span>?
+            </h1>
+            <span className={styles.count}>
+              <LoadStatus />
+            </span>
+          </div>
+          <label htmlFor="q" className={styles.label}>
+            Search by name, command or keyword.
+          </label>
+        </div>
+        <div className={styles.searchField}>
+          <span className={styles.searchIcon}>
+            <Icon name="search" size={20} />
+          </span>
+          <input
+            id="q"
+            type="search"
+            className={styles.search}
+            autoFocus
+            autoComplete="off"
+            spellCheck={false}
+            value={query}
+            onChange={(e) => {
+              const q = e.target.value;
+              setQuery(q);
+              setStateSync({ q });
+            }}
+          />
+        </div>
         {/* The pending dimming lives out here: SearchResults only receives the deferred query, so
             the urgent render of a keystroke reuses its cached element and never re-runs the search. */}
         <div
