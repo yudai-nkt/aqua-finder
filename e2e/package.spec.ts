@@ -168,13 +168,13 @@ test.describe("the package's own file", () => {
     await page.goto("/packages/NetApp/trident/tridentctl");
     await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
     await title(page).evaluate((h1) => h1.setAttribute("data-e2e-marker", "from-own-file"));
-    const detail = page.getByRole("checkbox", { name: /Include description and link/ });
-    await detail.focus();
+    const globalSwitch = page.getByRole("switch", { name: "Install globally" });
+    await globalSwitch.focus();
 
     await registry.release(page);
     await waitForRegistry(page);
     await expect(title(page)).toHaveAttribute("data-e2e-marker", "from-own-file");
-    await expect(detail).toBeFocused();
+    await expect(globalSwitch).toBeFocused();
   });
 
   test("the registry wins while the package's own file is still pending", async ({
@@ -373,8 +373,8 @@ test.describe("more from the same owner", () => {
     await page.goto("/packages/hashicorp/terraform");
     const section = moreFrom(page, "hashicorp");
     await expect(section.getByRole("link")).toHaveText(["packer", "terraform-ls", "vault"]);
-    // Last on the page, after "Add it to your project".
-    const install = page.getByRole("heading", { name: "Add it to your project" });
+    // Last on the page, after "Install".
+    const install = page.getByRole("heading", { name: "Install" });
     const [installBox, sectionBox] = [await install.boundingBox(), await section.boundingBox()];
     expect(sectionBox!.y).toBeGreaterThan(installBox!.y);
 
@@ -398,7 +398,7 @@ test.describe("more from the same owner", () => {
   }) => {
     await page.goto("/packages/BurntSushi/ripgrep");
     await waitForRegistry(page);
-    await expect(page.getByRole("heading", { name: "Add it to your project" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Install" })).toBeVisible();
     await expect(page.getByRole("main").getByRole("heading", { name: /^More from/ })).toHaveCount(
       0,
     );

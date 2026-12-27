@@ -13,8 +13,9 @@ export function parseGenerateFlags(raw: string | null): GenerateFlags {
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
     return DEFAULT_GENERATE_FLAGS;
-  const { global, detail } = parsed as Record<string, unknown>;
-  return { global: global === true, detail: detail === true };
+  // Earlier versions also stored `detail` (aqua's --detail); it is ignored.
+  const { global } = parsed as Record<string, unknown>;
+  return { global: global === true };
 }
 
 const usePreference = storedPreference(
@@ -23,7 +24,7 @@ const usePreference = storedPreference(
   DEFAULT_GENERATE_FLAGS,
 );
 
-/** The `aqua generate` flag toggles, persisted in localStorage and shared by every copy button. */
+/** Whether to install globally (-g), persisted in localStorage and shared by every copy button. */
 export function useGenerateFlags(): [GenerateFlags, (next: GenerateFlags) => void] {
   const [flags, setRaw] = usePreference();
   return [flags, (next) => setRaw(JSON.stringify(next))];

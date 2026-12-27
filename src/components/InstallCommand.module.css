@@ -3,28 +3,78 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
-.toggles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-}
 .toggle {
   display: inline-flex;
+  margin-inline-start: auto;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 44px;
   font-size: 14px;
   cursor: pointer;
 }
-.toggle input {
-  width: 18px;
-  height: 18px;
+/* The input is the track and ::before the thumb. :checked is the optimistic state. */
+.switch {
+  appearance: none;
+  flex: none;
   margin: 0;
-  accent-color: var(--color-accent);
+  inline-size: 36px;
+  block-size: 20px;
+  border-radius: 999px;
+  /* #71717a on the #fafaf9 ground is 4.6:1, past the 3:1 a control's edge needs. */
+  background: #71717a;
+  cursor: inherit;
+  transition: background-color 120ms;
 }
-.flag {
-  font-size: 12px;
-  color: var(--color-muted);
+.switch::before {
+  content: "";
+  display: block;
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: translate 120ms;
+}
+.switch:checked {
+  background: var(--color-accent);
+}
+.switch:checked::before {
+  translate: 16px 0;
+}
+.switch:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+/* Forced colors replace backgrounds with Canvas and drop shadows, which would leave nothing to
+   tell on from off. Opt out and draw both states in system colors: an outlined track, a
+   CanvasText thumb, and a Highlight fill when on. */
+@media (forced-colors: active) {
+  .switch,
+  .switch::before {
+    forced-color-adjust: none;
+  }
+  .switch {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+  .switch::before {
+    margin: 1px;
+    background: CanvasText;
+    box-shadow: none;
+  }
+  .switch:checked {
+    background: Highlight;
+  }
+  .switch:checked::before {
+    background: HighlightText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::before {
+    transition: none;
+  }
 }
 .block {
   display: grid;
@@ -45,16 +95,27 @@
   content: "$ " / "";
   color: #71717a;
 }
+/* The tabs and the switch: a split row. Where both don't fit (under about 320px of content),
+   wrap-reverse puts the switch on the line above, so the tabs keep the row's underline. */
+.bar {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
 .tabs {
   display: grid;
   grid-auto-flow: column;
   justify-content: start;
+  align-self: end;
   gap: 4px;
-  border-bottom: 1px solid var(--color-border);
 }
 .tab {
   min-height: 44px;
-  padding: 0 14px;
+  /* 10px keeps the tabs and the switch on one row in a 327px column (375px screens). */
+  padding: 0 10px;
   border: none;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;

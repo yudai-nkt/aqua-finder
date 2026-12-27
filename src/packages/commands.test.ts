@@ -11,16 +11,9 @@ test("aquaGenerateCommand defaults to -i only", () => {
   expect(aquaGenerateCommand("BurntSushi/ripgrep")).toBe("aqua generate -i BurntSushi/ripgrep");
 });
 
-test("aquaGenerateCommand orders flags -i, -g, --detail", () => {
-  expect(aquaGenerateCommand("x/y", { global: true, detail: true })).toBe(
-    "aqua generate -i -g --detail x/y",
-  );
-  expect(aquaGenerateCommand("x/y", { global: false, detail: true })).toBe(
-    "aqua generate -i --detail x/y",
-  );
-  expect(aquaGenerateCommand("x/y", { global: true, detail: false })).toBe(
-    "aqua generate -i -g x/y",
-  );
+test("aquaGenerateCommand puts -g after -i", () => {
+  expect(aquaGenerateCommand("x/y", { global: true })).toBe("aqua generate -i -g x/y");
+  expect(aquaGenerateCommand("x/y", { global: false })).toBe("aqua generate -i x/y");
 });
 
 test("packageUrl encodes each segment but keeps slashes", () => {
@@ -30,16 +23,14 @@ test("packageUrl encodes each segment but keeps slashes", () => {
 
 test("mise use", () => {
   expect(miseUseCommand("BurntSushi/ripgrep")).toBe("mise use aqua:BurntSushi/ripgrep");
-  expect(miseUseCommand("kubernetes/kubernetes/kubectl", { global: true, detail: true })).toBe(
+  expect(miseUseCommand("kubernetes/kubernetes/kubectl", { global: true })).toBe(
     "mise use -g aqua:kubernetes/kubernetes/kubectl",
   );
 });
 
 test("pnpm add: -D by default, -g when global", () => {
   expect(pnpmAddCommand("cli/cli")).toBe("pnpm add -D aqua:cli/cli");
-  expect(pnpmAddCommand("cli/cli", { global: true, detail: true })).toBe(
-    "pnpm add -g aqua:cli/cli",
-  );
+  expect(pnpmAddCommand("cli/cli", { global: true })).toBe("pnpm add -g aqua:cli/cli");
 });
 
 const repo = { owner: "o", name: "r" };

@@ -103,7 +103,7 @@ function PackageDetail({ pkg }: { pkg: Package }) {
       <SupportMatrix envs={pkg.supportedEnvs} />
       {/* A future GitHub-derived section goes here, in its own Suspense boundary (spec §7.4). */}
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Add it to your project</h2>
+        <h2 className={styles.sectionTitle}>Install</h2>
         <InstallCommand pkg={pkg} />
       </section>
       <Suspense fallback={null}>

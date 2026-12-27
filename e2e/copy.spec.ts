@@ -23,20 +23,18 @@ test("the copy button copies the command and says Copied without changing width"
   expect((await copied.boundingBox())?.width).toBe(before?.width);
 });
 
-test("-g and --detail change the command and persist to Home after reload", async ({ page }) => {
+test("-g changes the command and persists to Home after reload", async ({ page }) => {
   await page.goto("/packages/BurntSushi/ripgrep");
   const command = page.getByRole("main").locator("code", { hasText: /^aqua generate/ });
   await expect(command).toHaveText("aqua generate -i BurntSushi/ripgrep");
 
-  await page.getByRole("checkbox", { name: /Global configuration/ }).check();
+  const globalSwitch = page.getByRole("switch", { name: "Install globally" });
+  await globalSwitch.check();
   await expect(command).toHaveText("aqua generate -i -g BurntSushi/ripgrep");
-  await page.getByRole("checkbox", { name: /Include description and link/ }).check();
-  await expect(command).toHaveText("aqua generate -i -g --detail BurntSushi/ripgrep");
 
   await page.reload();
-  await expect(command).toHaveText("aqua generate -i -g --detail BurntSushi/ripgrep");
-  await expect(page.getByRole("checkbox", { name: /Global configuration/ })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: /Include description and link/ })).toBeChecked();
+  await expect(command).toHaveText("aqua generate -i -g BurntSushi/ripgrep");
+  await expect(globalSwitch).toBeChecked();
 
   await page.getByRole("banner").getByRole("link", { name: "Aqua Finder" }).click();
   await waitForRegistry(page);
@@ -46,9 +44,9 @@ test("-g and --detail change the command and persist to Home after reload", asyn
     .getByRole("button", { name: "Copy aqua generate command for BurntSushi/ripgrep" })
     .click();
   await expect(
-    page.getByRole("button", { name: "Copied: aqua generate -i -g --detail BurntSushi/ripgrep" }),
+    page.getByRole("button", { name: "Copied: aqua generate -i -g BurntSushi/ripgrep" }),
   ).toBeVisible();
-  expect(await readClipboard(page)).toBe("aqua generate -i -g --detail BurntSushi/ripgrep");
+  expect(await readClipboard(page)).toBe("aqua generate -i -g BurntSushi/ripgrep");
 });
 
 test("the chosen tool opens first on other detail pages and after reload", async ({ page }) => {
@@ -85,4 +83,28 @@ test("the chosen tool opens first on other detail pages and after reload", async
     .getByRole("button", { name: "Copy aqua generate command for BurntSushi/ripgrep" })
     .click();
   expect(await readClipboard(page)).toBe("aqua generate -i BurntSushi/ripgrep");
+});
+
+test("in forced colors the switch keeps an outline and its two states look different", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/packages/BurntSushi/ripgrep");
+  const globalSwitch = page.getByRole("switch", { name: "Install globally" });
+  const look = () =>
+    globalSwitch.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const thumb = getComputedStyle(el, "::before");
+      return {
+        border: `${s.borderTopStyle} ${s.borderTopWidth}`,
+        track: s.backgroundColor,
+        thumb: thumb.backgroundColor,
+      };
+    });
+  const off = await look();
+  expect(off.border).not.toMatch(/^none|0px$/);
+  expect(off.thumb).not.toBe(off.track);
+  await globalSwitch.check();
+  const on = await look();
+  expect(on.track).not.toBe(off.track);
 });

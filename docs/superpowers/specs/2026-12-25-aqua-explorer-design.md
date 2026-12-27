@@ -247,6 +247,9 @@ chosen detail layout).
   - Their state persists in `localStorage` and applies to every copy button
     (search rows and detail).
   - Flag order: `-i`, then `-g`, then `--detail`.
+
+> Update 2026-12-27: `--detail` was dropped. One "Install globally" switch above the tool tabs sets `-g` for every tool, and the section is titled "Install".
+
 - **Search result copy button:** a clipboard icon plus the monospace text
   `aqua generate`. Its `aria-label` is the full "Copy aqua generate command
   for <name>". After copying, it shows "Copied" briefly. "Copy command" was

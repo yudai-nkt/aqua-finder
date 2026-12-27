@@ -1,17 +1,16 @@
 import type { Package } from "../registry/types.ts";
 
-export type GenerateFlags = { global: boolean; detail: boolean };
+export type GenerateFlags = { global: boolean };
 
-export const DEFAULT_GENERATE_FLAGS: GenerateFlags = { global: false, detail: false };
+export const DEFAULT_GENERATE_FLAGS: GenerateFlags = { global: false };
 
-/** `aqua generate -i [-g] [--detail] <name>` */
+/** `aqua generate -i [-g] <name>` */
 export function aquaGenerateCommand(
   name: string,
   flags: GenerateFlags = DEFAULT_GENERATE_FLAGS,
 ): string {
   const parts = ["aqua", "generate", "-i"];
   if (flags.global) parts.push("-g");
-  if (flags.detail) parts.push("--detail");
   parts.push(name);
   return parts.join(" ");
 }
@@ -20,7 +19,7 @@ export type InstallTool = "aqua" | "mise" | "pnpm";
 
 export const INSTALL_TOOLS: readonly InstallTool[] = ["aqua", "mise", "pnpm"];
 
-/** `mise use [-g] aqua:<name>`; `--detail` has no mise counterpart. */
+/** `mise use [-g] aqua:<name>` */
 export function miseUseCommand(
   name: string,
   flags: GenerateFlags = DEFAULT_GENERATE_FLAGS,
@@ -30,7 +29,7 @@ export function miseUseCommand(
 
 /**
  * `pnpm add -D aqua:<name>`, or `-g` for a global install. pnpm accepts aqua tools only as
- * devDependencies (or globally); `--detail` has no pnpm counterpart.
+ * devDependencies (or globally).
  */
 export function pnpmAddCommand(
   name: string,
