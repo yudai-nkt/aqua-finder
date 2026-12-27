@@ -3,6 +3,10 @@ id: 01MATWMMA44G7B8G4Z245YMBC5
 anchor: '@file'
 created: 2026-12-27T04:37:44Z
 norm: '1'
+sig: edf1f0b3b89a67af
+body_hash: 9a3ca1f72e6da81d
+raw_hash: ca633b08dd842cf8
+lines: 1-41
 supersedes: 01MATW8MHN6JJA7EJ66J4W5F7R
 ---
 
