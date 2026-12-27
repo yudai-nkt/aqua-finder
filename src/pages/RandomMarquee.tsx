@@ -99,9 +99,11 @@ function Cards({ paused }: { paused: boolean }) {
           if (index === null) return;
           setActive(index);
           // Tab from outside lands on the card left last, which the row may have carried off
-          // screen since: take the first card in view instead.
+          // screen since: take the card nearest the clear area's left edge instead (focusCard
+          // moves it clear). Not the first card wholly in view: the row never stops, so the edge
+          // card is nearly always a pixel or so into the fade and would be skipped.
           const fromOutside = !list.contains(e.relatedTarget as Node | null);
-          if (fromOutside && !inClearView(list, index)) focusCard(list, firstInView(list));
+          if (fromOutside && !inClearView(list, index)) focusCard(list, nearestToLeftEdge(list));
         }}
       >
         {order.map((pkg, i) => (
@@ -158,10 +160,10 @@ function inClearView(list: HTMLElement, i: number): boolean {
   return card.left >= left - 0.5 && card.right <= right + 0.5;
 }
 
-/** The first card wholly inside the clear area. */
-function firstInView(list: HTMLElement): number {
+/** The card nearest the clear area's left edge: one more than half past it counts as gone. */
+function nearestToLeftEdge(list: HTMLElement): number {
   const { left, card } = bounds(list, 0);
-  const i = Math.max(0, Math.ceil((left - card.left - 0.5) / pitchOf(list)));
+  const i = Math.max(0, Math.round((left - card.left) / pitchOf(list)));
   return Math.min(i, list.children.length - 1);
 }
 
