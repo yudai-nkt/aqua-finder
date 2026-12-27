@@ -28,7 +28,7 @@ test("-g changes the command and persists to Home after reload", async ({ page }
   const command = page.getByRole("main").locator("code", { hasText: /^aqua generate/ });
   await expect(command).toHaveText("aqua generate -i BurntSushi/ripgrep");
 
-  const globalSwitch = page.getByRole("switch", { name: "Install globally -g" });
+  const globalSwitch = page.getByRole("switch", { name: "Install globally" });
   await globalSwitch.check();
   await expect(command).toHaveText("aqua generate -i -g BurntSushi/ripgrep");
 
@@ -90,7 +90,7 @@ test("in forced colors the switch keeps an outline and its two states look diffe
 }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/packages/BurntSushi/ripgrep");
-  const globalSwitch = page.getByRole("switch", { name: "Install globally -g" });
+  const globalSwitch = page.getByRole("switch", { name: "Install globally" });
   const look = () =>
     globalSwitch.evaluate((el) => {
       const s = getComputedStyle(el);

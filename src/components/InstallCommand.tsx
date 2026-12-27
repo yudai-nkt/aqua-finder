@@ -39,24 +39,18 @@ const TOOLS: Record<
 };
 
 /**
- * One -g switch shared by every tool, then tabs for aqua, mise and pnpm (the choice persisted),
- * each with its install command and a copy button, or a one-line reason when that tool can't
- * install the package.
+ * Tabs for aqua, mise and pnpm (the choice persisted), with one -g switch at the end of their row
+ * shared by every tool. Each panel shows its install command and a copy button, or a one-line
+ * reason when that tool can't install the package.
  */
 export function InstallCommand({ pkg }: { pkg: Pick<Package, "name" | "type" | "repo"> }) {
   const [tool, setTool] = useInstallTool();
   const [flags, setFlags] = useGenerateFlags();
   return (
-    <div className={styles.root}>
-      <label className={styles.toggle}>
-        <Switch
-          checked={flags.global}
-          checkedChangeAction={(global) => setFlags({ global })}
-          className={styles.switch}
-        />
-        Install globally <code className={styles.flag}>-g</code>
-      </label>
-      <Tabs.Root<InstallTool> value={tool} valueChangeAction={setTool} className={styles.tools}>
+    <Tabs.Root<InstallTool> value={tool} valueChangeAction={setTool} className={styles.root}>
+      {/* The switch shares the tabs' row but sits outside the tab list, whose children must all
+          be tabs. Tab order: the tabs, the switch, the panel. */}
+      <div className={styles.bar}>
         <Tabs.List aria-label="Install with" className={styles.tabs}>
           {INSTALL_TOOLS.map((t) => (
             <Tabs.Tab<InstallTool> key={t} value={t} className={styles.tab}>
@@ -64,18 +58,26 @@ export function InstallCommand({ pkg }: { pkg: Pick<Package, "name" | "type" | "
             </Tabs.Tab>
           ))}
         </Tabs.List>
-        {INSTALL_TOOLS.map((t) => (
-          // The panel starts with the command text, not a control, so it keeps its own tab stop.
-          <Tabs.Panel<InstallTool> key={t} value={t} className={styles.panel}>
-            {canInstall(t, pkg) ? (
-              <ToolCommand tool={t} name={pkg.name} flags={flags} />
-            ) : (
-              <p className={styles.unsupported}>{TOOLS[t].unsupported}</p>
-            )}
-          </Tabs.Panel>
-        ))}
-      </Tabs.Root>
-    </div>
+        <label className={styles.toggle}>
+          <Switch
+            checked={flags.global}
+            checkedChangeAction={(global) => setFlags({ global })}
+            className={styles.switch}
+          />
+          Install globally
+        </label>
+      </div>
+      {INSTALL_TOOLS.map((t) => (
+        // The panel starts with the command text, not a control, so it keeps its own tab stop.
+        <Tabs.Panel<InstallTool> key={t} value={t} className={styles.panel}>
+          {canInstall(t, pkg) ? (
+            <ToolCommand tool={t} name={pkg.name} flags={flags} />
+          ) : (
+            <p className={styles.unsupported}>{TOOLS[t].unsupported}</p>
+          )}
+        </Tabs.Panel>
+      ))}
+    </Tabs.Root>
   );
 }
 

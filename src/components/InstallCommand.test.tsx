@@ -24,7 +24,7 @@ beforeEach(async () => {
 });
 
 const globalSwitch = (screen: Awaited<ReturnType<typeof render>>) =>
-  screen.getByRole("switch", { name: "Install globally -g" });
+  screen.getByRole("switch", { name: "Install globally" });
 
 test.each([{ global: false }, { global: true }])(
   "the command and the copied text match aquaGenerateCommand for %o",
@@ -40,14 +40,44 @@ test.each([{ global: false }, { global: true }])(
   },
 );
 
-test("one -g switch sits above the tabs, outside every panel, and there is no --detail", async () => {
-  const screen = await render(<InstallCommand pkg={pkg} />);
-  const switchEl = globalSwitch(screen).element();
+// Content widths of the detail page at 1280px, 375px and 320px (24px gutters).
+test.each([960, 327])(
+  "in %ipx one -g switch sits at the end of the tabs' row, outside the tab list and every panel",
+  async (width) => {
+    const screen = await render(
+      <div style={{ width }}>
+        <InstallCommand pkg={pkg} />
+      </div>,
+    );
+    const switchEl = globalSwitch(screen).element();
+    const tabList = screen.getByRole("tablist", { name: "Install with" }).element();
+    expect(tabList.contains(switchEl)).toBe(false);
+    expect(screen.getByRole("tabpanel").getByRole("switch").query()).toBeNull();
+    // Same row, to the right of the tabs, its right edge on the section's.
+    const list = tabList.getBoundingClientRect();
+    const label = switchEl.closest("label")!.getBoundingClientRect();
+    const root = screen.container.firstElementChild!.getBoundingClientRect();
+    expect(label.top).toBeLessThan(list.bottom);
+    expect(label.bottom).toBeGreaterThan(list.top);
+    expect(switchEl.getBoundingClientRect().left).toBeGreaterThan(list.right - 1);
+    expect(Math.round(label.right)).toBe(Math.round(root.right));
+    expect(screen.getByText(/--detail/).query()).toBeNull();
+    expect(screen.getByRole("checkbox").query()).toBeNull();
+  },
+);
+
+test("in 272px the switch wraps above the tabs, which keep the row's underline", async () => {
+  const screen = await render(
+    <div style={{ width: 272 }}>
+      <InstallCommand pkg={pkg} />
+    </div>,
+  );
   const tabList = screen.getByRole("tablist", { name: "Install with" }).element();
-  expect(switchEl.compareDocumentPosition(tabList) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(screen.getByRole("tabpanel").getByRole("switch").query()).toBeNull();
-  expect(screen.getByText(/--detail/).query()).toBeNull();
-  expect(screen.getByRole("checkbox").query()).toBeNull();
+  const bar = tabList.parentElement!.getBoundingClientRect();
+  const list = tabList.getBoundingClientRect();
+  const label = globalSwitch(screen).element().closest("label")!.getBoundingClientRect();
+  expect(label.bottom).toBeLessThanOrEqual(list.top + 1);
+  expect(Math.round(list.bottom)).toBe(Math.round(bar.bottom - 1));
 });
 
 test("the $ prompt is a ::before decoration, not part of the command text", async () => {

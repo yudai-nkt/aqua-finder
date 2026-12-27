@@ -1,12 +1,11 @@
-.root,
-.tools {
+.root {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 .toggle {
   display: inline-flex;
-  justify-self: start;
+  margin-inline-start: auto;
   align-items: center;
   gap: 10px;
   min-height: 44px;
@@ -77,10 +76,6 @@
     transition: none;
   }
 }
-.flag {
-  font-size: 12px;
-  color: var(--color-muted);
-}
 .block {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -100,16 +95,27 @@
   content: "$ " / "";
   color: #71717a;
 }
+/* The tabs and the switch: a split row. Where both don't fit (under about 320px of content),
+   wrap-reverse puts the switch on the line above, so the tabs keep the row's underline. */
+.bar {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
 .tabs {
   display: grid;
   grid-auto-flow: column;
   justify-content: start;
+  align-self: end;
   gap: 4px;
-  border-bottom: 1px solid var(--color-border);
 }
 .tab {
   min-height: 44px;
-  padding: 0 14px;
+  /* 10px keeps the tabs and the switch on one row in a 327px column (375px screens). */
+  padding: 0 10px;
   border: none;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;

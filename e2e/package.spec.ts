@@ -168,7 +168,7 @@ test.describe("the package's own file", () => {
     await page.goto("/packages/NetApp/trident/tridentctl");
     await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
     await title(page).evaluate((h1) => h1.setAttribute("data-e2e-marker", "from-own-file"));
-    const globalSwitch = page.getByRole("switch", { name: "Install globally -g" });
+    const globalSwitch = page.getByRole("switch", { name: "Install globally" });
     await globalSwitch.focus();
 
     await registry.release(page);
