@@ -1,5 +1,7 @@
 # Install command tabs (aqua / mise / pnpm) — short design
 
+> Update 2026-12-27: `--detail` was dropped. One "Install globally" switch above the tool tabs sets `-g` for every tool, and the section is titled "Install".
+
 ## Intent
 
 People who manage CLIs with mise or pnpm rather than aqua should be able to use Aqua Finder too.

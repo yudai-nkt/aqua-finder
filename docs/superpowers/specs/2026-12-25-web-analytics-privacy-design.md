@@ -75,6 +75,7 @@ privacy policy that says plainly what is and isn't collected.
   - what is not collected (search terms, copied commands);
   - `localStorage` holding only the `--detail` / `-g` toggle state, which
     never leaves the device;
+    (Update 2026-12-27: `--detail` was dropped; the stored settings are now `-g` and the chosen install tool.)
   - third parties contacted, with links to their policies:
     - Vercel (hosting and analytics): https://vercel.com/legal/privacy-notice
       and https://vercel.com/docs/analytics/privacy-policy;
