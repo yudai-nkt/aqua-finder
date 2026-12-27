@@ -357,11 +357,19 @@
 }
 
 /* A verification method's popover. The UA stylesheet centers popovers (inset: 0; margin: auto):
-   reset both so it sits under its badge. Never set display here: it would show it closed. */
+   reset both. Never set display here: it would show it closed.
+   Placement is ours (side={null} keeps FUNSTACK UI from writing it inline): under its badge,
+   left edges aligned, flipping when it doesn't fit. Never override position-area with !important:
+   the browser applies a flip below !important declarations, so the popup would never flip. */
 .methodPopup {
   inset: auto;
+  position-area: span-self-x-end bottom;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
   /* The end margin keeps the gutter when the browser pushes a popup that fits nowhere back to the
-     viewport's edge (a badge near the end of a narrow row); a flip swaps the margins with it. */
+     viewport's edge; a flip swaps the margins with it. */
   margin-block: 6px;
   margin-inline: 0 var(--gutter);
   inline-size: min(22rem, calc(100vw - 2 * var(--gutter)));
@@ -373,6 +381,18 @@
   color: var(--color-ink);
   font-size: 14px;
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.16);
+}
+/* On a narrow screen the popup is wider than the room beside most badges, so no placement next to
+   the badge fits and the browser keeps the first (below) even with no room there; opening then
+   scrolls the page. Span the gutters instead, so only above or below is left to choose. */
+@media (max-width: 640px) {
+  .methodPopup {
+    position-area: block-end span-all;
+    position-try-fallbacks: flip-block;
+    inline-size: auto;
+    justify-self: stretch;
+    margin-inline: var(--gutter);
+  }
 }
 .methodPopup:popover-open {
   display: grid;

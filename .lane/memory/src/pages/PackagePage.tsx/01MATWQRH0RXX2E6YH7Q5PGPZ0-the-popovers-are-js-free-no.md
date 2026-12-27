@@ -4,8 +4,9 @@ anchor: function Verification
 created: 2026-12-27T04:39:27Z
 norm: '1'
 sig: cf197042f6439ca9
-body_hash: 05e2f07aa7c6cd11
-raw_hash: 9ba1e715e8c469b4
+body_hash: efa8b7f06827c048
+raw_hash: 794a80042cafa3ab
+vouched: 2026-12-27T05:02:14Z
 lines: 173-219
 ---
 

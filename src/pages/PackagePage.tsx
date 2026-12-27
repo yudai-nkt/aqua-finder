@@ -192,8 +192,8 @@ export function Verification({ methods }: { methods: VerificationMethod[] }) {
                     {`${label}: ${configured ? "configured" : "not configured"}`}
                   </span>
                 </Popover.Trigger>
-                <Popover.Popup align="start" className={styles.methodPopup}>
-                  <Popover.Title render={<h3 />} className={styles.methodTitle}>
+                <Popover.Popup side={null} initialFocus="h3" className={styles.methodPopup}>
+                  <Popover.Title render={<h3 tabIndex={-1} />} className={styles.methodTitle}>
                     {label}
                   </Popover.Title>
                   {/* The state, the text and any tip together are the dialog's description, so

@@ -399,3 +399,25 @@ test("at 375px a popover from the row's last badge stays inside the page's gutte
   expect(box.left).toBeLessThan(badge.getBoundingClientRect().left);
   await page.viewport(1024, 800);
 });
+
+test("at 375px a popover with no room below opens above its badge without scrolling the page", async () => {
+  await page.viewport(375, 667);
+  // The badges sit near the bottom of the viewport, on a page long enough to scroll.
+  const screen = await render(
+    <div style={{ padding: "500px 24px 2000px" }}>
+      <Verification methods={[]} />
+    </div>,
+  );
+  window.scrollTo(0, 0);
+  await screen.getByRole("button", { name: "Cosign: not configured" }).click();
+  const dialog = screen.getByRole("dialog", { name: "Cosign" });
+  await expect.element(dialog).toBeVisible();
+  const box = dialog.element().getBoundingClientRect();
+  const badge = screen.getByRole("button", { name: "Cosign: not configured" }).element();
+  expect(window.scrollY).toBe(0);
+  expect(box.bottom).toBeLessThanOrEqual(badge.getBoundingClientRect().top);
+  expect(box.top).toBeGreaterThanOrEqual(0);
+  expect(box.left).toBeGreaterThanOrEqual(24);
+  expect(box.right).toBeLessThanOrEqual(375 - 24);
+  await page.viewport(1024, 800);
+});
