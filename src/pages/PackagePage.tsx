@@ -3,6 +3,7 @@
 import type { RouteComponentProps } from "@funstack/router";
 import { Suspense, use, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@funstack/ui/button";
+import { Popover } from "@funstack/ui/popover";
 import { InstallCommand } from "../components/InstallCommand.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { RegistryGate } from "../components/RegistryGate.tsx";
@@ -130,24 +131,44 @@ export function Aliases({ aliases }: { aliases: string[] }) {
 
 const SECURITY_DOCS = "https://aquaproj.github.io/docs/reference/security";
 
-const VERIFICATION: Record<VerificationMethod, { label: string; href: string }> = {
-  checksum: { label: "Checksum", href: `${SECURITY_DOCS}/checksum/` },
-  cosign: { label: "Cosign", href: `${SECURITY_DOCS}/cosign-slsa/#verify-packages-with-cosign` },
+const VERIFICATION: Record<VerificationMethod, { label: string; href: string; about: string }> = {
+  checksum: {
+    label: "Checksum",
+    href: `${SECURITY_DOCS}/checksum/`,
+    about:
+      "A checksum is a fingerprint of a file. aqua compares each download with the checksum it expects, so a corrupted or swapped file is rejected.",
+  },
+  cosign: {
+    label: "Cosign",
+    href: `${SECURITY_DOCS}/cosign-slsa/#verify-packages-with-cosign`,
+    about:
+      "Cosign, part of Sigstore, signs a release's files, usually its checksum list, either with the project's private key or keylessly, with a short-lived certificate issued to the OIDC identity of the CI workflow that built them. aqua checks that signature against the key or identity aqua-registry expects; a signed checksum list is checked only when checksum verification is on.",
+  },
   slsa_provenance: {
     label: "SLSA provenance",
     href: `${SECURITY_DOCS}/cosign-slsa/#verify-packages-with-slsa-verifier`,
+    about:
+      "A signed record, made by the build system, of which repository, commit and workflow built the file. aqua checks it with slsa-verifier, so a file built anywhere else is rejected.",
   },
   github_artifact_attestations: {
     label: "Artifact Attestations",
     href: `${SECURITY_DOCS}/github-artifact-attestations/`,
+    about:
+      "GitHub's signed record that a file, a release asset or its checksum list, was built in GitHub Actions by the workflow aqua-registry expects. aqua checks it, so a file built anywhere else is rejected.",
   },
-  minisign: { label: "Minisign", href: `${SECURITY_DOCS}/minisign/` },
+  minisign: {
+    label: "Minisign",
+    href: `${SECURITY_DOCS}/minisign/`,
+    about:
+      "A lightweight signing tool. The project signs its release files, or only their checksum list, with its private key, and aqua checks the signature against the project's public key recorded in aqua-registry.",
+  },
 };
 
 /**
  * Every verification method aqua supports, each marked configured (enabled in the newest
- * version's settings) or not, and linked to aqua's docs on it either way. The state is in the
- * text (visually hidden) and the icon, not only the color.
+ * version's settings) or not. The state is in the text (visually hidden) and the icon, not only
+ * the color. Each badge opens a popover saying what the method is, with a link to aqua's docs.
+ * The popovers are JS-free (no open props), so they work before hydration.
  */
 export function Verification({ methods }: { methods: VerificationMethod[] }) {
   return (
@@ -156,25 +177,64 @@ export function Verification({ methods }: { methods: VerificationMethod[] }) {
       <ul className={styles.chips}>
         {VERIFICATION_METHODS.map((method) => {
           const configured = methods.includes(method);
+          const { label, href, about } = VERIFICATION[method];
           return (
             <li key={method}>
-              <a
-                href={VERIFICATION[method].href}
-                className={`${styles.pill} ${styles.pillLink} ${configured ? "" : styles.pillOff}`}
-              >
-                <Icon name={configured ? "shieldCheck" : "shieldOff"} size={16} />
-                {/* The whole name in one hidden span: a hidden span after the visible label
-                    gets a space before it in Chromium's name ("Cosign : configured"). */}
-                <span aria-hidden="true">{VERIFICATION[method].label}</span>
-                <span className={styles.srOnly}>
-                  {`${VERIFICATION[method].label}: ${configured ? "configured" : "not configured"}`}
-                </span>
-              </a>
+              <Popover.Root>
+                <Popover.Trigger
+                  className={`${styles.pill} ${styles.pillButton} ${configured ? "" : styles.pillOff}`}
+                >
+                  <Icon name={configured ? "shieldCheck" : "shieldOff"} size={16} />
+                  {/* The whole name in one hidden span: a hidden span after the visible label
+                      gets a space before it in Chromium's name ("Cosign : configured"). */}
+                  <span aria-hidden="true">{label}</span>
+                  <span className={styles.srOnly}>
+                    {`${label}: ${configured ? "configured" : "not configured"}`}
+                  </span>
+                </Popover.Trigger>
+                <Popover.Popup align="start" className={styles.methodPopup}>
+                  <Popover.Title render={<h3 />} className={styles.methodTitle}>
+                    {label}
+                  </Popover.Title>
+                  {/* The state, the text and any tip together are the dialog's description, so
+                      they are announced on open: focus lands on the docs link, after them. */}
+                  <Popover.Description render={<div />} className={styles.methodBody}>
+                    <p className={styles.methodState}>
+                      {configured
+                        ? "Configured for this package."
+                        : "Not configured for this package."}
+                    </p>
+                    <p>{about}</p>
+                    {method === "checksum" && <ChecksumSource configured={configured} />}
+                  </Popover.Description>
+                  <a href={href}>aqua's docs on {label}</a>
+                </Popover.Popup>
+              </Popover.Root>
             </li>
           );
         })}
       </ul>
     </section>
+  );
+}
+
+/**
+ * Where aqua's expected checksum comes from, and that none of it runs until checksum
+ * verification is on: aqua leaves it off by default (aquaproj.github.io, checksum docs).
+ */
+function ChecksumSource({ configured }: { configured: boolean }) {
+  return (
+    <>
+      <p>
+        {configured
+          ? "aqua takes the expected checksums from the list the project publishes."
+          : "The project publishes no checksum list aqua reads, so aqua takes the first download's checksum as the expected one."}
+      </p>
+      <p>
+        aqua checks checksums only when checksum verification is on (
+        <code>checksum.enabled: true</code> in aqua.yaml).
+      </p>
+    </>
   );
 }
 

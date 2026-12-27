@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { Suspense, use } from "react";
 import { testPackage } from "../packages/testPackage.ts";
+import type { VerificationMethod } from "../registry/types.ts";
 import { Aliases, PackageTitle, RegistryFacts, Verification } from "./PackagePage.tsx";
 
 const facts = (commands: string[]) => (
@@ -220,7 +221,7 @@ test("Aliases reads 'Also known as' with each alias, and renders nothing without
 
 const DOCS = "https://aquaproj.github.io/docs/reference/security";
 
-test("Verification shows all five methods in a fixed order, each linked to aqua's docs and saying its state", async () => {
+test("Verification shows all five methods in a fixed order, each a button saying its state", async () => {
   const screen = await render(
     <Verification methods={["checksum", "github_artifact_attestations"]} />,
   );
@@ -228,7 +229,7 @@ test("Verification shows all five methods in a fixed order, each linked to aqua'
     .element(screen.getByRole("heading", { name: "Supply chain security" }))
     .toBeVisible();
   expect(screen.getByRole("list").elements()).toHaveLength(1);
-  const links = screen.getByRole("link").elements() as HTMLAnchorElement[];
+  const buttons = screen.getByRole("button").elements() as HTMLButtonElement[];
   const names = [
     "Checksum: configured",
     "Cosign: not configured",
@@ -237,29 +238,86 @@ test("Verification shows all five methods in a fixed order, each linked to aqua'
     "Minisign: not configured",
   ];
   // The state is in the accessible name, through visually hidden text.
-  expect(links).toHaveLength(names.length);
+  expect(buttons).toHaveLength(names.length);
   for (const [i, name] of names.entries()) {
-    await expect.element(screen.getByRole("link").nth(i)).toHaveAccessibleName(name);
+    await expect.element(screen.getByRole("button").nth(i)).toHaveAccessibleName(name);
   }
-  await expect.element(screen.getByRole("link", { name: "Cosign: not configured" })).toBeVisible();
-  await expect.element(screen.getByRole("link", { name: "Checksum: configured" })).toBeVisible();
-  expect(links.map((a) => a.href)).toEqual([
-    `${DOCS}/checksum/`,
-    `${DOCS}/cosign-slsa/#verify-packages-with-cosign`,
-    `${DOCS}/cosign-slsa/#verify-packages-with-slsa-verifier`,
-    `${DOCS}/github-artifact-attestations/`,
-    `${DOCS}/minisign/`,
-  ]);
+  expect(screen.getByRole("link").query()).toBeNull();
   // Not color alone: the two states use different icons.
-  const icon = (a: HTMLAnchorElement) => a.querySelector("svg")?.getAttribute("class");
-  expect(icon(links[0]!)).toContain("shield-check");
-  expect(icon(links[1]!)).toContain("shield-off");
-  expect(icon(links[3]!)).toContain("shield-check");
+  const icon = (b: HTMLButtonElement) => b.querySelector("svg")?.getAttribute("class");
+  expect(icon(buttons[0]!)).toContain("shield-check");
+  expect(icon(buttons[1]!)).toContain("shield-off");
+  expect(icon(buttons[3]!)).toContain("shield-check");
 });
+
+const ABOUT = {
+  Checksum:
+    "A checksum is a fingerprint of a file. aqua compares each download with the checksum it expects, so a corrupted or swapped file is rejected.",
+  Cosign:
+    "Cosign, part of Sigstore, signs a release's files, usually its checksum list, either with the project's private key or keylessly, with a short-lived certificate issued to the OIDC identity of the CI workflow that built them. aqua checks that signature against the key or identity aqua-registry expects; a signed checksum list is checked only when checksum verification is on.",
+  "SLSA provenance":
+    "A signed record, made by the build system, of which repository, commit and workflow built the file. aqua checks it with slsa-verifier, so a file built anywhere else is rejected.",
+  "Artifact Attestations":
+    "GitHub's signed record that a file, a release asset or its checksum list, was built in GitHub Actions by the workflow aqua-registry expects. aqua checks it, so a file built anywhere else is rejected.",
+  Minisign:
+    "A lightweight signing tool. The project signs its release files, or only their checksum list, with its private key, and aqua checks the signature against the project's public key recorded in aqua-registry.",
+};
+const CHECKSUM_SOURCE = {
+  configured: "aqua takes the expected checksums from the list the project publishes.",
+  "not configured":
+    "The project publishes no checksum list aqua reads, so aqua takes the first download's checksum as the expected one.",
+};
+const CHECKSUM_ON =
+  "aqua checks checksums only when checksum verification is on (checksum.enabled: true in aqua.yaml).";
+const STATE_LINE = {
+  configured: "Configured for this package.",
+  "not configured": "Not configured for this package.",
+};
+
+test.each([
+  ["Checksum", "configured", `${DOCS}/checksum/`],
+  ["Checksum", "not configured", `${DOCS}/checksum/`],
+  ["Cosign", "not configured", `${DOCS}/cosign-slsa/#verify-packages-with-cosign`],
+  ["SLSA provenance", "not configured", `${DOCS}/cosign-slsa/#verify-packages-with-slsa-verifier`],
+  ["Artifact Attestations", "configured", `${DOCS}/github-artifact-attestations/`],
+  ["Minisign", "not configured", `${DOCS}/minisign/`],
+] as const)(
+  "the %s badge opens a popover explaining it, saying it is %s, and linking to aqua's docs",
+  async (label, state, href) => {
+    const methods = state === "configured" ? ["checksum", "github_artifact_attestations"] : [];
+    const screen = await render(<Verification methods={methods as VerificationMethod[]} />);
+    const dialog = screen.getByRole("dialog", { name: label });
+    expect(dialog.query()).toBeNull();
+    await screen.getByRole("button", { name: `${label}: ${state}` }).click();
+    await expect.element(dialog).toBeVisible();
+    // Checksum also says where aqua's expected checksum comes from, and that it is off by default.
+    const lines = [
+      STATE_LINE[state],
+      ABOUT[label],
+      ...(label === "Checksum" ? [CHECKSUM_SOURCE[state], CHECKSUM_ON] : []),
+    ];
+    for (const line of lines) {
+      await expect.element(dialog.getByText(line, { exact: true })).toBeVisible();
+    }
+    if (label !== "Checksum") expect(dialog.getByText(CHECKSUM_ON).query()).toBeNull();
+    await expect
+      .element(dialog.getByRole("link", { name: `aqua's docs on ${label}` }))
+      .toHaveAttribute("href", href);
+    // All of it is the dialog's description, so a screen reader announces it on open (focus
+    // lands on the docs link, the last thing in it).
+    await expect.element(dialog).toHaveAccessibleDescription(lines.join(" "));
+
+    // JS-free popovers stay in the DOM while closed, so check that it closed, not that it's gone.
+    const popup = dialog.element();
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => popup.matches(":popover-open")).toBe(false);
+    expect(popup.isConnected).toBe(true);
+  },
+);
 
 test("Verification text passes WCAG AA contrast in both states", async () => {
   const screen = await render(<Verification methods={["checksum"]} />);
-  const [on, off] = screen.getByRole("link").elements() as HTMLAnchorElement[];
+  const [on, off] = screen.getByRole("button").elements() as HTMLButtonElement[];
   for (const a of [on!, off!]) {
     const style = getComputedStyle(a);
     expect(contrast(style.color, style.backgroundColor)).toBeGreaterThanOrEqual(4.5);
@@ -292,7 +350,7 @@ test("Verification badges share one row when they fit and wrap when they don't",
     <Verification methods={["checksum", "github_artifact_attestations"]} />,
   );
   const wideTops = wide
-    .getByRole("link")
+    .getByRole("button")
     .elements()
     .map((a) => Math.round(a.getBoundingClientRect().top));
   expect(new Set(wideTops).size).toBe(1);
@@ -304,7 +362,7 @@ test("Verification badges share one row when they fit and wrap when they don't",
       methods={["checksum", "cosign", "slsa_provenance", "github_artifact_attestations"]}
     />,
   );
-  const links = narrow.getByRole("link").elements();
+  const links = narrow.getByRole("button").elements();
   const narrowTops = links.map((a) => Math.round(a.getBoundingClientRect().top));
   expect(new Set(narrowTops).size).toBeGreaterThan(1);
   expect(new Set(narrowTops).size).toBeLessThan(links.length);
@@ -313,12 +371,31 @@ test("Verification badges share one row when they fit and wrap when they don't",
 
 test("Verification without any method shows five not-configured badges and no sentence", async () => {
   const screen = await render(<Verification methods={[]} />);
-  const links = screen.getByRole("link").elements();
+  const links = screen.getByRole("button").elements();
   expect(links).toHaveLength(5);
   for (const i of links.keys()) {
     await expect
-      .element(screen.getByRole("link").nth(i))
+      .element(screen.getByRole("button").nth(i))
       .toHaveAccessibleName(/^[A-Za-z ]+: not configured$/);
   }
   expect(screen.container.textContent).not.toContain("No checksum");
+});
+
+test("at 375px a popover from the row's last badge stays inside the page's gutters", async () => {
+  await page.viewport(375, 800);
+  const screen = await render(
+    <div style={{ paddingInline: "24px" }}>
+      <Verification methods={["checksum", "github_artifact_attestations"]} />
+    </div>,
+  );
+  await screen.getByRole("button", { name: "Minisign: not configured" }).click();
+  const dialog = screen.getByRole("dialog", { name: "Minisign" });
+  await expect.element(dialog).toBeVisible();
+  const box = dialog.element().getBoundingClientRect();
+  expect(box.left).toBeGreaterThanOrEqual(24);
+  expect(box.right).toBeLessThanOrEqual(375 - 24);
+  // The badge sits further right than the popup can start: the browser pushed it back.
+  const badge = screen.getByRole("button", { name: "Minisign: not configured" }).element();
+  expect(box.left).toBeLessThan(badge.getBoundingClientRect().left);
+  await page.viewport(1024, 800);
 });
