@@ -1,4 +1,3 @@
-import { GENERATE_FLAGS_KEY } from "../packages/generateFlags.ts";
 import { ISSUES_URL } from "../registry/config.ts";
 import styles from "./PrivacyPage.module.css";
 
@@ -12,7 +11,7 @@ export function PrivacyPage() {
     <article className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>Privacy</h1>
-        <p className={styles.updated}>Last updated: December 25, 2026</p>
+        <p className={styles.updated}>Last updated: December 27, 2026</p>
       </header>
 
       <section className={styles.section}>
@@ -62,9 +61,10 @@ export function PrivacyPage() {
       <section className={styles.section}>
         <h2>Stored on your device</h2>
         <p>
-          The "Include description and link" and "Global configuration" choices are kept in your
-          browser's local storage under <code>{GENERATE_FLAGS_KEY}</code>, so they persist between
-          visits. They are never sent anywhere; clearing this site's data removes them.
+          Choices you make on this site, such as which install tool to show and which command
+          options to include, are saved in your browser so they persist between visits. Only these
+          settings are stored: never search terms, copied commands or anything that identifies you.
+          They are never sent anywhere, and clearing this site's data removes them.
         </p>
       </section>
 
