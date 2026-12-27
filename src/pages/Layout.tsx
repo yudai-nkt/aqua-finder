@@ -8,9 +8,9 @@ import { Analytics } from "@vercel/analytics/react";
 import { Suspense, useEffect } from "react";
 import { analyticsRoute, stripUrl } from "../analytics/analytics.ts";
 import { Icon } from "../components/Icon.tsx";
-import { LoadStatus } from "../components/LoadStatus.tsx";
 import { PageErrorBoundary } from "../components/PageErrorBoundary.tsx";
 import { ArrivedViaRandomContext } from "../random/arrivedViaRandom.ts";
+import { useRegistry } from "../registry/RegistryProvider.tsx";
 import { isFromRandom } from "../random/navigateFromRandom.ts";
 import { REGISTRY_REF, SOURCE_REPO_URL } from "../registry/config.ts";
 import { ROUTE_PATHS } from "../routePaths.ts";
@@ -47,9 +47,13 @@ export function Layout({
     }
   }, [viaRandom, persisted, entryId, setStateSync]);
   const fromRandom = persisted || viaRandom;
+  const { status } = useRegistry();
   return (
     // A faint teardrop pattern sits behind <main>; Privacy, a page of running text, keeps it plain.
+    // data-registry exposes the load status that only Home shows (as its package count), so
+    // tests can wait for the registry on any page.
     <div
+      data-registry={status}
       className={
         location.pathname === ROUTE_PATHS.privacy
           ? styles.shell
@@ -93,7 +97,6 @@ export function Layout({
           <span>
             registry: <code>{REGISTRY_REF}</code>
           </span>
-          <LoadStatus />
           <nav aria-label="Site" className={styles.footerNav}>
             <a href="/privacy" className={styles.footerLink}>
               <Icon name="shieldLock" size={15} />

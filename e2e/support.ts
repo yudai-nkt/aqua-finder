@@ -161,11 +161,14 @@ export const test = base.extend<{ registry: RegistryControl }>({
 
 export { expect };
 
-/** Waits until the footer reports the whole fixture registry as loaded. */
+/** The registry's load status, which the layout exposes as `data-registry` on its shell. */
+export function registryStatus(page: Page) {
+  return page.locator("[data-registry]");
+}
+
+/** Waits until the whole fixture registry has loaded. */
 export async function waitForRegistry(page: Page): Promise<void> {
-  await expect(
-    page.getByRole("contentinfo").getByText(`${FIXTURE_PACKAGE_COUNT} packages`, { exact: true }),
-  ).toBeVisible();
+  await expect(registryStatus(page)).toHaveAttribute("data-registry", "done");
 }
 
 export function searchBox(page: Page) {

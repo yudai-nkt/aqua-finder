@@ -1,4 +1,11 @@
-import { expect, resultNames, searchBox, test, waitForRegistry } from "./support.ts";
+import {
+  expect,
+  registryStatus,
+  resultNames,
+  searchBox,
+  test,
+  waitForRegistry,
+} from "./support.ts";
 
 const title = (page: import("@playwright/test").Page) =>
   page.getByRole("main").getByRole("heading", { level: 1 });
@@ -66,7 +73,6 @@ test("the supported-environments matrix follows supported_envs", async ({ page }
 });
 
 test.describe("the package's own file", () => {
-  const footer = (page: import("@playwright/test").Page) => page.getByRole("contentinfo");
   const errorBox = (page: import("@playwright/test").Page) =>
     page.getByText("Couldn't load the registry.");
 
@@ -79,7 +85,7 @@ test.describe("the package's own file", () => {
     await page.goto("/packages/NetApp/trident/tridentctl");
     await expect(title(page)).toHaveText("NetApp/trident/tridentctl");
     await expect(page.getByText("Storage orchestrator for containers")).toBeVisible();
-    await expect(footer(page)).toContainText(/Loading… [\d,]+ packages/);
+    await expect(registryStatus(page)).toHaveAttribute("data-registry", "loading");
     expect(registry.packageFileRequests).toEqual([
       "/aquaproj/aqua-registry/main/pkgs/NetApp/trident/tridentctl/registry.yaml",
     ]);

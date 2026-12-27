@@ -8,13 +8,14 @@ vi.mock("../registry/RegistryProvider.tsx", () => import("../test/fakeRegistry.t
 
 const packages = Array.from({ length: 1234 }, (_, i) => testPackage(`owner/tool-${i}`));
 
-test("shows the running count while loading", async () => {
+test("shows the running count while loading, with no Loading text", async () => {
   const screen = await render(
     <FakeRegistryProvider value={fakeRegistry({ status: "loading", packages })}>
       <LoadStatus />
     </FakeRegistryProvider>,
   );
-  await expect.element(screen.getByText("Loading… 1,234 packages")).toBeVisible();
+  await expect.element(screen.getByText("1,234 packages", { exact: true })).toBeVisible();
+  await expect.element(screen.getByText(/Loading/)).not.toBeInTheDocument();
 });
 
 test("shows the total once loaded", async () => {

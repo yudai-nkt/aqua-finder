@@ -3,15 +3,57 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
-.label {
-  font-size: 13px;
+.hero {
+  display: grid;
+  gap: 6px;
+}
+/* Wraps the count under the question when a narrow screen can't fit both on one line. */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 16px;
+  row-gap: 4px;
+}
+.title {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1.1;
   font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.aqua {
+  color: var(--color-accent);
+}
+.count {
+  font-size: 13px;
   color: var(--color-muted);
+}
+.label {
+  font-size: 16px;
+  color: var(--color-muted);
+}
+/* The icon and the input share one grid cell, so the icon sits inside the box. */
+.searchField {
+  display: grid;
+}
+.searchField > * {
+  grid-area: 1 / 1;
+}
+.searchIcon {
+  z-index: 1;
+  display: grid;
+  align-self: center;
+  justify-self: start;
+  margin-left: 16px;
+  color: var(--color-muted);
+  pointer-events: none;
 }
 .search {
   height: 52px;
   box-sizing: border-box;
-  padding: 0 16px;
+  padding: 0 16px 0 46px;
   border: 2px solid var(--color-border-strong);
   border-radius: var(--radius);
   background: var(--color-surface);
@@ -89,6 +131,11 @@
 .emptySub {
   font-size: 14px;
   color: var(--color-muted);
+}
+@media (max-width: 600px) {
+  .title {
+    font-size: 36px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .resultsArea {
