@@ -3,7 +3,7 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
 }
-/* Aqua teardrops (8% opacity) on an equilateral triangle grid, full-bleed behind <main>: the
+/* Aqua teardrops (6% opacity) on an equilateral triangle grid, full-bleed behind <main>: the
    header is white and the footer paints the ground over it. The 22x38px tile is whole pixels
    (38/22 is within 0.3% of sqrt(3)), so drops split across tile edges line up, and its halves are
    too, so the offset rows sit on whole pixels like the rest. */
