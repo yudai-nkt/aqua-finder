@@ -67,6 +67,17 @@ test.each([960, 327])(
   },
 );
 
+test("in 327px the copy button is a 44px icon, leaving the rest of the row to the command", async () => {
+  const screen = await render(
+    <div style={{ width: 327 }}>
+      <InstallCommand pkg={pkg} />
+    </div>,
+  );
+  const copy = screen.getByRole("button", { name: `Copy aqua generate command for ${name}` });
+  expect(copy.element().getBoundingClientRect().width).toBe(44);
+  expect(copy.element().textContent).toBe("");
+});
+
 test("in 272px the switch wraps above the tabs, which keep the row's underline", async () => {
   const screen = await render(
     <div style={{ width: 272 }}>

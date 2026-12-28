@@ -31,6 +31,12 @@
   border-color: #71717a;
   color: #ffffff;
 }
+/* No text: a square that keeps the 44px touch target. */
+.button.iconOnly {
+  justify-content: center;
+  inline-size: 44px;
+  padding: 0;
+}
 .labels {
   display: inline-grid;
   justify-items: center;
