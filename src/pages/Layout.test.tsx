@@ -121,3 +121,17 @@ test("the footer links to the license and no longer names the registry ref", asy
     .toHaveAttribute("href", "https://github.com/yudai-nkt/aqua-finder/blob/main/LICENSE.md");
   await expect.element(footer).not.toHaveTextContent("registry:");
 });
+
+test("the footer is white like the header and names the site above the disclaimer", async () => {
+  const { screen } = await renderLayout({ state: undefined, info: undefined });
+  const footer = screen.getByRole("contentinfo");
+  const name = footer.getByText("Aqua Finder", { exact: true });
+  await expect.element(name).toBeVisible();
+  const disclaimer = footer.getByText(/unofficial tool/);
+  expect(name.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    disclaimer.element().getBoundingClientRect().top,
+  );
+  expect(getComputedStyle(footer.element()).backgroundColor).toBe(
+    getComputedStyle(header(screen).element()).backgroundColor,
+  );
+});

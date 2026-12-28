@@ -93,24 +93,27 @@ export function Layout({
         </ArrivedViaRandomContext>
       </main>
       <footer className={styles.footer}>
+        <div className={styles.footerTop}>
+          <span className={styles.footerName}>Aqua Finder</span>
+          <nav aria-label="Site" className={styles.footerNav}>
+            <a href="/privacy" className={styles.footerLink}>
+              <Icon name="shieldLock" size={16} />
+              Privacy
+            </a>
+            <a href={LICENSE_URL} className={styles.footerLink}>
+              <Icon name="license" size={16} />
+              MIT License
+            </a>
+            <a href={SOURCE_REPO_URL} className={styles.footerLink}>
+              <Icon name="github" size={16} />
+              Source
+            </a>
+          </nav>
+        </div>
         <p className={styles.disclaimer}>
           Aqua Finder is an unofficial tool, neither affiliated with nor endorsed by the aqua
           project.
         </p>
-        <nav aria-label="Site" className={styles.footerNav}>
-          <a href="/privacy" className={styles.footerLink}>
-            <Icon name="shieldLock" size={15} />
-            Privacy
-          </a>
-          <a href={LICENSE_URL} className={styles.footerLink}>
-            <Icon name="license" size={15} />
-            MIT License
-          </a>
-          <a href={SOURCE_REPO_URL} className={styles.footerLink}>
-            <Icon name="github" size={15} />
-            Source
-          </a>
-        </nav>
       </footer>
     </div>
   );

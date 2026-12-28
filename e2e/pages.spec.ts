@@ -79,8 +79,8 @@ test("Home and package pages have the teardrop pattern, full-bleed between heade
   const home = await look();
   expect(home.pattern).toMatch(/^url\(/);
   expect(home.backdropWidth).toBe(1280);
-  // The footer covers the pattern with the page's ground; the header is white already.
-  expect(home.footer).toBe("rgb(250, 250, 249)");
+  // The footer covers the pattern in white, like the header.
+  expect(home.footer).toBe("rgb(255, 255, 255)");
   expect(home.footerImage).toBe("none");
 
   await page.goto("/packages/BurntSushi/ripgrep");
