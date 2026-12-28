@@ -28,6 +28,22 @@ test("mise use", () => {
   );
 });
 
+test.each([
+  // [name, latestCommands, dependency alias]
+  ["cli/cli", ["gh"], "gh@"],
+  ["BurntSushi/ripgrep", ["rg"], "rg@"],
+  // Already named after its command: no alias.
+  ["kubernetes/kubernetes/kubectl", ["kubectl"], ""],
+  // Several commands: none of them names the package, so pnpm's default stays.
+  ["owner/tools", ["foo", "bar"], ""],
+  ["cli/cli", [], ""],
+] as const)("pnpm add for %s with commands %o names the dependency %o", (name, commands, alias) => {
+  expect(pnpmAddCommand(name, { global: false }, commands)).toBe(
+    `pnpm add -D ${alias}aqua:${name}`,
+  );
+  expect(pnpmAddCommand(name, { global: true }, commands)).toBe(`pnpm add -g ${alias}aqua:${name}`);
+});
+
 test("pnpm add: -D by default, -g when global", () => {
   expect(pnpmAddCommand("cli/cli")).toBe("pnpm add -D aqua:cli/cli");
   expect(pnpmAddCommand("cli/cli", { global: true })).toBe("pnpm add -g aqua:cli/cli");

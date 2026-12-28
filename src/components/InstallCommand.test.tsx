@@ -10,7 +10,8 @@ import type { Package } from "../registry/types.ts";
 import { InstallCommand } from "./InstallCommand.tsx";
 
 const name = "cli/cli";
-const pkg = testPackage(name);
+// cli/cli installs gh: pnpm would name the dependency "cli", so its command adds a gh@ alias.
+const pkg = testPackage(name, { latestCommands: ["gh"] });
 
 const MISE_UNSUPPORTED = "mise's aqua backend can't install this package.";
 const PNPM_UNSUPPORTED = "pnpm's aqua: protocol installs only GitHub release packages.";
@@ -102,13 +103,17 @@ test("mise and pnpm tabs show and copy their command; -g applies to every tool",
   await expect.poll(() => navigator.clipboard.readText()).toBe("mise use -g aqua:cli/cli");
 
   await screen.getByRole("tab", { name: "pnpm" }).click();
-  await expect.element(screen.getByText("pnpm add -g aqua:cli/cli", { exact: true })).toBeVisible();
+  await expect
+    .element(screen.getByText("pnpm add -g gh@aqua:cli/cli", { exact: true }))
+    .toBeVisible();
   await screen.getByRole("button", { name: `Copy pnpm add command for ${name}` }).click();
-  await expect.poll(() => navigator.clipboard.readText()).toBe("pnpm add -g aqua:cli/cli");
+  await expect.poll(() => navigator.clipboard.readText()).toBe("pnpm add -g gh@aqua:cli/cli");
 
   // Turning -g off on pnpm turns it off for aqua too.
   await globalSwitch(screen).click();
-  await expect.element(screen.getByText("pnpm add -D aqua:cli/cli", { exact: true })).toBeVisible();
+  await expect
+    .element(screen.getByText("pnpm add -D gh@aqua:cli/cli", { exact: true }))
+    .toBeVisible();
   await screen.getByRole("tab", { name: "aqua" }).click();
   await expect.element(screen.getByText("aqua generate -i cli/cli", { exact: true })).toBeVisible();
 });
@@ -138,7 +143,7 @@ test("arrow keys switch tabs and persist the choice", async () => {
 });
 
 async function expectTab(
-  target: Pick<Package, "name" | "type" | "repo">,
+  target: Pick<Package, "name" | "type" | "repo" | "latestCommands">,
   tool: "mise" | "pnpm",
   expected: { text: string; copy: boolean },
 ) {
