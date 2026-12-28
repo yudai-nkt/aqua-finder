@@ -88,7 +88,10 @@ test.for([
   const roll = header(screen).getByRole("link", { name: "Roll the dice" });
   await expect.element(roll).toBeVisible();
   await expect.element(roll).toHaveAttribute("href", "/random");
-  await expect.element(screen.getByText("Roll again")).not.toBeInTheDocument();
+  // Roll again may stay in the DOM, invisible, to hold the width: it is no link name.
+  await expect
+    .element(header(screen).getByRole("link", { name: "Roll again" }))
+    .not.toBeInTheDocument();
   await expect.element(screen.getByText("Page sees no Random")).toBeVisible();
   expect(setStateSync).not.toHaveBeenCalled();
 });
@@ -134,4 +137,27 @@ test("the footer is white like the header and names the site above the disclaime
   expect(getComputedStyle(footer.element()).backgroundColor).toBe(
     getComputedStyle(header(screen).element()).backgroundColor,
   );
+});
+
+test("Roll the dice and Roll again keep one width, with the die and label in place", async () => {
+  const measure = async (state: LayoutState | undefined, name: string) => {
+    const { screen } = await renderLayout({ state, info: undefined });
+    const link = header(screen).getByRole("link", { name });
+    await expect.element(link).toBeVisible();
+    const box = link.element().getBoundingClientRect();
+    const label = header(screen).getByText(name, { exact: true }).element().getBoundingClientRect();
+    const icons = [...link.element().querySelectorAll("svg")].filter(
+      (svg) => getComputedStyle(svg).visibility === "visible",
+    ).length;
+    const result = { width: box.width, labelStart: label.left - box.left, icons };
+    screen.unmount();
+    return result;
+  };
+  const dice = await measure(undefined, "Roll the dice");
+  const again = await measure({ arrivedVia: "random" }, "Roll again");
+  expect(again.width).toBe(dice.width);
+  expect(again.labelStart).toBe(dice.labelStart);
+  // Roll again marks "once more" with a refresh icon after its label.
+  expect(dice.icons).toBe(1);
+  expect(again.icons).toBe(2);
 });

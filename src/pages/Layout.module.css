@@ -55,6 +55,20 @@
   background: var(--color-accent-soft);
   color: var(--color-accent-hover);
 }
+.randomLabels {
+  display: inline-grid;
+  justify-items: start;
+}
+.randomLabel,
+.randomLabelHidden {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.randomLabelHidden {
+  visibility: hidden;
+}
 .main {
   width: 100%;
   max-width: var(--content-width);

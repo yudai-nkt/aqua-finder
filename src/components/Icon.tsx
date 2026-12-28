@@ -11,6 +11,7 @@ import {
   IconPackage,
   IconPlayerPause,
   IconPlayerPlay,
+  IconRefresh,
   IconScale,
   IconSearch,
   IconShieldCheck,
@@ -46,6 +47,7 @@ const ICONS = {
   play: IconPlayerPlay,
   search: IconSearch,
   chevronRight: IconChevronRight,
+  refresh: IconRefresh,
 } satisfies Record<string, TablerIcon>;
 
 export type IconName = keyof typeof ICONS;
