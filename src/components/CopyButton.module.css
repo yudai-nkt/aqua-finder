@@ -20,17 +20,6 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
-.dark {
-  border-color: #3f3f46;
-  background: #27272a;
-  color: var(--color-code-fg);
-  font-size: 14px;
-  padding: 0 14px;
-}
-.dark:hover {
-  border-color: #71717a;
-  color: #ffffff;
-}
 /* No text: a square that keeps the 44px touch target. */
 .button.iconOnly {
   justify-content: center;
@@ -50,4 +39,8 @@
 }
 .hidden {
   visibility: hidden;
+}
+/* The check after a copy takes the accent, so success shows in color as well as shape. */
+.done svg {
+  color: var(--color-accent);
 }

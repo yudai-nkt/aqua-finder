@@ -4,8 +4,9 @@ anchor: function CopyButton
 created: 2026-12-28T00:37:48Z
 norm: '1'
 sig: 9b5053149989772a
-body_hash: 6ddb31218ce354f6
-raw_hash: 8aedc4e2229b49ae
+body_hash: f29f4a8871f66635
+raw_hash: 504f0c21bd33ca89
+vouched: 2026-12-28T01:24:03Z
 lines: 14-76
 ---
 

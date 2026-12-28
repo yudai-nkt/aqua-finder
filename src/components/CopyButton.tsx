@@ -14,12 +14,10 @@ export function CopyButton({
   text,
   ariaLabel,
   children,
-  tone = "light",
 }: {
   text: string;
   ariaLabel: string;
   children?: ReactNode;
-  tone?: "light" | "dark";
 }) {
   const iconOnly = children === undefined;
   const iconSize = iconOnly ? 18 : 15;
@@ -36,9 +34,7 @@ export function CopyButton({
   }, [result]);
   return (
     <Button
-      className={[styles.button, tone === "dark" && styles.dark, iconOnly && styles.iconOnly]
-        .filter(Boolean)
-        .join(" ")}
+      className={iconOnly ? `${styles.button} ${styles.iconOnly}` : styles.button}
       aria-label={copied ? `Copied: ${text}` : failed ? `Copy failed: ${text}` : ariaLabel}
       onBlur={() => setResult(null)}
       action={async () => {
@@ -61,7 +57,10 @@ export function CopyButton({
           <Icon name="copy" size={iconSize} />
           {children}
         </span>
-        <span className={copied ? styles.label : styles.hidden} aria-hidden={!copied}>
+        <span
+          className={copied ? `${styles.label} ${styles.done}` : `${styles.hidden} ${styles.done}`}
+          aria-hidden={!copied}
+        >
           <Icon name="check" size={iconSize} />
           {!iconOnly && "Copied"}
         </span>

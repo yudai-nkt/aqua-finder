@@ -92,6 +92,23 @@ test("in 272px the switch wraps above the tabs, which keep the row's underline",
   expect(Math.round(list.bottom)).toBe(Math.round(bar.bottom - 1));
 });
 
+test("the command block is white with a border, and a copy turns the check the accent color", async () => {
+  const screen = await render(<InstallCommand pkg={pkg} />);
+  const command = screen.getByText(aquaGenerateCommand(name), { exact: true }).element();
+  const block = getComputedStyle(command.parentElement!);
+  expect(block.backgroundColor).toBe("rgb(255, 255, 255)");
+  expect(`${block.borderTopWidth} ${block.borderTopStyle} ${block.borderTopColor}`).toBe(
+    "1px solid rgb(228, 228, 231)",
+  );
+  expect(getComputedStyle(command).color).toBe("rgb(24, 24, 27)");
+
+  await screen.getByRole("button", { name: `Copy aqua generate command for ${name}` }).click();
+  const copied = screen.getByRole("button", { name: /^Copied: / });
+  await expect.element(copied).toBeVisible();
+  const check = copied.element().querySelector(".tabler-icon-check")!;
+  await expect.poll(() => getComputedStyle(check).color).toBe("rgb(14, 116, 144)");
+});
+
 test("the $ prompt is a ::before decoration, not part of the command text", async () => {
   const screen = await render(<InstallCommand pkg={pkg} />);
   const command = screen.getByText(aquaGenerateCommand(name), { exact: true }).element();
