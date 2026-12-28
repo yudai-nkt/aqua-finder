@@ -76,7 +76,23 @@ export function Layout({
           className={fromRandom ? `${styles.randomLink} ${styles.rollAgain}` : styles.randomLink}
         >
           <Icon name="dice" />
-          {fromRandom ? "Roll again" : "Roll the dice"}
+          {/* Both labels share one cell, the one not shown invisible (and so no part of the
+              link's name), so the button keeps one width and the die and label never move. */}
+          <span className={styles.randomLabels}>
+            <span
+              className={fromRandom ? styles.randomLabelHidden : styles.randomLabel}
+              aria-hidden={fromRandom}
+            >
+              Roll the dice
+            </span>
+            <span
+              className={fromRandom ? styles.randomLabel : styles.randomLabelHidden}
+              aria-hidden={!fromRandom}
+            >
+              Roll again
+              <Icon name="refresh" size={16} />
+            </span>
+          </span>
         </a>
       </header>
       <main className={styles.main}>
