@@ -7,9 +7,8 @@ import { Icon } from "./Icon.tsx";
 
 /**
  * Copies `text`. Shows "Copied" (or "Copy failed") for 2 seconds, or until the button loses focus
- * or `text` changes. Without
- * `children` it is a square icon button: a check for Copied, a cross for a failed copy, with
- * `ariaLabel` (and its Copied / Copy failed forms) as its name.
+ * or `text` changes. Without `children` it is a square icon button: a check for Copied, a cross
+ * for a failed copy, with `ariaLabel` (and its Copied / Copy failed forms) as its name.
  */
 export function CopyButton({
   text,
