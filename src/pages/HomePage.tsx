@@ -2,14 +2,12 @@
 
 import { useSearchParams, type RouteComponentProps } from "@funstack/router";
 import { useDeferredValue, useState } from "react";
-import { CopyButton } from "../components/CopyButton.tsx";
 import { Highlight } from "../components/Highlight.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { LoadStatus } from "../components/LoadStatus.tsx";
 import { RegistryGate } from "../components/RegistryGate.tsx";
-import { aquaGenerateCommand, packageUrl } from "../packages/commands.ts";
+import { packageUrl } from "../packages/commands.ts";
 import { emptyResultMessage } from "../packages/emptyResultMessage.ts";
-import { useGenerateFlags } from "../packages/generateFlags.ts";
 import { REGISTRY_CONTRIBUTING_URL } from "../registry/config.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import type { Package } from "../registry/types.ts";
@@ -20,17 +18,25 @@ import styles from "./HomePage.module.css";
 
 const numberFormat = new Intl.NumberFormat("en-US");
 
+/**
+ * One result: the name is the link, stretched over the whole row, so the row opens the package
+ * from anywhere while the link's name stays the package name. Under the description, the
+ * commands the newest version installs, which also shows why a row found by its command matched.
+ */
 function ResultRow({
   pkg,
-  command,
+  commands,
   nameRanges,
   descriptionRanges,
+  commandRanges,
 }: {
   pkg: Package;
-  command: string;
+  /** The newest version's commands, space-separated, as the row shows them. */
+  commands: string;
   /** Where the query matches the shown name and description; computed by SearchResults. */
   nameRanges: readonly Range[];
   descriptionRanges: readonly Range[];
+  commandRanges: readonly Range[];
 }) {
   return (
     <li className={styles.row}>
@@ -43,10 +49,14 @@ function ResultRow({
             <Highlight text={pkg.description} ranges={descriptionRanges} />
           </span>
         )}
+        <span className={styles.commands}>
+          <Icon name="terminal" size={14} />
+          <code>
+            <Highlight text={commands} ranges={commandRanges} />
+          </code>
+        </span>
       </div>
-      <CopyButton text={command} ariaLabel={`Copy aqua generate command for ${pkg.name}`}>
-        <code>aqua generate</code>
-      </CopyButton>
+      <Icon name="chevronRight" />
     </li>
   );
 }
@@ -119,25 +129,29 @@ export function HomePage({
 
 function SearchResults({ query }: { query: string }) {
   const { packages, status } = useRegistry();
-  const [flags] = useGenerateFlags();
   if (query.trim() === "") return null;
   const results = searchPackages(packages, query);
   const done = status === "done";
   if (results.length > 0) {
     return (
       <ul className={styles.results}>
-        {/* Highlights only where the query matches what the row shows: a row found through a
-            command, alias or search word alone gets no marks. Computed here, in the deferred
-            render, like the search itself. */}
-        {results.map((pkg) => (
-          <ResultRow
-            key={pkg.name}
-            pkg={pkg}
-            command={aquaGenerateCommand(pkg.name, flags)}
-            nameRanges={highlightNameRanges(pkg.name, query)}
-            descriptionRanges={highlightRanges(pkg.description ?? "", query)}
-          />
-        ))}
+        {/* Highlights only where the query matches what the row shows: name, description and
+            the newest version's commands; a row found through an alias or search word alone, or
+            an older version's command, gets no marks. Computed here, in the deferred render, like
+            the search itself. */}
+        {results.map((pkg) => {
+          const commands = pkg.latestCommands.join(" ");
+          return (
+            <ResultRow
+              key={pkg.name}
+              pkg={pkg}
+              commands={commands}
+              nameRanges={highlightNameRanges(pkg.name, query)}
+              descriptionRanges={highlightRanges(pkg.description ?? "", query)}
+              commandRanges={highlightRanges(commands, query)}
+            />
+          );
+        })}
       </ul>
     );
   }

@@ -2,6 +2,7 @@ import {
   IconArchive,
   IconBrandGithub,
   IconCheck,
+  IconChevronRight,
   IconCopy,
   IconDice5,
   IconDownload,
@@ -44,6 +45,7 @@ const ICONS = {
   pause: IconPlayerPause,
   play: IconPlayerPlay,
   search: IconSearch,
+  chevronRight: IconChevronRight,
 } satisfies Record<string, TablerIcon>;
 
 export type IconName = keyof typeof ICONS;

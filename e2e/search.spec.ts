@@ -80,3 +80,25 @@ test.describe("match highlighting", () => {
     await expect(page.getByRole("main").locator("mark").first()).toBeVisible();
   });
 });
+
+test("a result shows the commands it installs and opens its package from anywhere in the row", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await waitForRegistry(page);
+  await searchBox(page).fill("gh");
+  await expect(resultNames(page).first()).toHaveText("cli/cli");
+  const row = page.getByRole("main").getByRole("listitem").first();
+  // Found through its command alone, the row now shows why: cli/cli installs gh.
+  await expect(row.locator("code")).toHaveText("gh");
+  await expect(row.locator("code mark")).toHaveText("gh");
+  await expect(row.getByRole("button")).toHaveCount(0);
+  // The name stays the link's only text, so the row is not one long link name.
+  await expect(row.getByRole("link")).toHaveAccessibleName("cli/cli");
+
+  // A click on the description lands on the link stretched over the row. Playwright's click
+  // would wait for the description itself to receive it, so click its spot with the mouse.
+  const description = await row.getByText("GitHub’s official command line tool").boundingBox();
+  await page.mouse.click(description!.x + 10, description!.y + description!.height / 2);
+  await expect(page).toHaveURL("/packages/cli/cli");
+});

@@ -1,29 +1,19 @@
-import { expect, readClipboard, resultNames, searchBox, test, waitForRegistry } from "./support.ts";
+import { expect, readClipboard, test, waitForRegistry } from "./support.ts";
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-test("the copy button copies the command and says Copied without changing width", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await waitForRegistry(page);
-  await searchBox(page).fill("ripgrep");
-  await expect(resultNames(page).first()).toHaveText("BurntSushi/ripgrep");
-
-  const button = page.getByRole("button", {
-    name: "Copy aqua generate command for BurntSushi/ripgrep",
-  });
-  const before = await button.boundingBox();
-  await button.click();
-
-  const copied = page.getByRole("button", { name: "Copied: aqua generate -i BurntSushi/ripgrep" });
-  await expect(copied).toBeVisible();
-  await expect(copied.getByText("Copied", { exact: true })).toBeVisible();
+test("the copy button copies the command and shows a check", async ({ page }) => {
+  await page.goto("/packages/BurntSushi/ripgrep");
+  await page
+    .getByRole("button", { name: "Copy aqua generate command for BurntSushi/ripgrep" })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Copied: aqua generate -i BurntSushi/ripgrep" }),
+  ).toBeVisible();
   expect(await readClipboard(page)).toBe("aqua generate -i BurntSushi/ripgrep");
-  expect((await copied.boundingBox())?.width).toBe(before?.width);
 });
 
-test("-g changes the command and persists to Home after reload", async ({ page }) => {
+test("-g changes the command and persists after reload", async ({ page }) => {
   await page.goto("/packages/BurntSushi/ripgrep");
   const command = page.getByRole("main").locator("code", { hasText: /^aqua generate/ });
   await expect(command).toHaveText("aqua generate -i BurntSushi/ripgrep");
@@ -36,10 +26,6 @@ test("-g changes the command and persists to Home after reload", async ({ page }
   await expect(command).toHaveText("aqua generate -i -g BurntSushi/ripgrep");
   await expect(globalSwitch).toBeChecked();
 
-  await page.getByRole("banner").getByRole("link", { name: "Aqua Finder" }).click();
-  await waitForRegistry(page);
-  await searchBox(page).fill("ripgrep");
-  await expect(resultNames(page).first()).toHaveText("BurntSushi/ripgrep");
   await page
     .getByRole("button", { name: "Copy aqua generate command for BurntSushi/ripgrep" })
     .click();
@@ -73,16 +59,6 @@ test("the chosen tool opens first on other detail pages and after reload", async
   await expect(
     main.getByText("pnpm's aqua: protocol installs only GitHub release packages."),
   ).toBeVisible();
-
-  // The search result's copy button stays on aqua generate.
-  await page.getByRole("banner").getByRole("link", { name: "Aqua Finder" }).click();
-  await waitForRegistry(page);
-  await searchBox(page).fill("ripgrep");
-  await expect(resultNames(page).first()).toHaveText("BurntSushi/ripgrep");
-  await page
-    .getByRole("button", { name: "Copy aqua generate command for BurntSushi/ripgrep" })
-    .click();
-  expect(await readClipboard(page)).toBe("aqua generate -i BurntSushi/ripgrep");
 });
 
 test("pnpm names the dependency after the package's command when the name says otherwise", async ({
