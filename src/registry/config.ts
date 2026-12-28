@@ -47,5 +47,8 @@ export const REGISTRY_CONTRIBUTING_URL =
 /** This site's own source repository. */
 export const SOURCE_REPO_URL = "https://github.com/yudai-nkt/aqua-finder";
 
+/** This site's license text, on GitHub. */
+export const LICENSE_URL = `${SOURCE_REPO_URL}/blob/main/LICENSE.md`;
+
 /** Where visitors can ask questions about the site, including privacy. */
 export const ISSUES_URL = "https://github.com/yudai-nkt/aqua-finder/issues";

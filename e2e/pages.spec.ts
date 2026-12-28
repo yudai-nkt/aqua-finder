@@ -79,8 +79,8 @@ test("Home and package pages have the teardrop pattern, full-bleed between heade
   const home = await look();
   expect(home.pattern).toMatch(/^url\(/);
   expect(home.backdropWidth).toBe(1280);
-  // The footer covers the pattern with the page's ground; the header is white already.
-  expect(home.footer).toBe("rgb(250, 250, 249)");
+  // The footer covers the pattern in white, like the header.
+  expect(home.footer).toBe("rgb(255, 255, 255)");
   expect(home.footerImage).toBe("none");
 
   await page.goto("/packages/BurntSushi/ripgrep");
@@ -113,7 +113,7 @@ test("Home asks the question in its hero, with the package count beside it inste
 
   await registry.release(page);
   await expect(main.getByText(`${FIXTURE_PACKAGE_COUNT} packages`, { exact: true })).toBeVisible();
-  await expect(footer).toContainText("registry: main");
+  await expect(footer.getByRole("link", { name: "MIT License" })).toBeVisible();
   await expect(footer).not.toContainText("packages");
 });
 
@@ -128,6 +128,8 @@ test("pages other than Home show no package count, while loading or after", asyn
 
   await registry.release(page);
   await waitForRegistry(page);
-  await expect(page.getByRole("contentinfo")).toContainText("registry: main");
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "MIT License" }),
+  ).toBeVisible();
   await expect(page.locator("body")).not.toContainText("packages");
 });

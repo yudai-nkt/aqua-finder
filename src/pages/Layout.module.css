@@ -4,7 +4,7 @@
   grid-template-rows: auto 1fr auto;
 }
 /* Aqua teardrops (6% opacity) on an equilateral triangle grid, full-bleed behind <main>: the
-   header is white and the footer paints the ground over it. The 22x38px tile is whole pixels
+   header and the footer are white over it. The 22x38px tile is whole pixels
    (38/22 is within 0.3% of sqrt(3)), so drops split across tile edges line up, and its halves are
    too, so the offset rows sit on whole pixels like the rest. */
 .patterned {
@@ -62,15 +62,28 @@
   box-sizing: border-box;
   padding: 40px var(--gutter);
 }
+/* White like the header: the site name and links on top, the disclaimer under them. */
 .footer {
   display: grid;
-  gap: 6px;
-  padding-block: 14px;
+  gap: 10px;
+  padding-block: 28px;
   padding-inline: max(var(--gutter), calc((100% - var(--shell-width)) / 2 + var(--gutter)));
   border-top: 1px solid var(--color-border);
-  background: var(--color-ground);
+  background: var(--color-surface);
   font-size: 13px;
   color: var(--color-muted);
+}
+.footerTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+}
+.footerName {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--color-ink);
 }
 .errorBox {
   display: grid;
@@ -104,28 +117,23 @@
 .retry[data-pending] {
   opacity: 0.7;
 }
-.footerRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-}
 .footerNav {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
-  margin-left: auto;
 }
 .footerLink {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  color: var(--color-muted);
+  gap: 6px;
+  font-size: 14px;
+  color: var(--color-ink-strong);
 }
 .footerLink:hover {
   color: var(--color-ink);
 }
 .disclaimer {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-muted);
 }

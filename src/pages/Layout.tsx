@@ -12,7 +12,7 @@ import { PageErrorBoundary } from "../components/PageErrorBoundary.tsx";
 import { ArrivedViaRandomContext } from "../random/arrivedViaRandom.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import { isFromRandom } from "../random/navigateFromRandom.ts";
-import { REGISTRY_REF, SOURCE_REPO_URL } from "../registry/config.ts";
+import { LICENSE_URL, SOURCE_REPO_URL } from "../registry/config.ts";
 import { ROUTE_PATHS } from "../routePaths.ts";
 import styles from "./Layout.module.css";
 
@@ -93,17 +93,19 @@ export function Layout({
         </ArrivedViaRandomContext>
       </main>
       <footer className={styles.footer}>
-        <div className={styles.footerRow}>
-          <span>
-            registry: <code>{REGISTRY_REF}</code>
-          </span>
+        <div className={styles.footerTop}>
+          <span className={styles.footerName}>Aqua Finder</span>
           <nav aria-label="Site" className={styles.footerNav}>
             <a href="/privacy" className={styles.footerLink}>
-              <Icon name="shieldLock" size={15} />
+              <Icon name="shieldLock" size={16} />
               Privacy
             </a>
+            <a href={LICENSE_URL} className={styles.footerLink}>
+              <Icon name="license" size={16} />
+              MIT License
+            </a>
             <a href={SOURCE_REPO_URL} className={styles.footerLink}>
-              <Icon name="github" size={15} />
+              <Icon name="github" size={16} />
               Source
             </a>
           </nav>
