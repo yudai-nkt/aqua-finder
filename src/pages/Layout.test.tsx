@@ -110,3 +110,14 @@ test("Roll again is told apart by a soft accent, Roll the dice is not", async ()
   expect(againStyle.color).not.toBe(diceStyle.color);
   expect(againStyle.borderTopColor).not.toBe(diceStyle.borderTopColor);
 });
+
+test("the footer links to the license and no longer names the registry ref", async () => {
+  const { screen } = await renderLayout({ state: undefined, info: undefined });
+  const footer = screen.getByRole("contentinfo");
+  const license = footer.getByRole("link", { name: "MIT License" });
+  await expect.element(license).toBeVisible();
+  await expect
+    .element(license)
+    .toHaveAttribute("href", "https://github.com/yudai-nkt/aqua-finder/blob/main/LICENSE.md");
+  await expect.element(footer).not.toHaveTextContent("registry:");
+});

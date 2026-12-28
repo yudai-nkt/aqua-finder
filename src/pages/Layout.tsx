@@ -12,7 +12,7 @@ import { PageErrorBoundary } from "../components/PageErrorBoundary.tsx";
 import { ArrivedViaRandomContext } from "../random/arrivedViaRandom.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import { isFromRandom } from "../random/navigateFromRandom.ts";
-import { REGISTRY_REF, SOURCE_REPO_URL } from "../registry/config.ts";
+import { LICENSE_URL, SOURCE_REPO_URL } from "../registry/config.ts";
 import { ROUTE_PATHS } from "../routePaths.ts";
 import styles from "./Layout.module.css";
 
@@ -93,25 +93,24 @@ export function Layout({
         </ArrivedViaRandomContext>
       </main>
       <footer className={styles.footer}>
-        <div className={styles.footerRow}>
-          <span>
-            registry: <code>{REGISTRY_REF}</code>
-          </span>
-          <nav aria-label="Site" className={styles.footerNav}>
-            <a href="/privacy" className={styles.footerLink}>
-              <Icon name="shieldLock" size={15} />
-              Privacy
-            </a>
-            <a href={SOURCE_REPO_URL} className={styles.footerLink}>
-              <Icon name="github" size={15} />
-              Source
-            </a>
-          </nav>
-        </div>
         <p className={styles.disclaimer}>
           Aqua Finder is an unofficial tool, neither affiliated with nor endorsed by the aqua
           project.
         </p>
+        <nav aria-label="Site" className={styles.footerNav}>
+          <a href="/privacy" className={styles.footerLink}>
+            <Icon name="shieldLock" size={15} />
+            Privacy
+          </a>
+          <a href={LICENSE_URL} className={styles.footerLink}>
+            <Icon name="license" size={15} />
+            MIT License
+          </a>
+          <a href={SOURCE_REPO_URL} className={styles.footerLink}>
+            <Icon name="github" size={15} />
+            Source
+          </a>
+        </nav>
       </footer>
     </div>
   );

@@ -113,7 +113,7 @@ test("Home asks the question in its hero, with the package count beside it inste
 
   await registry.release(page);
   await expect(main.getByText(`${FIXTURE_PACKAGE_COUNT} packages`, { exact: true })).toBeVisible();
-  await expect(footer).toContainText("registry: main");
+  await expect(footer.getByRole("link", { name: "MIT License" })).toBeVisible();
   await expect(footer).not.toContainText("packages");
 });
 
@@ -128,6 +128,8 @@ test("pages other than Home show no package count, while loading or after", asyn
 
   await registry.release(page);
   await waitForRegistry(page);
-  await expect(page.getByRole("contentinfo")).toContainText("registry: main");
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "MIT License" }),
+  ).toBeVisible();
   await expect(page.locator("body")).not.toContainText("packages");
 });
