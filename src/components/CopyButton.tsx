@@ -5,7 +5,11 @@ import { startTransition, useState, type ReactNode } from "react";
 import styles from "./CopyButton.module.css";
 import { Icon } from "./Icon.tsx";
 
-/** Copies `text`. Shows "Copied" until the button loses focus or `text` changes (no timer). */
+/**
+ * Copies `text`. Shows "Copied" until the button loses focus or `text` changes (no timer). Without
+ * `children` it is a square icon button: a check for Copied, a cross for a failed copy, with
+ * `ariaLabel` (and its Copied / Copy failed forms) as its name.
+ */
 export function CopyButton({
   text,
   ariaLabel,
@@ -14,16 +18,20 @@ export function CopyButton({
 }: {
   text: string;
   ariaLabel: string;
-  children: ReactNode;
+  children?: ReactNode;
   tone?: "light" | "dark";
 }) {
+  const iconOnly = children === undefined;
+  const iconSize = iconOnly ? 18 : 15;
   // Which text the last copy attempt was for, and how it went; cleared on blur or when `text` changes.
   const [result, setResult] = useState<{ text: string; ok: boolean } | null>(null);
   const copied = result?.text === text && result.ok;
   const failed = result?.text === text && !result.ok;
   return (
     <Button
-      className={tone === "dark" ? `${styles.button} ${styles.dark}` : styles.button}
+      className={[styles.button, tone === "dark" && styles.dark, iconOnly && styles.iconOnly]
+        .filter(Boolean)
+        .join(" ")}
       aria-label={copied ? `Copied: ${text}` : failed ? `Copy failed: ${text}` : ariaLabel}
       onBlur={() => setResult(null)}
       action={async () => {
@@ -43,16 +51,16 @@ export function CopyButton({
           className={copied || failed ? styles.hidden : styles.label}
           aria-hidden={copied || failed}
         >
-          <Icon name="copy" size={15} />
+          <Icon name="copy" size={iconSize} />
           {children}
         </span>
         <span className={copied ? styles.label : styles.hidden} aria-hidden={!copied}>
-          <Icon name="check" size={15} />
-          Copied
+          <Icon name="check" size={iconSize} />
+          {!iconOnly && "Copied"}
         </span>
         <span className={failed ? styles.label : styles.hidden} aria-hidden={!failed}>
-          <Icon name="copy" size={15} />
-          Copy failed
+          <Icon name={iconOnly ? "cross" : "copy"} size={iconSize} />
+          {!iconOnly && "Copy failed"}
         </span>
       </span>
     </Button>

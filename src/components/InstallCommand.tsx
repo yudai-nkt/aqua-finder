@@ -106,9 +106,7 @@ function ToolCommand({
   return (
     <div className={styles.block}>
       <code className={styles.command}>{command}</code>
-      <CopyButton text={command} ariaLabel={`Copy ${copyLabel} command for ${name}`} tone="dark">
-        Copy
-      </CopyButton>
+      <CopyButton text={command} ariaLabel={`Copy ${copyLabel} command for ${name}`} tone="dark" />
     </div>
   );
 }
