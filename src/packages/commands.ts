@@ -28,14 +28,21 @@ export function miseUseCommand(
 }
 
 /**
- * `pnpm add -D aqua:<name>`, or `-g` for a global install. pnpm accepts aqua tools only as
- * devDependencies (or globally).
+ * `pnpm add -D [<command>@]aqua:<name>`, or `-g` for a global install. pnpm accepts aqua tools only
+ * as devDependencies (or globally).
+ *
+ * pnpm names the dependency after the name's last segment (cli/cli becomes "cli"), while the
+ * binaries keep their own names (gh). So a package with one command named otherwise gets that
+ * command as the dependency's alias: `gh@aqua:cli/cli`. Checked with pnpm 12.30.1, -D and -g.
  */
 export function pnpmAddCommand(
   name: string,
   flags: GenerateFlags = DEFAULT_GENERATE_FLAGS,
+  commands: readonly string[] = [],
 ): string {
-  return `pnpm add ${flags.global ? "-g" : "-D"} aqua:${name}`;
+  const command = commands.length === 1 ? commands[0] : undefined;
+  const alias = command !== undefined && command !== name.split("/").at(-1) ? `${command}@` : "";
+  return `pnpm add ${flags.global ? "-g" : "-D"} ${alias}aqua:${name}`;
 }
 
 /** Package types mise's aqua backend installs (it downloads published artifacts). */

@@ -85,6 +85,23 @@ test("the chosen tool opens first on other detail pages and after reload", async
   expect(await readClipboard(page)).toBe("aqua generate -i BurntSushi/ripgrep");
 });
 
+test("pnpm names the dependency after the package's command when the name says otherwise", async ({
+  page,
+}) => {
+  const main = page.getByRole("main");
+  const pnpm = main.locator("code", { hasText: /^pnpm add/ });
+  await page.goto("/packages/BurntSushi/ripgrep");
+  await main.getByRole("tab", { name: "pnpm" }).click();
+  await expect(pnpm).toHaveText("pnpm add -D rg@aqua:BurntSushi/ripgrep");
+  // The same once the whole registry stands behind the page.
+  await waitForRegistry(page);
+  await expect(pnpm).toHaveText("pnpm add -D rg@aqua:BurntSushi/ripgrep");
+
+  // Named after its command already: no alias.
+  await page.goto("/packages/NetApp/trident/tridentctl");
+  await expect(pnpm).toHaveText("pnpm add -D aqua:NetApp/trident/tridentctl");
+});
+
 test("in forced colors the switch keeps an outline and its two states look different", async ({
   page,
 }) => {
