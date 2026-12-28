@@ -102,7 +102,9 @@ test("Home asks the question in its hero, with the package count beside it inste
   const footer = page.getByRole("contentinfo");
   await expect(main.getByRole("heading", { level: 1 })).toHaveText("Is it in aqua?");
   await expect(
-    page.getByRole("searchbox", { name: "Search by name, command or keyword." }),
+    page.getByRole("searchbox", {
+      name: "Search for your favorite CLI tools and manage them with aqua, mise, or pnpm.",
+    }),
   ).toBeFocused();
   // The count alone shows the progress: it stays short of the total while the registry is held.
   const count = main.getByText(/^[\d,]+ packages$/);

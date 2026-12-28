@@ -88,7 +88,7 @@ export function HomePage({
             </span>
           </div>
           <label htmlFor="q" className={styles.label}>
-            Search by name, command or keyword.
+            Search for your favorite CLI tools and manage them with aqua, mise, or pnpm.
           </label>
         </div>
         <div className={styles.searchField}>
