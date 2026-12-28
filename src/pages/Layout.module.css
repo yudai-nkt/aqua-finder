@@ -80,7 +80,7 @@
 .footer {
   display: grid;
   gap: 10px;
-  padding-block: 28px;
+  padding-block: 20px;
   padding-inline: max(var(--gutter), calc((100% - var(--shell-width)) / 2 + var(--gutter)));
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -150,4 +150,32 @@
   margin: 0;
   font-size: 13px;
   color: var(--color-muted);
+}
+/* On a phone the links stack in a column on the right, beside the name and the disclaimer, so the
+   footer takes fewer lines. The top row's box steps aside (display: contents) so its name and nav
+   join the footer's own grid. */
+@media (max-width: 640px) {
+  .footer {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "name nav"
+      "disclaimer nav";
+    align-items: start;
+    gap: 6px 24px;
+  }
+  .footerTop {
+    display: contents;
+  }
+  .footerName {
+    grid-area: name;
+  }
+  .footerNav {
+    grid-area: nav;
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+  .disclaimer {
+    grid-area: disclaimer;
+  }
 }

@@ -1,6 +1,7 @@
 import { route, RouteDisplay, type RouteComponentProps } from "@funstack/router";
 import { expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
 import { useArrivedViaRandom } from "../random/arrivedViaRandom.ts";
 import { FakeRegistryProvider, fakeRegistry } from "../test/fakeRegistry.tsx";
 import { Layout, type LayoutState } from "./Layout.tsx";
@@ -101,7 +102,7 @@ test("Roll again is told apart by a soft accent, Roll the dice is not", async ()
   const again = marked.screen.getByRole("link", { name: "Roll again" });
   await expect.element(again).toBeVisible();
   const againStyle = getComputedStyle(again.element());
-  marked.screen.unmount();
+  await marked.screen.unmount();
 
   const plain = await renderLayout({ state: undefined, info: undefined });
   const dice = plain.screen.getByRole("link", { name: "Roll the dice" });
@@ -139,6 +140,43 @@ test("the footer is white like the header and names the site above the disclaime
   );
 });
 
+/** The footer's name, disclaimer and link boxes, and its top padding, at the given viewport. */
+async function measureFooter(width: number) {
+  await page.viewport(width, 800);
+  const { screen } = await renderLayout({ state: undefined, info: undefined });
+  const footer = screen.getByRole("contentinfo");
+  await expect.element(footer.getByText("Aqua Finder", { exact: true })).toBeInTheDocument();
+  const box = (element: Element) => element.getBoundingClientRect();
+  return {
+    name: box(footer.getByText("Aqua Finder", { exact: true }).element()),
+    disclaimer: box(footer.getByText(/unofficial tool/).element()),
+    links: footer.getByRole("link").elements().map(box),
+    paddingTop: getComputedStyle(footer.element()).paddingTop,
+  };
+}
+
+test("on a phone the footer stacks its links on the right of the name and disclaimer", async () => {
+  const { name, disclaimer, links, paddingTop } = await measureFooter(390);
+  expect(paddingTop).toBe("20px");
+  expect(links).toHaveLength(3);
+  for (const [i, link] of links.entries()) {
+    expect(link.left).toBeGreaterThanOrEqual(disclaimer.right);
+    expect(link.left).toBe(links[0]!.left);
+    if (i > 0) expect(link.top).toBeGreaterThanOrEqual(links[i - 1]!.bottom);
+  }
+  expect(links[0]!.top).toBeLessThan(name.bottom);
+});
+
+test("on a wide screen the footer keeps its links in a row beside the name", async () => {
+  const { name, disclaimer, links, paddingTop } = await measureFooter(1024);
+  expect(paddingTop).toBe("20px");
+  for (const link of links) {
+    expect(link.top).toBeLessThan(name.bottom);
+    expect(link.bottom).toBeLessThanOrEqual(disclaimer.top);
+    expect(link.left).toBeGreaterThan(name.right);
+  }
+});
+
 test("Roll the dice and Roll again keep one width, with the die and label in place", async () => {
   const measure = async (state: LayoutState | undefined, name: string) => {
     const { screen } = await renderLayout({ state, info: undefined });
@@ -150,7 +188,7 @@ test("Roll the dice and Roll again keep one width, with the die and label in pla
       (svg) => getComputedStyle(svg).visibility === "visible",
     ).length;
     const result = { width: box.width, labelStart: label.left - box.left, icons };
-    screen.unmount();
+    await screen.unmount();
     return result;
   };
   const dice = await measure(undefined, "Roll the dice");
