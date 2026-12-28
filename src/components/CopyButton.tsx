@@ -1,12 +1,13 @@
 "use client";
 
 import { Button } from "@funstack/ui/button";
-import { startTransition, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
 import styles from "./CopyButton.module.css";
 import { Icon } from "./Icon.tsx";
 
 /**
- * Copies `text`. Shows "Copied" until the button loses focus or `text` changes (no timer). Without
+ * Copies `text`. Shows "Copied" (or "Copy failed") for 2 seconds, or until the button loses focus
+ * or `text` changes. Without
  * `children` it is a square icon button: a check for Copied, a cross for a failed copy, with
  * `ariaLabel` (and its Copied / Copy failed forms) as its name.
  */
@@ -27,6 +28,13 @@ export function CopyButton({
   const [result, setResult] = useState<{ text: string; ok: boolean } | null>(null);
   const copied = result?.text === text && result.ok;
   const failed = result?.text === text && !result.ok;
+  // The feedback lasts 2 seconds: a tap on a phone rarely moves focus away, and a check left on
+  // the button reads as "done" rather than "copy again". A new copy restarts the count.
+  useEffect(() => {
+    if (!result) return;
+    const id = setTimeout(() => setResult(null), 2000);
+    return () => clearTimeout(id);
+  }, [result]);
   return (
     <Button
       className={[styles.button, tone === "dark" && styles.dark, iconOnly && styles.iconOnly]

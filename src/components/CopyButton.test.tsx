@@ -84,3 +84,21 @@ test("without children a refused copy shows a cross, still named Copy failed", a
   const failed = screen.getByRole("button", { name: `Copy failed: ${text}` });
   await expect.poll(() => visibleIcons(failed.element())).toEqual(["tabler-icon-x"]);
 });
+
+test("goes back to Copy 2 seconds after copying, without losing focus", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    const { screen, button } = await renderButton();
+    await button.click();
+    const copied = screen.getByRole("button", { name: `Copied: ${text}` });
+    await expect.element(copied).toBeVisible();
+
+    vi.advanceTimersByTime(1999);
+    await expect.element(copied).toBeVisible();
+    vi.advanceTimersByTime(1);
+    await expect.element(button).toBeVisible();
+    await expect.element(button).toHaveFocus();
+  } finally {
+    vi.useRealTimers();
+  }
+});
