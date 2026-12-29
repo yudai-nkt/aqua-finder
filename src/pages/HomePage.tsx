@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams, type RouteComponentProps } from "@funstack/router";
+import { Button } from "@funstack/ui/button";
 import { useDeferredValue, useState } from "react";
 import { Highlight } from "../components/Highlight.tsx";
 import { Icon } from "../components/Icon.tsx";
@@ -12,7 +13,7 @@ import { REGISTRY_CONTRIBUTING_URL } from "../registry/config.ts";
 import { useRegistry } from "../registry/RegistryProvider.tsx";
 import type { Package } from "../registry/types.ts";
 import { highlightNameRanges, highlightRanges, type Range } from "../search/highlight.ts";
-import { searchPackages } from "../search/search.ts";
+import { RESULT_LIMIT, searchPackages } from "../search/search.ts";
 import { RandomMarquee } from "./RandomMarquee.tsx";
 import styles from "./HomePage.module.css";
 
@@ -127,10 +128,16 @@ export function HomePage({
   );
 }
 
-function SearchResults({ query }: { query: string }) {
+export function SearchResults({ query }: { query: string }) {
   const { packages, status } = useRegistry();
+  // How many results show, for the query it was set for: a new query starts again from
+  // RESULT_LIMIT, derived during render rather than reset in an effect.
+  const [shown, setShown] = useState({ query, count: RESULT_LIMIT });
   if (query.trim() === "") return null;
   const results = searchPackages(packages, query);
+  const count = shown.query === query ? shown.count : RESULT_LIMIT;
+  const visible = results.slice(0, count);
+  const more = Math.min(results.length - visible.length, RESULT_LIMIT);
   const done = status === "done";
   if (results.length > 0) {
     return (
@@ -139,7 +146,7 @@ function SearchResults({ query }: { query: string }) {
             the newest version's commands; a row found through an alias or search word alone, or
             an older version's command, gets no marks. Computed here, in the deferred render, like
             the search itself. */}
-        {results.map((pkg) => {
+        {visible.map((pkg) => {
           const commands = pkg.latestCommands.join(" ");
           return (
             <ResultRow
@@ -152,6 +159,17 @@ function SearchResults({ query }: { query: string }) {
             />
           );
         })}
+        {more > 0 && (
+          <li className={styles.moreRow}>
+            <Button
+              className={styles.more}
+              action={() => setShown({ query, count: count + RESULT_LIMIT })}
+            >
+              <Icon name="chevronDown" size={18} />
+              Show {more} more ({numberFormat.format(results.length)} {done ? "total" : "so far"})
+            </Button>
+          </li>
+        )}
       </ul>
     );
   }

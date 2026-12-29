@@ -1,7 +1,8 @@
 import type { Package } from "../registry/types.ts";
 import { lastSegment, uf } from "./fuzzy.ts";
 
-/** How many results the UI renders. A UI cap, not a performance knob. */
+/** How many results Home shows at first, and how many more each "Show more" adds. A UI choice,
+ * not a performance knob. */
 export const RESULT_LIMIT = 50;
 
 /** Packages whose name or alias ends in the query, or which install a command named like the query. */
@@ -26,7 +27,7 @@ function fuzzyRanked(haystack: string[], needle: string): number[] {
 export function searchPackages(
   pkgs: readonly Package[],
   query: string,
-  limit: number = RESULT_LIMIT,
+  limit: number = Infinity,
 ): Package[] {
   // One User Timing mark per call (cheap, harmless in production): the E2E suite counts them to
   // prove the search runs only in the deferred render of a keystroke, never the urgent one.
