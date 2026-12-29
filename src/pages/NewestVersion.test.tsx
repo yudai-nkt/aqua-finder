@@ -354,7 +354,7 @@ test("Verification badges share one row when they fit and wrap when they don't",
     .elements()
     .map((a) => Math.round(a.getBoundingClientRect().top));
   expect(new Set(wideTops).size).toBe(1);
-  wide.unmount();
+  await wide.unmount();
 
   await page.viewport(375, 800);
   const narrow = await render(
