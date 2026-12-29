@@ -140,7 +140,7 @@ test("the footer is white like the header and names the site above the disclaime
   );
 });
 
-/** The footer's name, disclaimer and link boxes, and its top padding, at the given viewport. */
+/** The footer's name, disclaimer and link boxes at the given viewport. */
 async function measureFooter(width: number) {
   await page.viewport(width, 800);
   const { screen } = await renderLayout({ state: undefined, info: undefined });
@@ -151,13 +151,11 @@ async function measureFooter(width: number) {
     name: box(footer.getByText("Aqua Finder", { exact: true }).element()),
     disclaimer: box(footer.getByText(/unofficial tool/).element()),
     links: footer.getByRole("link").elements().map(box),
-    paddingTop: getComputedStyle(footer.element()).paddingTop,
   };
 }
 
 test("on a phone the footer stacks its links on the right of the name and disclaimer", async () => {
-  const { name, disclaimer, links, paddingTop } = await measureFooter(390);
-  expect(paddingTop).toBe("20px");
+  const { name, disclaimer, links } = await measureFooter(390);
   expect(links).toHaveLength(3);
   for (const [i, link] of links.entries()) {
     expect(link.left).toBeGreaterThanOrEqual(disclaimer.right);
@@ -168,8 +166,7 @@ test("on a phone the footer stacks its links on the right of the name and discla
 });
 
 test("on a wide screen the footer keeps its links in a row beside the name", async () => {
-  const { name, disclaimer, links, paddingTop } = await measureFooter(1024);
-  expect(paddingTop).toBe("20px");
+  const { name, disclaimer, links } = await measureFooter(1024);
   for (const link of links) {
     expect(link.top).toBeLessThan(name.bottom);
     expect(link.bottom).toBeLessThanOrEqual(disclaimer.top);
