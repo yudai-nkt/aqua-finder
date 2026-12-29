@@ -2,6 +2,7 @@ import {
   IconArchive,
   IconBrandGithub,
   IconCheck,
+  IconChevronDown,
   IconChevronRight,
   IconCopy,
   IconDice5,
@@ -46,6 +47,7 @@ const ICONS = {
   pause: IconPlayerPause,
   play: IconPlayerPlay,
   search: IconSearch,
+  chevronDown: IconChevronDown,
   chevronRight: IconChevronRight,
   refresh: IconRefresh,
 } satisfies Record<string, TablerIcon>;
