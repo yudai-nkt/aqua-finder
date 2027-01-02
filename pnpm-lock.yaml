@@ -198,8 +198,8 @@ importers:
         specifier: ^1.3.5
         version: 1.3.5(@funstack/router@1.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.5(@types/node@26.6.12))
       '@funstack/ui':
-        specifier: 0.1.0-beta.23
-        version: 0.1.0-beta.23(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-beta.27
+        version: 0.1.0-beta.27(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@leeoniya/ufuzzy':
         specifier: ^1.0.19
         version: 1.0.19
@@ -299,8 +299,8 @@ packages:
       '@funstack/router':
         optional: true
 
-  '@funstack/ui@0.1.0-beta.23':
-    resolution: {integrity: sha512-6sM1wDCcHYdXLqqnTeSwnJLbRHh3kYd/a/ZGj04UhFmdDHT6Wb5Tr0TMVggjNiidUoYvjSvnRKAZAEERoJYqyw==}
+  '@funstack/ui@0.1.0-beta.27':
+    resolution: {integrity: sha512-1EVBfuqHR+/PhuSkEhS/M+/CbpHyOkBSnesvStqAzlkSD0/UEx4PiVy9oiyR2C/oTQPCK1AKiTZ85CRzJEdI+A==}
     hasBin: true
     peerDependencies:
       react: '>=19.3.0'
@@ -1667,7 +1667,7 @@ snapshots:
       - '@types/react'
       - react-server-dom-webpack
 
-  '@funstack/ui@0.1.0-beta.23(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@funstack/ui@0.1.0-beta.27(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@funstack/skill-installer': 1.1.0
       react: 19.3.1
